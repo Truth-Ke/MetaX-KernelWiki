@@ -30,7 +30,7 @@ constraints:
   - "Conv2dProblemSize and Conv3dProblemSize operator== compare wrong fields (W vs H; stride_w vs stride_h; dilation_h twice and dilation_w never) and ignore groups; do not use them for dispatch or caching."
   - "The fused scale+bias+relu conv paths are non-functional: scale_bias_relu_transform.h is wrapped in #if 0 and reaches assert(0); WgradScaleBiasReluTransform's operand is Array<__half2,2>, so it is fp16-only even if the guard were lifted."
 related: [api-mctlass-layout, api-mctlass-epilogue, api-mctlass-multistage, api-mctlass-threadblock-mma, lang-mctlass]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 ---
 
@@ -231,7 +231,8 @@ the broadcast and reduction wrappers. It also assumes 32-lane warps
 (`:105`, `:344-345`), hard-codes `kGroupMode = kNone` (`:120`), and uses the
 same default-argument contraction count (`:273`). It has no device wrapper of
 its own; the only device wrapper available launches 64*WarpCount threads, so a
-32-lane fused-epilogue kernel cannot be launched through it consistently.
+32-lane fused-epilogue kernel cannot be launched through it consistently
+(inferred from the 64-vs-32 launch arithmetic; not run).
 
 `ImplicitGemmConvolutionStridedDgrad`
 (`kernel/implicit_gemm_convolution_strided_dgrad.h:67-484`) is the 2D strided
@@ -808,6 +809,56 @@ Layout assumptions are concrete:
   conv include or call site. The public repo has no examples/tests. Every
   "works on C500" claim for this page would be an instantiation claim, not a
   measured one; none was compiled or run for this review.
+
+## Vendored-tree conv copies
+
+### FlashMLA `csrc/mctlass` @ `b246af19`
+
+Different tree from both the public 2.20.2 and SDK 2.10.0 copies documented
+above: every locator in the table below is FlashMLA
+`csrc/mctlass/include/mctlass/conv/...` at
+`b246af19465084b1a97d4de480c3ea0c1b356e4c`; do not reuse them for public/SDK.
+Dormant vendor code at the pin: no non-vendor header includes `mctlass/conv/*`.
+Header-derived; no compile or run.
+
+| Finding | Locators (FlashMLA `b246af19`) | Detail |
+|---|---|---|
+| Fprop A/B per-group K extent disagrees | `threadblock/conv2d_fprop_filter_tile_access_iterator_analytic.h:162,212,214`; `threadblock/conv2d_fprop_activation_tile_access_iterator_analytic.h:160,216,218` | The filter computes `crs_per_group_ = S*R*ceil(channels_per_group/Shape::kRow)`; the activation iterator uses `Shape::kColumn`. For a non-square threadblock shape the two iterators wrap `crs_cnt_` at different per-group K extents, so the A and B iterators of one GEMM disagree. Source-level contract mismatch; whether an in-tree builder instantiates a non-square fprop shape is unverified. |
+| Strided tile iterator drops the vector loop | `threadblock/conv2d_tile_iterator.h:146-160` vs `:291-307` | The generic wrapper loads one `AccessType` per `v < kAccessesPerVector` and advances the access iterator; the strided specialization has no `v` loop and writes only `frag_ptr[c + s*Iterations::kContiguous]`, so with `kAccessesPerVector > 1` the remaining fragment slots stay cleared. |
+| Depthwise fp16 fast path is CUDA-only | `thread/depthwise_mma.h:120-135` | The `__half2`/`__hfma2` path is gated on `__CUDA_ARCH__ >= 600`; there is no `__MACA_ARCH__` branch, so MACA takes the scalar fallback. |
+| Scale/bias access iterator admits 2x lanes | `threadblock/predicated_scale_bias_vector_access_iterator.h:279-281` | Under `#if 1`, `valid()` is `threadIdx.x < kThreads * 2`; the dead `#else 0` branch holds the inline PTX. This is the file's only 64-lane acknowledgement. |
+| Fused scale/bias/relu remnants | `warp/scale_bias_relu_transform.h:85-86,107-108,147-148,203-204`; `:142` | `//#if defined(__MACA_ARCH__)` followed by `#if 0`; the live `#else` prints and `assert(0)`. `WgradScaleBiasReluTransform`'s operand is `Array<__half2, MmaScaleBiasPair>` `:142`. Confirms the public-tree reachability conclusion at this pin. |
+| cp_async_nan feeds | `threadblock/implicit_gemm_fprop_fusion_multistage.h:465-466,558-559`; `threadblock/implicit_gemm_wgrad_fusion_multistage.h:452-453,531-532` | The fprop A and wgrad B fusion streams still request NaN fill, so the fusion mainloops remain tied to the 16-byte fp16 path already documented. |
+| Launch-width split | `kernel/implicit_gemm_convolution.h:106`; `device/implicit_gemm_convolution.h:290`; `kernel/implicit_gemm_convolution_fusion.h:106`; `kernel/implicit_gemm_convolution_with_fused_epilogue.h:105` | Plain kernel `64*WarpCount`; plain device wrapper `block(64*kWarpCount)`; both fused kernels `32*WarpCount`. The public-tree 64-vs-32 split is unchanged at this pin. |
+| Fusion/direct launch vs 64-lane indexing | `kernel/implicit_gemm_convolution_fusion.h:106,342-343`; `device/implicit_gemm_convolution_fusion.h:230`; `kernel/direct_convolution.h:262,425-426`; `device/direct_convolution.h:221` | Fusion and direct-conv kernels define/launch `32*WarpCount` but index `canonical_warp_idx()` (`threadIdx.x / 64`) and `threadIdx.x % 64`; the plain conv is 64-wide (`kernel/implicit_gemm_convolution.h:106`; `device/implicit_gemm_convolution.h:290`). At face value only half the declared physical warps launch while each 64-lane wave covers two logical 32-lane warps; runtime effect unverified. |
+| Filter iterator byte scaling inverted | `threadblock/conv2d_fprop_filter_tile_access_iterator_analytic.h:189`; `threadblock/conv2d_fprop_filter_tile_access_iterator_few_channels.h:167` vs `threadblock/conv2d_fprop_filter_tile_access_iterator_optimized.h:215` | Analytic/few-channels do `pointer_offset * 8 / sizeof_bits<Element>` (inverse of the documented element unit); optimized does `* sizeof_bits / 8`. Inherited from public CUTLASS 2.10/2.11 and latent because the conv kernel only calls `add_pointer_offset` on `iterator_D` (`kernel/implicit_gemm_convolution.h:421`). |
+
+### McFlashInfer `3rdparty/mcTlass` @ `4d23f89`
+
+Locators: `McFlashInfer/3rdparty/mcTlass/include/mctlass/conv/...` at
+`4d23f89fab846c48f40dc096a90fcb2b3ea3e006`; flashattn `8f27984` is
+byte-identical for these files.
+
+- `thread/depthwise_mma.h` (325 lines) is vendor-only (absent public/SDK) and is
+  wired in by `warp/mma_depthwise_simt.h:46,269-278`. Its
+  `DepthwiseDirectConvElementwiseInnerProduct` partial specialization omits the
+  sixth `Enable` parameter (`thread/depthwise_mma.h:263-269`), so only
+  `Enable=bool` matches, while the warp class passes `dp4a_type`
+  (`warp/mma_depthwise_simt.h:261-278`), which is `int8_t` for interleaved int8
+  layouts; xcore1000 probe: instantiation with `Enable=int8_t` is an undefined
+  template.
+- The half `__hfma2` body is gated on `__CUDA_ARCH__ >= 600`
+  (`thread/depthwise_mma.h:120`), which mxcc does not define (probe), so MACA
+  always takes the scalar loop `:131-134` (silent performance fallback).
+- Production relevance is inferred: no McFlashInfer/flashattn/FlashMLA consumer
+  uses depthwise conv. In flashattn, no non-vendor file includes
+  `mctlass/conv/*`, `mctlass/epilogue/*` or `mctlass/gemm/*`; the non-vendor
+  `mctlass` includes that do exist are type utilities (e.g.
+  `csrc/flash_attn/flash_api/flash_api.h:16` `mctlass/numeric_types.h`;
+  `csrc/flash_attn/flash_kernel/bwd_kernel/flash_bwd_preprocess_kernel.h:9-11`
+  `mctlass.h`/`array.h`/`numeric_types.h`), and
+  `csrc/flash_attn/flash_kernel/kernel_traits/kernel_traits.h:10` is the only
+  non-vendor include of `mctlass/layout/layout.h`.
 
 ## Verbatim anchor
 

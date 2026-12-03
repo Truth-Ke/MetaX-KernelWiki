@@ -62,6 +62,36 @@ def kernel(...):
   `T.maca_barrier_arrive_and_wait`.
 - `T.gemm` on dense tiles emits `__builtin_mxc_mma_16x16x16bf16` via the macro
   emitter; it does not call `gemm_ss` from `src/tl_templates/maca/gemm.h`.
+- `tl.warpgroup_arrive/commit_batch/wait` and `tl.set_max_nreg` are emitted as
+  `tl::warpgroup_*` / `tl::warpgroup_reg_alloc|dealloc` calls
+  (`src/maca/codegen/codegen_maca.cc:2635-2650`), but every one of those
+  definitions is `assert(false)` (`src/tl_templates/maca/intrin.h:60-78,130-136`).
+  The negative form `tl.no_set_max_nreg` is dropped as a no-op instead
+  (`codegen_maca.cc:2631-2632`).
+  Warp-specialized or register-hint IR therefore has no MACA implementation: it
+  trips the assert, or becomes a silent no-op if `NDEBUG` is set. The default
+  dense `T.gemm` path may not emit it (source-read; runtime trigger
+  conditional).
+- The warp helpers disagree on width: `canonical_warp_idx_sync` uses a 32-bit
+  shuffle mask (`__shfl_sync(0xffffffff, ...)`, `intrin.h:83`) in a 64-lane wave
+  (`intrin.h:8`), while `tl_shuffle_elect` uses `UINT64_MAX` (`intrin.h:120`).
+  No hardware run here tests which helper is correct.
+- The C++ `gemm_sp.h` template path is dead and 32-lane:
+  `src/tl_templates/maca/gemm_sp.h:4` includes
+  `mctlass/gemm/threadblock/default_mma_core_sparse_sm80.h`, which tilelang-metax
+  does not vendor; it resolves from the MACA SDK include path, and the same
+  header exists byte-identically in public mcTlass 2.20.2 `3d125cdd`
+  (sha256 `a8105028...`). `gemm_sp_ss` computes `threadIdx.x / 32` and `% 32`
+  (`:263-264`), and `enable_sparse_gemm_{false}`
+  (`src/maca/codegen/codegen_maca.h:149`) is never set, so the header is emitted
+  only under that dead flag (`codegen_maca.cc:741-743`). This does not make
+  `T.gemm_sp` dead: it is exported at `tilelang/language/__init__.py:32` and
+  dispatches to the `maca.GemmSPMMA` tileop
+  (`tilelang/maca/op/gemm_sp/__init__.py:10`; `gemm_sp_mma.py:12`), whose MMA
+  macro emits `T.maca_mma`
+  (`tilelang/maca/intrinsics/macro/mma_sp_macro_generator.py:395`) lowered to
+  `__builtin_mxc_mma_*` (`codegen_maca.cc:2744-2822`), not this header.
+  Source-live only; no runtime verification here.
 
 ## Measured example (installed 0.1.9+maca, C500)
 
@@ -91,7 +121,9 @@ This is one shape on one wheel; it is not a general performance claim.
 ## Code locator
 
 - `https://github.com/tile-ai/tilelang-metax/tree/d0232872e3c748f99ef81cd64200a5bcdb55955a/src/maca`
-- `src/tl_templates/maca/gemm.h`, `tilelang/maca/backend.py`, `tilelang/maca/pipeline.py`
+- `src/tl_templates/maca/gemm.h`, `intrin.h`, `gemm_sp.h`,
+  `src/maca/codegen/codegen_maca.cc`, `tilelang/maca/backend.py`,
+  `tilelang/maca/pipeline.py`
 - Installed package: `/opt/conda/lib/python3.12/site-packages/tilelang`
 
 ## Related

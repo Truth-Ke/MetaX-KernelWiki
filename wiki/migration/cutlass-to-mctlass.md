@@ -183,6 +183,37 @@ Consequences:
   counts, plus `__builtin_mxc_load_global_async128` register staging in some
   paths.
 
+### Vendored-tree traps (FlashMLA b246af1, flashattn 8f279843)
+
+Both attention vendors bundle their own `csrc/mctlass`; it is not SDK 3.8.2.6
+and not public 2.20.2. The locators below are **vendor-tree lines**
+(source-read; no port was compiled or run for this page).
+
+- `MCTLASS_NOT_IMPLEMENTED()` on MACA is **printf plus
+  `asm(";maca not implemented;\n")`**, not the `assert(0)` of the SDK
+  (`mctlass.h:80-92`). Every "not implemented" fallback therefore prints and
+  continues if MXCC accepts that asm as a statement; whether it does is an open
+  compile question. Do not describe these paths as asserts in a vendor build.
+- `arch/memory_sm80.h:44-46` forces `CUDA_CP_ASYNC_ACTIVATED 0` under
+  `__MACA_ARCH__`; `cp_async`/`cp_async_zfill` degrade to synchronous copies,
+  `cp_async_fence`/`cp_async_wait` are empty (`:429-452`), and
+  `cp_async_nan<16,...>` calls `MCTLASS_NOT_IMPLEMENTED` (`:216-219`,
+  `:418-421`).
+- `arch/memory.h` `shared_load<2/4/8/16>` (`:549-602`) and
+  `shared_store<2/4/8/16>` (`:612-672`) are printf-only stubs: the asm is
+  `#if 0` and neither function reads or writes the destination. A caller gets
+  stale shared data, not an error.
+- `mctlass::Barrier` is non-functional on MACA: `ld_acquire` returns 0 and
+  `red_release` is empty (`barrier.h:62-96`), so `wait_lt`/`wait_eq` can spin
+  forever and `arrive_inc` never increments.
+- flashattn's copy is content-equivalent for the root/arch slice except
+  comment-only diffs; the one behavioral delta is `numeric_conversion.h:471`,
+  which adds `__MACA_ARCH__ == 1600` to the fast bf16 conversion. 61/69 files
+  in that slice are byte-identical between the two vendors.
+
+Practical rule: replace `cp_async`/`ldsm` with a live MACA primitive and do not
+rely on `Barrier`/`Semaphore` for ordering in either vendor tree.
+
 ### `_vmov_cp_async` vs `__builtin_mxc_ldg_b*_bsm`
 
 These are two generations of the same idea and must not be mixed:

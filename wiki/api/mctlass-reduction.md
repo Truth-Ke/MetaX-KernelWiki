@@ -26,6 +26,7 @@ constraints:
   - "DefaultBlockSwizzle's shape checks are asserts only. Under NDEBUG a non-divisible problem size is floor-divided into grid.x and the tail partitions are dropped."
   - "A max reduction must pass a reduction_identity such as -inf; the default ElementCompute() is zero, which is the identity only for plus and square-sum."
   - "The SDK-only maca_reduction kernels and the public kernel::ReduceSplitK are two unrelated split-K reducers; the MACA frontend dispatch path uses maca_reduction, the public device::GemmSplitKParallel path uses kernel::ReduceSplitK."
+  - "Vendored consumer copies (FlashMLA b246af1, flashattn 8f279843) gate the reduce.h half2 path on __MACA_ARCH__ alone, not __MACA_ARCH__ && USE_BUILTIN; the eight byte-identical reduction files retain every contract defect above, and the reduction tree is not in either attention consumer's TU closure."
 related: [api-mctlass-epilogue, api-mctlass-device-gemm, api-mctlass-default-gemm, lang-mctlass]
 sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx]
 version_sensitive: vs-mctlass-2.20.2-xcore1
@@ -597,6 +598,31 @@ uses `reduce_elementwise_add` (`frontend_op/mctlass_splitk_parallel_gemm.h:505-5
   `maca_reduction` global kernels (elementwise or 64-thread shared tree).
   They are not interchangeable: the workspace layout, dtype handling, and
   epilogue semantics differ.
+
+### Vendored consumer trees (source-read)
+
+FlashMLA `b246af1` and flashattn `8f279843` vendor their own `csrc/mctlass`;
+it is a third artifact, not public 2.20.2 and not SDK 3.8.2.6.
+
+- 8 of the 55 audited files are byte-identical across all three artifacts, and
+  they are exactly the reduction set: `device/reduce_split_k.h`,
+  `device/tensor_reduce.h`, `kernel/reduce_softmax_final.h`,
+  `kernel/reduce_split_k.h`, `kernel/tensor_reduce_affine_contiguous.h`,
+  `kernel/tensor_reduce_affine_strided.h`,
+  `thread/reduction_operators.h`, `threadblock_swizzle.h`. The contract
+  defects above (including `update()` staleness at
+  `device/reduce_split_k.h:168-178` and the `logical_or` / `array[0..1]`
+  issues) therefore re-open in the vendor trees at the same lines.
+- `thread/reduce.h` differs: the half2 fast path is gated on
+  `#if defined(__MACA_ARCH__)` alone at `:104` and `:178`, not on
+  `__MACA_ARCH__ && USE_BUILTIN` as in public/SDK. A vendor build that defines
+  `__MACA_ARCH__` therefore compiles the half2 path without the `USE_BUILTIN`
+  opt-in; it still assumes even `N`, 2-byte alignment and contiguous storage.
+  The same gate drop appears in `transform/thread/transpose.h:42-80,
+  121-137` (outside `reduction/`).
+- Neither attention build reaches these files: the FlashMLA TU closure reaches
+  only 2 of the 55 audited files, and neither is in `reduction/`. Treat the
+  vendor reduction surface as latent for FlashMLA and flashattn.
 
 ## Verbatim anchors
 

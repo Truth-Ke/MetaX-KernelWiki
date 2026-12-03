@@ -257,6 +257,35 @@ For `MmaMultistage<...Stages, SharedMemoryClear, MacaSpecialTag_, Enable>`:
 The SDK header gives the mechanism, not a measured overlap guarantee. To claim
 overlap, collect a trace (mcTracer/CycleTrace) or a controlled A/B benchmark.
 
+### Vendored CuTe-era collective/pipeline layer (source-read)
+
+FlashMLA `csrc/mctlass` at `b246af1` (and flashattn at `8f279843`, 54/55
+byte-identical for the audited slice) carries a CuTe-era GEMM/pipeline layer
+that is absent from public 2.20.2 and SDK 3.8.2.6. None of the SDK locators
+above applies to it. It is present but inert:
+
+- `gemm/collective/collective_mma.hpp:58-73` includes only the SM80 mainloop;
+  `sm70_mma_twostage.hpp` and all four SM90 mainloops are commented out. The
+  SM90 builders (`builders/sm90_gmma_builder.inl:464-465,559-560,647`) still
+  select `MainloopSm90TmaGmma*` policies, for which no `CollectiveMma`
+  specialization exists, so an Sm90 builder instantiation hits the primary
+  `static_assert` at `collective_mma.hpp:59`. Only the SM80 cp.async path is
+  wired.
+- `sm90_mma_multistage_gmma_ss.hpp:266-267,576-577` issues
+  `cp_async_wait<Stages-2>()` immediately before `cute::gemm` with no
+  `__syncthreads()` or warpgroup barrier. This is a barrier hazard inferred
+  from the source; it was not run.
+- `pipeline/sm90_pipeline.hpp:240-282` initialises the empty barrier with
+  `(clusterM + clusterN - 1) * num_consumer_warpgroups` and releases it only
+  from `is_signalling_thread_`; if `num_consumers` is neither a multiple of 128
+  nor exactly 32, `is_signalling_thread_` is 0 (with a debug `brkpt`), so no
+  empty-barrier arrivals occur and the producer stalls (`consumer_release` at
+  `:461-468`). Inferred; not run.
+- `pipeline/pipeline.hpp:35` includes only `sm90_pipeline.hpp`. No FlashMLA TU
+  reaches this layer: the 55-file audit found only `gemm/gemm.h` and
+  `transform/thread/unary_op.h` in the FlashMLA closure. Do not document a
+  working SM90 builder or TMA pipeline for these consumers.
+
 ## Public 2.20.2 vs installed SDK 3.8.2.6
 
 Byte-identical: `mma_base.h`, `mma_pipelined.h`, `mma_singlestage.h`,

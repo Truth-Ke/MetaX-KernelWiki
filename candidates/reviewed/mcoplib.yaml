@@ -2,9 +2,9 @@ repo: mcoplib
 snapshot_sha: 39511c53f37e309128284b5fd0097cbe3ee721de
 reviewed_at: '2026-11-30'
 total_commits: 117
-included: 23
-excluded: 68
-deferred: 26
+included: 25
+excluded: 67
+deferred: 25
 commits:
 - sha: 39511c53f37e309128284b5fd0097cbe3ee721de
   title: update code
@@ -748,10 +748,10 @@ commits:
 - sha: 734ebbb3b38213a6c33bac080233fcf64c1d6533
   title: update code for latest
   date: '2026-10-20T16:47:52+08:00'
-  decision: defer
-  reason: kernel paths present but no commit class matched
+  decision: include
+  reason: 'kernel-related: removes mcTlass benchmark runners'
   classification:
-  - irrelevant
+  - test-benchmark
   files:
   - .gitignore
   - CLAUDE.md
@@ -765,6 +765,8 @@ commits:
   - benchmark/config/dsv3_router_gemm.json
   - benchmark/config/dsv4_fused_q_norm_rope.json
   - benchmark/config/dynamic_scaled_int8_quant.json
+  - benchmark/runners/mcoplib_mxbenchmark_mctlass_fused_moe_kernel_w4a16_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_mctlass_moe_w4a16_gemm_kernel_mnk_runners.py
   file_count: 293
 - sha: 11140d533a8bfd9937520a1d8e4ed632741fa8b2
   title: update the newest v0.4.12 mcoplib
@@ -3897,3 +3899,18 @@ commits:
   - unit_test/test_store_kv.py
   - unit_test/test_topk.py
   file_count: 532
+- sha: a34a77e1441a6fe0f7c73c6115dd70eada0f13ad
+  title: mxbench changes
+  date: '2026-02-06T15:50:21+08:00'
+  decision: include
+  reason: 'kernel-related: mcTlass W4A16 MoE benchmark configs and runners'
+  classification:
+  - test-benchmark
+  files:
+  - benchmark/config/mctlass_fused_moe_kernel_w4a16.json
+  - benchmark/config/mctlass_moe_w4a16_gemm_kernel_mnk.json
+  - benchmark/runners/mcoplib_mxbenchmark_mctlass_fused_moe_kernel_w4a16_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_mctlass_moe_w4a16_gemm_kernel_mnk_runners.py
+  file_count: 108
+  notes: Adds the fused W4A16 MoE config/runner and expands the MNK config to 4096/16384/16384 group 128; last commit that updates the complete mcTlass benchmark surface, which survives until f325795/734ebbb/39511c5 remove targets/runners/configs.
+  chips: [c500, c550]

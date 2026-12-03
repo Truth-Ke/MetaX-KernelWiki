@@ -118,9 +118,17 @@ found no unit test for `paged_attention_v2`.
 
 ### flashattn and mcTlass
 
-- flashattn has `flash_fwd_splitkv_kernel` plus
-  `combine_attn_seqk_parallel`, with 10 xcore1000 and 3 xcore1500 split kernels
-  and `Split`, `Append_KV`, `Is_page_attn` flags.
+- flashattn at `8f279843` has `flash_fwd_splitkv_kernel` plus
+  `combine_attn_seqk_parallel`, with `Split`, `Append_KV`, `Is_page_attn`
+  flags. The generated split sets are 96 xcore1000 + 54 xcore1500 full-kernel
+  TUs and 28 + 16 launch wrappers; the default dispatch references 32 split
+  specializations (`flash_fwd_dispatch_template.h`). Split is selected only
+  for `num_splits > 1` or a forced call (`flash_run/run_mha_fwd.cpp:10-14`;
+  kvcache/append/paged forces at `flash_api/flash_api_fwd_kvcache.cpp:281-282`);
+  `num_splits=0` is not an automatic heuristic. The combine kernel hardcodes
+  256 threads regardless of `Kernel_traits::kNThreads`
+  (`flash_fwd_split_combine_kernel.h:33`) and carries an unresolved
+  hdim256/kBlockM4 FIXME barrier (`:181-183`).
 - mcTlass Base has `gemm/device/gemm_splitk_parallel.h`,
   `gemm/kernel/gemm_splitk_parallel.h` and
   `reduction/kernel/reduce_split_k.h`; the reduction path uses separate
@@ -225,6 +233,9 @@ Failures:
   if transplanted into a native 64-lane kernel.
 - `paged_attention_v2` has no unit test in mcoplib; treat it as source-only
   until a correctness run exists.
+- flashattn's Python split path is effectively C-API-only: `num_splits=0`
+  does not trigger a heuristic and `num_splits>1` has no accumulator
+  allocation in the torch path (see `kernel-flash-attention` Known Issues).
 
 ## Version dependencies
 
@@ -242,8 +253,8 @@ mcTlassEx path. C550 split-K is family-inherited; no C550 measurement exists.
 - `repo-flashmla-kernel-traits` (commit `b246af19`): combine kernel, split
   dispatch and tile tables.
 - `repo-flashmla-readme`: pinned FlashMLA commit and decode scope.
-- `repo-flashattn-kernel-traits` (commit `8f279843`): split-KV kernels and
-  combine symbol.
+- `repo-flashattn-kernel-traits` (commit `8f279843`): split-KV kernels,
+  generated 96/54 full-kernel sets and combine symbol.
 - `repo-mcoplib-readme` (commit `39511c53`): paged-attention v2 launcher and
   the unbuilt/unverified caveat.
 - `repo-mctlass-readme-mx`: `GemmSplitKParallel` and reduction headers in the

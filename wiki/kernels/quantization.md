@@ -519,12 +519,14 @@ benchmark run.
 - **TileOPs `MMA`/`WGMMA` names are NVIDIA paths**, not MetaX MACA. The W4A8
   variants are `supported_archs = [90]` and are not selectable on C500.
 - **mctlassEx is not in the public mcTlass repo**: the SDK has 653
-  mctlass+mctlassEx headers; the public branch has 396 mctlass headers and no
-  `cute/`. The Python `ScaledGEMM`/`FusedMoeGEMM` wrappers are SDK-only.
+  mctlass+mctlassEx headers plus 71 `cute/` headers; the public branch has 396
+  mctlass headers and no `cute/`. The Python `ScaledGEMM`/`FusedMoeGEMM`
+  wrappers are SDK-only.
 - **mctlassEx wrappers can fail silently**: the SDK audit found that
   `ScaledGEMM` returns `None` for unsupported dtype combinations, and
-  `FusedMoeGEMM` raises a string (not an exception) when blockwise mode lacks
-  `group_size`. Validate dtype, group size, and scale layout before calling.
+  `FusedMoeGEMM` executes `raise "..."` when blockwise mode lacks `group_size`,
+  which surfaces as a `TypeError` (a string is not a valid exception).
+  Validate dtype, group size, and scale layout before calling.
   On arch 80/86 the wrappers transpose scales to k-major, which is a layout
   change the caller must plan for.
 - **mcoplib does not consume `ScaledGEMM`/`mctlassGemmScale`.** Its three

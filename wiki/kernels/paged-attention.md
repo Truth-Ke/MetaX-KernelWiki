@@ -29,6 +29,7 @@ sources:
   - repo-mcflashinfer-readme
   - repo-tileops-readme
   - commit-tileops-metax-60437414d718
+  - repo-flashattn-kvcache-contract
   - exp-c500-device-query
   - sdk-maca-3-8-2-6
 variants:
@@ -421,6 +422,56 @@ run and a benchmark run.
   body only frames it as SM90 measurement scope. Do not read the old C500
   applicability from the inherited gate.
 
+### flashattn paged/dequant path (`8f279843`)
+
+Pin `8f279843ce18cb5c1c9e695267e28060d0b6273c` (`flashattn`; API evidence
+`repo-flashattn-kvcache-contract`). Generator and dispatch context is on
+[kernel-flash-attention](flash-attention.md#maca-implementation); the
+write-side contract is on [kernel-kv-cache](kv-cache.md). All items below are
+source-read at this pin, not runtime-verified.
+
+- **Page-size validation contradicts its own README.** The TORCH path requires
+  a positive power of two (`flash_api_fwd.cpp:346`;
+  `flash_api_fwd_kvcache.cpp:74,378`), while `README_MX.md:305,384` says
+  "multiple of 256". The rules are wrong in both directions: 768 is a multiple
+  of 256 but rejected, and 2/4/8 are below the documented minimum but accepted.
+  `page_size == 1` is further limited to `head_size_rounded == 128`
+  (`flash_api_fwd.cpp:435`; `flash_api_fwd_kvcache.cpp:133`). Page addressing
+  shifts by `__builtin_ctz(page_block_size)` (e.g.
+  `flash_attn/utils/utils.h:2059,2373,2501,2521`), so power-of-two is the real
+  contract. This is a doc/code mismatch, not a proven kernel bug for small
+  power-of-two pages.
+- **INT8-dequant scale copy ignores its own masks at every page size.**
+  `copy_b32_scale_page_one` (used for all dequant page sizes) computes
+  `row_mask` and `col_mask` but issues an unpredicated
+  `__builtin_mxc_ldg_b32` (`flash_attn/utils/utils.h:2467-2477`), and the
+  resolver indexes `block_table` with the unvalidated row
+  (`flash_attn/utils/utils.h:2058-2064`).
+  Callers in `fwd_kernel/xcore1000/flash_fwd_split_kernel_k64_dequant.h:235,264,272,296,332,350`
+  forward `Is_even_K` (235 and 272 also forward `Is_even_MN`), so tail blocks
+  can read scales or page ids out of range. Reachability: the dequant API
+  requires head dim 128 and paged KV (`flash_api_fwd_kvcache.cpp:353,567`).
+  Runtime severity depends on the `block_table` allocation.
+- **Append/paged forces the split kernel while `num_splits` defaults to 0.**
+  `mha_fwd_kvcache` copies the caller's `num_splits` and forces the split
+  kernel for appended K, `cache_batch_idx`, or paged KV
+  (`flash_api_fwd_kvcache.cpp:281-282`); the dequant host never stores its own
+  `num_splits` argument, so the memset default 0 reaches its forced-split
+  launch (`:324,588`; `flash_api/flash_parameter_utils.cpp:40`). The Python
+  default is 0 (`flash_attn_interface.py:1539,1710`) and the docstrings claim 0
+  selects a heuristic (`:1617-1619,1737`), but no wired TORCH-path code
+  normalizes 0: the heuristic in `compute_params_numsplits`
+  (`flash_api/flash_splitkv.cpp:121-165`, heuristic call at :160) and
+  `update_params_numsplits` (`:167-183`) is definition-only, and the C API
+  handles `num_splits < 1` separately
+  (`capi/src/flash_parameter_utils.cpp:317-320`;
+  `capi/src/flash_set_fwd_kvcache_parameter.cpp:186`). The launcher passes it
+  to the grid helper (`flash_fwd_split_launch_template.h:32`), whose non-1
+  branch computes a zero x/y/z extent (`flash_performance_mode.cpp:169-214`);
+  the split dispatch sets `block_type=2` (`flash_fwd_dispatch_template.h:84`),
+  i.e. a zero y extent. MACA behavior for a zero grid extent is unverified
+  (launch error, no-op, or one block).
+
 ## Sources
 
 - `doc-mcoplib-operator-manual` — pages 034 (`paged_attention_v1`), 035
@@ -429,5 +480,7 @@ run and a benchmark run.
 - `repo-mcflashinfer-readme` — FlashInfer port, AOT/JIT guidance, unwired
   tests.
 - `repo-tileops-readme` — spec-driven TileLang model and MACA status.
+- `README_MX.md:305,384` — raw file at the pin; page-size wording.
+- `repo-flashattn-kvcache-contract` — paged/append/dequant gates at the pin.
 - `exp-c500-device-query` — C500 runtime properties.
 - `sdk-maca-3-8-2-6` — compile-time environment and C550 absence.

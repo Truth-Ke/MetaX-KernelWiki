@@ -24,7 +24,22 @@ contain the same code, and neither is a strict superset of the other.
 |---|---|---|
 | Public `MetaX-MACA/mcTlass` branch 2.20.2 (`3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d`) | 396 `.h`, no `version.h`, no `frontend_op/`, no build system; `README_MX.md` says "MCTLASS 2.10" | structure/history |
 | Installed SDK `/opt/maca/include/mctlass` (MACA 3.8.2.6) | 652 files (650 `.h` + 2 `.hpp`), `version.h` = **2.10.0**, 256 SDK-only files, 178 `[Mm]aca`-named files (190 paths including directories) | compile-time truth |
+| FlashMLA `csrc/mctlass` (`b246af1`) | 475 mctlass + 71 cute headers (cute is SDK-derived; see below), no `version.h`; CUTLASS-3.x lineage with Stream-K/ell/sparse-row additions absent from public 2.20.2 | consumer type layer; not an SDK overlay |
+| flashattn vendored `csrc/mctlass` (`8f27984`) | 475 + 71 headers (cute is SDK-derived); same 151-file addition set as FlashMLA; code-identical to it except five comment-only files in the gemm device/kernel slice, plus eight files across the root/arch and transform slices (seven comment-only, one behavioral bf16 fast-cvt guard) | consumer type layer; generated TUs |
+| McFlashInfer vendored `3rdparty/mcTlass` (`4d23f89`) | 475 + 71 headers (cute is SDK-derived); trimmed CuTe SM80 subset | source-instantiated grouped GEMM |
 | Installed Python `mctlassEx` 0.1.1+metax3.8.2.2torch2.10 | six modules + two `.so` (`ScaledGEMM`, `FusedMoeGEMM`, `ContinuousGroupedGEMM`, `MaskedGroupedGEMM`, `HcPrenormGEMM`, `__init__`) | a third version axis; see `vs-mctlassex-0.1.1` |
+
+The vendored `mctlass/` trees are a fourth artifact class, not copies of public
+2.20.2 and not the SDK. Their `cute/` directories are a separate case: the
+installed SDK ships `/opt/maca/include/cute` with the same 71 relative paths,
+and the consumer copies are SDK-derived (counts below). FlashMLA's consumer
+translation units include only
+`mctlass/mctlass.h`, `array.h`, `bfloat16.h`, `fast_math.h`,
+`numeric_conversion.h`, `numeric_types.h` and `layout/layout.h`; `arch/mma.h`
+pulls `gemm/gemm.h` base types only. No FlashMLA or flashattn TU reaches
+`gemm/device/*` or `gemm/kernel/*`, so the full 92-file device/kernel slice is
+exported-but-dead at those pins. McFlashInfer is the exception: it
+source-instantiates `device::GemmGrouped` against its own copy.
 
 The public tree is a source derivative of NVIDIA CUTLASS 2.10.0: 394/395 upstream
 header paths exist, 393/396 headers retain the NVIDIA copyright, and there are blind
@@ -33,6 +48,67 @@ header paths exist, 393/396 headers retain the NVIDIA copyright, and there are b
 CUTLASS 2.10.0/2.11.0, no NVIDIA copyright); the SDK also carries it, and the SDK
 version is heavily extended. It is not a GitHub fork object and there is no vendor
 statement naming the CUTLASS version. SDK `version.h` reports `2.10.0`.
+
+### Vendored consumer trees (source-read, no runtime)
+
+The attention vendors' `mctlass/` trees are a separate artifact class, not
+copies of either tree above; their `cute/` directories are SDK-derived (counts
+below). Locators in this subsection are **vendor-tree lines only** for
+`mctlass/`; they do not re-open in the public or SDK headers.
+
+| Vendor tree | Pin | Audited content | Identity |
+|---|---|---|---|
+| FlashMLA `csrc/mctlass` | `b246af19465084b1a97d4de480c3ea0c1b356e4c` (git tree object `01590543daf3d1454c50de6b428352d129004c9f`) | root/arch/detail/platform: 69 files / 45,606 lines; transform/reduction/thread/pipeline/collective: 55 files / 30,938 lines; all read to EOF | 475 `mctlass/` + 71 `cute/` headers (cute is SDK-derived; see below), no `version.h` |
+| flashattn `csrc/mctlass` | `8f279843ce18cb5c1c9e695267e28060d0b6273c` | same slices; 69 files / 45,636 lines | 475 + 71 headers (cute is SDK-derived), no `version.h` |
+
+- **Content-distinct from public and SDK.** In the 69-file slice, 69/69 files
+  `cmp`-differ from public 2.20.2 (`3d125cd`); in the flashattn copy 7/69 are
+  byte-identical to SDK 3.8.2.6, so the SDK copy is also a different file set.
+  Widths show the divergence: vendor `array.h` 2,461 lines vs SDK 585, vendor
+  `numeric_conversion.h` 2,649 vs SDK 1,815, vendor `mma_sm80.h` 2,339 vs SDK
+  3,066, vendor `mctlass.h` 245 vs SDK 209. No public/SDK line range addresses
+  the vendor copy.
+- **The two vendors are near-identical.** 61/69 files in the 69-file slice are
+  byte-identical between FlashMLA and flashattn. Across both audited slices, 8
+  files differ: seven are comment-only (`arch/memory_sm75.h`,
+  `arch/simd_sm60.h`, `complex.h`, `fast_math.h`, `quaternion.h`, `uint128.h`,
+  `platform/platform.h`) and one is behavioral: flashattn
+  `numeric_conversion.h:471` enables `__builtin_mxc_cvt_f32tobf16_fast` for
+  `__MACA_ARCH__ == 1500 || 1600`, while FlashMLA enables it for 1500 only.
+- **CuTe is SDK-shipped, not vendor-only.** Installed SDK 3.8.2.6 ships
+  `/opt/maca/include/cute` with the same 71 relative paths as the consumer
+  trees: SDK vs FlashMLA 60/71 identical by sha256 (11 differ), SDK vs
+  flashattn 62/71 (9 differ), SDK vs McFlashInfer 62/71 (9 differ). Only
+  public 2.20.2 (`3d125cd`) has no `cute/`. The consumer trees therefore carry
+  SDK-derived `cute/` copies with fork/MACA modifications; do not describe
+  `cute/` as vendor-only.
+- **CuTe-era `mctlass/` headers (not the `cute/` directory).** 17 of the 55
+  transform, reduction, thread and pipeline/collective files are vendor-only
+  (absent from public and SDK): nine
+  `gemm/collective/*`, `gemm/dispatch_policy.hpp`, two `pipeline/*`,
+  `transform/collective/sm90_wgmma_transpose.hpp`, three `ell_*` headers and
+  `regular_tile_access_iterator_pitch_linear_direct_conv.h`. The vendor
+  `gemm/gemm.h` adds the 3.x bridge at `:428-477`, `:484-572` and `:609-614`
+  and disables the TMA 128-bit alignment branch with `if (0)` at `:539-541`;
+  the audited slice contains no `Maca*` layout/iterator names.
+- **Consumer reachability.** FlashMLA's direct mctlass includes are seven
+  headers: `mctlass/mctlass.h`, `array.h`, `bfloat16.h`, `fast_math.h`,
+  `numeric_conversion.h`, `numeric_types.h`, `layout/layout.h`. flashattn's
+  `csrc/flash_attn` set is five (`mctlass.h`, `numeric_types.h`, `array.h`,
+  `numeric_conversion.h`, `layout/layout.h`), with `csrc/flash_api` adding
+  `bfloat16.h` and `fast_math.h`. The transitive closure of the 55-file slice
+  reaches only `gemm/gemm.h` and `transform/thread/unary_op.h`, so the
+  collective/pipeline/reduction/transform bulk is exported-but-dead at these
+  pins.
+- **Build facts (FlashMLA).** `setup.py:395-425` adds `-D__FAST_HALF_CVT__`,
+  `--use_fast_math`, `-Xclang -menable-no-nans` and `-fno-strict-aliasing`,
+  and does **not** define `__FAST_BF16_CVT__`; the vendor include root is wired
+  at `setup.py:435`. These are build-configuration facts, not runtime results.
+
+Consumer-visible consequences are on `api-mctlass-public-core`,
+`api-mctlass-arch-mma`, `api-mctlass-public-transform`,
+`api-mctlass-reduction` and `api-mctlass-multistage`; kernel surfaces are on
+`kernel-flashmla` and `kernel-flash-attention`.
 
 ## Version boundary: public 2.20.2 vs SDK MCTLASS 2.10.0
 

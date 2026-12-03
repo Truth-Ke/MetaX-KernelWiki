@@ -11,7 +11,7 @@ dtypes: [fp16, bf16, int8, fp8]
 languages: [mctlass-cpp]
 tags: [mctlass, mctlass-base, warp-mma, tensorop-layout, template-programming, api-contract]
 confidence: verified
-evidence_basis: "Installed SDK 3.8.2.6 and public 2.20.2 warp-MMA/tile-iterator headers read line by line; no standalone warp-MMA run was performed."
+evidence_basis: "Installed SDK 3.8.2.6 and public 2.20.2 warp-MMA/tile-iterator headers read line by line; vendored sections read at FlashMLA csrc/mctlass @ b246af19, flashattn csrc/mctlass @ 8f27984 and McFlashInfer 3rdparty/mcTlass @ 4d23f89, with include/reachability search. No standalone warp-MMA run was performed."
 reproducibility: snippet
 constraints:
   - "Shape_ is the warp tile; Policy_ describes lane mapping and owns the arch::Mma operator."
@@ -21,7 +21,7 @@ constraints:
   - "Two Maca routes exist. The SDK's MacaDefaultMmaCore chain selects MacaMmaTensorOp (empty operator(), zero specializations); public 2.20.2 contains neither symbol and instead reaches the same Maca* iterators through the public MmaTensorOp, because default_mma_core_sm80.h builds Maca Smem layouts and DefaultMmaTensorOp forwards PartitionsM/N. Do not share locators between the routes."
   - "The MACA mainloop iterators are the Maca* layout specializations; the NVIDIA SM70/SM80/WMMA iterators are inherited and not used by the installed-SDK default GEMM."
 related: [api-mctlass-threadblock-mma, api-mctlass-arch-mma, api-mctlass-layout, technique-wave-reduction, lang-mctlass]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-kernel-traits]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-kernel-traits, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 ---
 
@@ -764,8 +764,8 @@ address arithmetic:
   `:6095`, `:6325`, `:6336`, `:7818`, `:8114`, `:8378`, `:8615`). The Maca*
   multiplicand classes are otherwise byte-identical.
 - `mma_tensor_op_tile_precompute_iterator.h`: public 4,959 content lines
-  (`wc -l` 4,958; no final newline) vs SDK 5,874; 10 public specializations vs
-  12 SDK. Offsets are those in the table above.
+  (`wc -l` 4,958; no final newline) vs SDK 5,875 content lines (`wc -l` 5,874);
+  10 public specializations vs 12 SDK. Offsets are those in the table above.
 - Lineage baseline for the s03 warp files: 17/17 are byte-identical between
   public and SDK 2.10.0. After normalizing `cutlass` -> `mctlass`, 10/17 are
   byte-identical to NVIDIA CUTLASS v2.10.0; only seven carry MetaX deltas
@@ -801,6 +801,97 @@ iterators.
 C550: family-inherited from C500 (same XCORE 1.0, `xcore1000` target); the
 64-thread wave and all claims here are C500-verified, not C550-measured.
 
+## Vendored trees: FlashMLA @ b246af19, flashattn @ 8f27984, McFlashInfer @ 4d23f89
+
+Two more copies: FlashMLA `csrc/mctlass` at
+`b246af19465084b1a97d4de480c3ea0c1b356e4c` and flashattn `csrc/mctlass` at
+`8f279843ce18cb5c1c9e695267e28060d0b6273c`. The deep3 A3 pass reports them
+code-identical across the 80 `gemm/{thread,threadblock,warp}` files (comment-only
+deletions in 11 flashmla files), and flashattn code-identical to McFlashInfer
+80/80; 79/80 are sha256-identical, the one difference
+(`warp/mma_tensor_op_tile_iterator.h`) being two author comments. Public 2.20.2
+differs in 30 of the 80 files and lacks five headers
+(`api-mctlass-threadblock-catalog`). Locators below are
+`csrc/mctlass/include/mctlass/gemm/warp/...` in the named tree; they do not match
+public 3d125cdd or SDK 3.8.2.6.
+
+Warp width is 64, stated twice: `WarpSize<OperatorClass>::value = 64`
+(`mma.h:50-51`, with `= 32` commented at `:50`) and `NumThreadsPerWarp = 64`
+(`mctlass/mctlass.h:202-204`). The warp operators and factories still use 32:
+`MmaTensorOp` `kThreadCount = 32` (`mma_tensor_op.h:215`), FastF32 `:251`,
+complex `:345`, `:636`, `:947`, sparse `:147`, reduction `:142`; only
+`MmaTensorOpWmma` uses 64 (`mma_tensor_op_wmma.h:137`). Default factories pass
+the literal 32 as the `arch::Mma` thread parameter (`default_mma_tensor_op.h:101`,
+`default_mma_with_reduction_tensor_op.h:74`).
+
+The vendored `mma_tensor_op_tile_iterator.h` is the 10,135-line flashmla
+(10,151-line flashattn) fork, not the 14,407-line public file, so the iterator
+tables above do not apply. Its MACA replacements are scalar-load
+implementations:
+
+| Class (FlashMLA locators) | lines | kThreads | Trap |
+|---|---|---|---|
+| half_t `Congruous` MACA scalar | `:7041-7433` | 32 | comment "tested with InstructionShape_=<16,8,16> / <16,8,8>" `:7023-7027`; `load_with_pointer_offset` passes the raw offset as bytes `:7379` |
+| half_t `Crosswise` MACA scalar | `:7455-7904` | 32 | `byte_offset_` added into an element row `:7829` |
+| 64-thread `Congruous<64>` MACA scalar | `:8514-8813` | 64 | only `pointer_[0]` initialized `:8653`; `col` mixes `byte_offset_` `:8739` |
+| 64-thread `Crosswise` MACA scalar | `:9303-9653` | 64 | `row` mixes `byte_offset_` `:9569` |
+| `MacaColumnMajor...Congruous` wrapper | `:8837-9045` | declares 64 `:8868` | `load(frag,tile_offset)` empty no-op `:9001-9017` |
+| `MacaRowMajor...Congruous` wrapper | `:9069-9274` | declares 64 `:9100` | empty no-op loads `:9230-9246` |
+| `MacaColumnMajor...Crosswise` 32 wrapper | `:9680-9891` | declares 64 `:9714` | `load(tile_offset)` `assert(0)` `:9847-9865` |
+| `MacaRowMajor...Crosswise` 32 wrapper | `:9918-10129` | declares 64 `:9952` | `assert(0)` `:10085-10103` |
+
+The byte-vs-element traps are latent: `:7379` hands a pointer offset straight to
+`load_with_byte_offset` (other classes multiply by `sizeof(Element)`), and
+`:7829`, `:8739`, `:9569` add `byte_offset_` (bytes) into `row`/`col` element
+coordinates. Whether `byte_offset_` is zero at the call sites reaching these
+lines is untraced. Wrapper `load(tile_offset)` overloads are empty or
+`assert(0)`, so a logical-offset load silently does nothing or aborts. Three
+block-wide `__syncthreads()` calls sit inside warp-level loads
+(flashmla `:1159`, `:1517`, `:3138`; flashattn `:3142`), and
+`mma_simt_tile_iterator.h` store loops use `Iterations::kM/kN`
+(`:263-267`, `:727-731`, `:978-982`) although `MatrixShape` exposes only
+`kRow/kColumn/kCount` — both are traps if the paths are ever instantiated.
+
+flashattn's sm80 iterator is smaller than public's: 2,958 vs 3,323 lines, with
+generic Canonical `:1667-2094`, only the `tfloat32_t` Canonical `:2113-2467`,
+and ColumnMajor/RowMajor wrappers `:2484-2708`/`:2726-2949`. The public int8
+Canonical specialization has no vendored counterpart.
+
+The vendored float accumulator classes load and store through different logical
+coordinates. Load uses
+`accum_m = mma_m*kM*OpDelta::kRow + row*kRowsPerTile`,
+`accum_n = mma_n*kN*OpDelta::kColumn + col` (flashattn `:8096-8098`,
+`:8387-8389`; `kRowsPerTile` 8 at `:7984`, 16 at `:8275`); store uses
+`accum_m = ... + row*kElementsPerAccess + col`, `accum_n = ...`
+(flashattn `:8163-8164`, `:8454-8455`). The formulas are not inverses when
+`kElementsPerAccess != kRowsPerTile`. Recorded as an open contradiction, not a
+proven bug: no numeric test exists. The code is dormant in FlashMLA/flashattn;
+the McFlashInfer copy is instantiated by its grouped GEMM
+(`include/flashinfer/cutlass_utils.cuh:31`;
+`include/flashinfer/gemm/group_gemm.cuh:62-82`), where the accumulator mapping
+remains untested.
+
+Planar complex is broken in the vendored copies too: `mma_planar_complex.h`
+never reads `A_in.imag`/`B_in.imag` (`:135-152`; self-assignments at `:141`,
+`:152`), and `tile_iterator_planar_complex.h:213-214` writes `frag.real` twice
+in the `(frag, tile_offset, pointer_offset)` overload, so the imaginary plane is
+never loaded there.
+
+### McFlashInfer `3rdparty/mcTlass` @ 4d23f89
+
+Same 80-file thread/threadblock/warp copy as flashattn (above), so the iterator
+and warp facts apply unchanged. Its device+kernel slice is a third lineage (21
+identical / 51 changed / 20 added over 92 files). The warp/epilogue lane split is
+mixed: `WarpSize` is 64 (`gemm/warp/mma.h:49-51`), but the epilogue declares
+`kBlockThreads = 64 * WarpCount::kCount`
+(`epilogue/threadblock/epilogue.h:181`) and redistributes with shfl-by-32 under
+`if (__lane_id() < 32)` (`:436-469`); `default_thread_map_tensor_op.h:74` keeps
+`kWarpSize=32` and `:88` sizes `kThreads = WarpCount::kCount * kWarpSize`;
+`kThreads` is defined at `predicated_tile_iterator.h:93`, and the store guard
+`threadIdx.x < kThreads` is at `:456`. Mixed-warp design; runtime semantics are
+not proven. Locators in this subsection are McFlashInfer `3rdparty/mcTlass` @
+`4d23f89` (root `.../McFlashInfer/3rdparty/mcTlass/include/mctlass/`).
+
 ## Constraints
 
 - `PartitionsK/M/N` must divide the warp tile and match the CTA policy.
@@ -823,8 +914,9 @@ C550: family-inherited from C500 (same XCORE 1.0, `xcore1000` target); the
   Maca Congruous 64 `:9361-9738`; Maca Crosswise 64 `:10255-10634`;
   Maca 4x4Perm 64 `:13031-13396`.
 - `mma_tensor_op_tile_precompute_iterator.h` (public 4,959 content lines,
-  `wc -l` 4,958 because the final line has no newline; SDK 5,874; 10 public vs
-  12 SDK specializations): generic Maca Crosswise `:83-554`; SDK-only CF64
+  `wc -l` 4,958 because the final line has no newline; SDK 5,875 content lines,
+  `wc -l` 5,874; 10 public vs 12 SDK specializations): generic Maca Crosswise
+  `:83-554`; SDK-only CF64
   `:3047-3546` (SDK); SDK-only double 4x4Perm `:3962-4356` (SDK).
 - `mma_tensor_op_tile_iterator_sm70.h` (3,106): Volta classes `:85-3098`;
   canonical `:2282-2962`.
@@ -845,6 +937,11 @@ C550: family-inherited from C500 (same XCORE 1.0, `xcore1000` target); the
   `maca_default_mma_tensor_op.h:78-90`.
 - MACA-live layout gate: `/opt/maca/include/mctlass/gemm/kernel/gemm_universal.h:703-742`;
   default core selection: `gemm/threadblock/maca_default_mma_core.h:160-162`.
+- Vendored roots (section "Vendored trees"):
+  `/mnt2/kezengxiang/inference/kerenl/FlashMLA/csrc/mctlass/include/mctlass/gemm/warp/`
+  @ `b246af19`; `/mnt2/kezengxiang/inference/kerenl/flashattn/csrc/mctlass/include/mctlass/gemm/warp/`
+  @ `8f27984`; `/mnt2/kezengxiang/inference/kerenl/McFlashInfer/3rdparty/mcTlass/include/mctlass/gemm/warp/`
+  @ `4d23f89`.
 - 64-thread evidence:
   `https://github.com/MetaX-MACA/FlashMLA/blob/b246af19465084b1a97d4de480c3ea0c1b356e4c/csrc/flash_kernel/kernel_traits.h`
 

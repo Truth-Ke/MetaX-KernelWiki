@@ -22,12 +22,13 @@ sources:
   - doc-mcoplib-c500-optimization-guide
   - repo-flashattn-kernel-traits
   - repo-flashmla-kernel-traits
+  - repo-mcflashinfer-readme
 symptoms:
   - pipeline-stalls
   - shared-memory-pressure
   - runtime-error
   - low-throughput
-evidence_basis: "Verbatim mcTlass/flashattn headers plus vendor guides. No standalone compile/run of a MACA async-copy program was performed for this page."
+evidence_basis: "Verbatim mcTlass/flashattn headers at explicit pins (flashattn csrc/mctlass @ repo 8f27984 / content b04811c; FlashMLA @ b246af19 / content 82c9f1b; McFlashInfer @ 4d23f89) plus vendor guides. No standalone compile/run of a MACA async-copy program was performed for this page."
 ---
 
 # Asynchronous global-to-shared copy on MACA
@@ -51,14 +52,16 @@ before treating an async-copy kernel as correct.
 |---|---|---|
 | NVIDIA PTX `cp.async.cg.shared.global` / `commit_group` / `wait_group` | Disabled in mcTlass and CuTe | `cp.async.wait_group` would be the NVIDIA wait, but the enclosing code is compiled out |
 | MACA builtin `_vmov_cp_async` | Active in the public/bundled mcTlass headers | `__builtin_mxc_arrive_gvmcnt` / `__builtin_mxc_arrive` plus `__builtin_mxc_barrier*` |
-| Installed SDK 3.8.2.6 Builtin | `_vmov_cp_async` is absent; use `__builtin_mxc_ldg_b{32,64,128}_bsm[_predicator]` | Same arrive/barrier builtins |
+| Installed SDK 3.8.2.6 Builtin | `_vmov_cp_async` is absent; use `__builtin_mxc_ldg_b{32,64,128}_bsm[_predicator]` | Pipeline-level arrive/barrier; the Builtin call itself adds none |
 
 Evidence for the disable is explicit:
 
 - Standalone mcTlass `mctlass/arch/memory_sm80.h:44-46` defines
   `MACA_CP_ASYNC_ACTIVATED 0` under `__MACA_ARCH__`, with the comment
   "mctlass not support cp_async now".
-- The bundled CuTe header `cute/arch/copy_sm80.hpp:38-40` writes
+- The bundled CuTe header (`cute/arch/copy_sm80.hpp:39-41` in the flashattn
+  `csrc/mctlass` tree at repo `8f27984` / content `b04811c`; `:37-39` in the
+  FlashMLA `csrc/mctlass` tree at repo `b246af19` / content `82c9f1b`) writes
   `#if defined(__MACA_ARCH__) && 0`, so `CUTE_ARCH_CP_ASYNC_SM80_ENABLED` is
   never defined on MACA. `cute::cp_async_fence()` and `cute::cp_async_wait<N>()`
   have empty bodies in that configuration.
@@ -81,9 +84,13 @@ global source (address space 1), the third argument is `0` in every observed
 call, and the fourth is the byte count (4, 8 or 16). Standalone mcTlass exposes
 it through `CacheOperation::Builtin`, whose enum comment is "Read global memory
 to share memory through builtin function". `cp_async<SizeInBytes,
-CacheOperation::Builtin>` calls `_vmov_cp_async`; unlike the PTX `Global`
-specialization it does not enforce the 16 B size with a `static_assert`, so the
-caller must enforce granularity.
+CacheOperation::Builtin>` calls `_vmov_cp_async` when `MACA_CP_ASYNC_ACTIVATED`
+is 0, but it performs no live size check. In the public header both the `Global`
+and `Builtin` 16 B `static_assert`s sit inside the dead
+`#if MACA_CP_ASYNC_ACTIVATED` block (`mctlass/arch/memory_sm80.h:386-387` and
+`:424-425`); the live `Global` fallback is a plain 4/8/16 B copy (`:404-408`),
+while the live `Builtin` fallback calls the builtin with no size enforcement
+(`:444-447`). The caller must enforce granularity.
 
 ### Full chain in the consumer
 
@@ -100,11 +107,75 @@ CuTe copy atom, then wrap the wait and barrier with MACA builtins:
    `barrier_ex(2) == barrier_inst()`.
 4. The consumer reads the shared stage and rotates the ring buffer.
 
+This chain describes the forward/split path. Some backward kernels call the
+no-op `cute::cp_async_wait` directly, while hdim128 backward kernels use the
+MACA-aware wrapper; see the flashattn vendor-pin observation below.
+
 mcTlass's multistage mainloop uses the lower-level pair
 `__builtin_mxc_arrive(64)` + `__builtin_mxc_barrier()` instead. The literal
-counts (`64`, `64*64 + 128*10`) are opaque ABI operands; the workbench records
-that `arrive_gvmcnt(N)` is implemented as `__builtin_mxc_arrive(64 + N)`, but
-that mapping is source-reported, not language documentation.
+counts (`64`, `64*64 + 128*10`) are opaque ABI operands. The SDK header
+`mctlass/maca_kernel_utils.hpp:6-7` defines
+`arrive_gvmcnt(count)` as `__builtin_mxc_arrive(64 + count)` and
+`arrive_bsmcnt(count)` as `__builtin_mxc_arrive(4096 + 128 * count)`; that is
+the closest thing to an ABI definition in this corpus.
+
+### flashattn vendor-pin observation
+
+Everything in this subsection is labeled by tree. It does not change the public
+2.20.2 or SDK 3.8.2.6 claims above.
+
+| Tree | `copy_sm80.hpp` | SM80 async gate | Live MACA atom | Fence/wait |
+|---|---|---|---|---|
+| flashattn `csrc/mctlass` @ repo `8f27984` / content `b04811c` | 215 lines | `:39-41` `#if defined(__MACA_ARCH__) && 0` | `MACA_CP_ASYNC_CACHEGLOBAL` `:133-156`; `_vmov_cp_async` call `:148-149`; arrive/barrier commented `:150-151` | `cp_async_fence` `:163-168`, `cp_async_wait<N>` `:173-193`; both no-ops |
+| FlashMLA `csrc/mctlass` @ repo `b246af19` / content `82c9f1b` | 201 lines | `:37-39`, same `&& 0` | `MACA_CP_ASYNC_CACHEGLOBAL` `:119-142`; `_vmov_cp_async` call `:134-135`; arrive/barrier commented `:136-137` | `:146-171`; both no-ops |
+| McFlashInfer `3rdparty/mcTlass` @ repo `4d23f89` / content `4d23f89` | 193 lines | `:39-41`, same `&& 0` | `MACA_CP_ASYNC_CACHEGLOBAL` `:129-152`; arrive/barrier commented `:146-147` | `:159-181`; both no-ops |
+| SDK 3.8.2.6 `/opt/maca/include/cute` | 71 files / 40,863 lines; `arch/copy_sm80.hpp` 196 lines | `:39-41`, same `&& 0` | `MACA_CP_ASYNC_CACHEGLOBAL` `:115-137` is a synchronous `*smem = *gmem` store (`:129-132`); the SDK tree has no `_vmov_cp_async` | `:141-174`; both no-ops |
+
+Only a consumer bundle (flashattn / FlashMLA / McFlashInfer) provides the live
+`_vmov_cp_async` atom; SDK code must use the installed `ldg_b*_bsm` path
+described above. For the SDK `Builtin` path the arrive/barrier are
+pipeline-level: the Builtin call itself adds none
+(`/opt/maca/include/mctlass/arch/memory_sm80.h:437-500` contains no
+arrive/barrier), and the consumer pipeline adds `__builtin_mxc_arrive(64)` +
+`__builtin_mxc_barrier()`.
+
+flashattn specifics at this pin:
+
+- `SM80_CP_ASYNC_CACHEALWAYS` (`:56-90`) and `SM80_CP_ASYNC_CACHEGLOBAL`
+  (`:94-127`) do not issue a transfer. On `__MACA_ARCH__` they execute a plain
+  register-mediated `*smem = *gmem` (`:75-78`, `:113-116`); the `_vmov_cp_async`
+  call and the arrive/barrier pair are commented (`:79-84`, `:117-122`). The
+  "synchronous" label is read from source text; no cycle-level measurement was
+  made.
+- flashattn still calls `cute::cp_async_fence()` in live xcore kernels, e.g.
+  `flash_kernel/fwd_kernel/xcore1000/flash_fwd_kernel.h:244,266`, and
+  `flash::cp_async_fence()` in backward xcore1500 kernels (e.g.
+  `flash_kernel/bwd_kernel/xcore1500/flash_bwd_kernel_k32_xcore1500.h:594,621,669`).
+  The `flash` namespace has only `using namespace cute;` at
+  `csrc/flash_attn/utils/utils.h:37` and no `flash::cp_async_fence` definition,
+  so those calls resolve to the no-op `cute::cp_async_fence`. That resolution is
+  source-inferred by name lookup, not compile-verified.
+- Forward/split kernels use `flash::cp_async_wait<M>()` at
+  `csrc/flash_attn/utils/utils.h:551-554`, whose body is
+  `__builtin_mxc_arrive_gvmcnt(M)`; its comment still describes NVIDIA
+  `wait_group` semantics. Some backward kernels do not use it and call the
+  no-op `cute::cp_async_wait<N>()` directly, e.g. xcore1000
+  `flash_kernel/bwd_kernel/xcore1000/flash_bwd_kernel.h:404,423`,
+  `flash_bwd_kernel_k32_32x32.h:423`, and xcore1500
+  `flash_kernel/bwd_kernel/xcore1500/flash_bwd_kernel_k32_xcore1500.h:419`.
+  Other bwd kernels use the MACA-aware wrapper: xcore1000
+  `flash_kernel/bwd_kernel/xcore1000/flash_bwd_kernel_hdim128_32x64.h:390,397`,
+  `flash_bwd_kernel_hdim128_32x128.h:495,502`, and xcore1500
+  `flash_kernel/bwd_kernel/xcore1500/flash_bwd_kernel_hdim128_32x64_4waves_xcore1500.h:390`.
+  `cute::cp_async_wait` is gated off at `cute/arch/copy_sm80.hpp:173-193`, so
+  the first set of bwd waits is silently no-op at this pin (source-verified;
+  whether the surrounding kernel relies on them is not established here).
+
+Open question (unresolved by either tree): whether `_vmov_cp_async` requires a
+separate commit/arrive step, and whether `gvmcnt` is the correct tracking
+counter. A silent no-op fence is not evidence that no commit step is needed.
+The 1500/1600 XCORE gate drift between the flashattn and FlashMLA trees affects
+LDS transpose, not this cp.async atom; see `technique-swizzling`.
 
 ### What must be verified
 
@@ -126,8 +197,12 @@ kernel verify:
 
 ## MACA implementation
 
-- Prefer the bundled CuTe `MACA_CP_ASYNC_CACHEGLOBAL` atom only if you also
-  provide the wait/barrier chain; the atom intentionally leaves it out.
+- Prefer the consumer-bundled CuTe `MACA_CP_ASYNC_CACHEGLOBAL` atom
+  (FlashMLA/flashattn/McFlashInfer) only if you also provide the wait/barrier
+  chain; in those trees the atom leaves it out on purpose. The SDK 3.8.2.6 atom
+  of the same name is a synchronous copy
+  (`/opt/maca/include/cute/arch/copy_sm80.hpp:115-137`), so this caveat does not
+  apply to it.
 - In Base-style mcTlass GEMM, select `CacheOperation::Builtin` for operands
   that should use the builtin; `Global` and the other cache operations use the
   synchronous fallback when `MACA_CP_ASYNC_ACTIVATED` is 0.
@@ -147,8 +222,8 @@ kernel verify:
 | Chip | Evidence | Caveat |
 |---|---|---|
 | C500 | `_vmov_cp_async` paths in mcTlass/flashattn; raw PTX in mcoplib | Verify wait/barrier counts per kernel |
-| C600U | xcore1500 consumer code; 128 KiB shared cap | Do not reuse C500 stage counts |
-| C550 | Family-inherited from the C500 xcore1000 async-copy path; no C550 run | Use as a starting point; verify wait/barrier counts on C550 |
+| C600U | xcore1500 consumer code; 128 KiB shared cap | Do not reuse C500 stage counts; the xcore1500-vs-xcore1600 and C600-vs-C600-U mappings are unresolved |
+| C550 | Family-inherited from the C500 xcore1000 async-copy path; no C550 run | Do not map xcore1600 to C550; use as a starting point and verify wait/barrier counts on C550 |
 
 Good fits: GEMM and attention mainloops with at least two stages, 16 B-aligned
 global rows, and a shared tile that is read by MMA. Poor fits: single-stage
@@ -158,7 +233,7 @@ the arrive/barrier overhead dominates.
 ## Code example
 
 Verbatim excerpt from mcTlass `include/mctlass/arch/memory_sm80.h:44-53` and
-`:414-450` at commit `3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d`, split into two
+`:413-450` at commit `3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d`, split into two
 fragments with the intervening declarations omitted. This is an API locator, not
 a standalone program: it does not include the caller, the barrier chain, or a
 kernel entry point.
@@ -177,7 +252,7 @@ _vmov_cp_async(__attribute__((address_space (3)))int8_t *, __attribute__((addres
 ```
 
 Intervening `cp_async` declarations and PTX specializations are omitted. Second
-verbatim fragment, same file `:414-449`:
+verbatim fragment, same file `:413-450`:
 
 ```cpp
 /// Partial specialization
@@ -221,11 +296,13 @@ struct cp_async<SizeInBytes, CacheOperation::Builtin> {
 ```
 
 Because `MACA_CP_ASYNC_ACTIVATED` is 0, the `#else` branch is the one compiled:
-the PTX block is dead code and the builtin call is the transfer. Note that the
-16 B `static_assert` lives inside the dead branch.
+the PTX block is dead code and the builtin call is the transfer. The 16 B
+`static_assert` in both the `Global` and `Builtin` specializations lives inside
+the dead branch, so neither constrains the live path.
 
-Verbatim excerpt from flashattn `csrc/flash_attn/utils/utils.h:550-561` at
-commit `8f279843ce18cb5c1c9e695267e28060d0b6273c`, showing the MACA wait and
+Verbatim excerpt from flashattn `csrc/flash_attn/utils/utils.h:551-554` (wait)
+and `:557-561` (block barrier) at commit
+`8f279843ce18cb5c1c9e695267e28060d0b6273c`, showing the MACA wait and
 block barrier that replace the CuTe functions:
 
 ```cpp
@@ -245,9 +322,11 @@ __forceinline__ __device__ void sync_threads() {
 ## Kernels that use it
 
 - mcTlass multistage/pipelined GEMM with `CacheOperation::Builtin`.
-- flashattn forward/split/backward xcore kernels using
+- flashattn forward/split xcore kernels using
   `MACA_CP_ASYNC_CACHEGLOBAL<cute::uint128_t>` and the `flash::cp_async_wait`
-  wrapper.
+  wrapper; some of its backward xcore kernels call the no-op
+  `cute::cp_async_wait`, while hdim128 backward kernels use the wrapper (see the
+  vendor-pin observation).
 - mcoplib `dsv3_fused_a_gemm`, Marlin W4A16 and QServe W4A8 (raw PTX or
   `__pipeline_*`, source-reported, not mcTlass Builtin).
 - FlashMLA carries the same bundled CuTe header; its MLA kernels use explicit
@@ -286,23 +365,50 @@ mcTlass snapshot (`3d125cdd`, branch 2.20.2) is a historical Base snapshot; the
 bundled consumer copies and the installed MACA 3.8.2.6 headers are the
 compile-time truth. **The installed SDK 3.8.2.6 does not contain
 `_vmov_cp_async`**: its `CacheOperation::Builtin` path uses
-`__builtin_mxc_ldg_b{32,64,128}_bsm[_predicator]`. Use `_vmov_cp_async` only
-when building against the public/bundled header that declares it. `MACA_CP_ASYNC_ACTIVATED` and the `__MACA_ARCH__` gates can
-change between SDKs, and the 546-header / 548-file consumer bundles are not byte-identical
-to each other. Re-check the header manifest and compile a representative kernel
+`__builtin_mxc_ldg_b{32,64,128}_bsm[_predicator]`, and the SDK's own
+`/opt/maca/include/cute` tree (71 files / 40,863 lines) implements
+`MACA_CP_ASYNC_CACHEGLOBAL` as a synchronous store
+(`cute/arch/copy_sm80.hpp:115-137`, body `:129-132`). Use `_vmov_cp_async` only
+when building against a consumer/bundled header that declares it. `MACA_CP_ASYNC_ACTIVATED` and the `__MACA_ARCH__` gates can
+change between SDKs, and the vendored bundles are not byte-identical: FlashMLA
+`csrc/mctlass` is 546 headers / 548 files (+`LICENSE.txt`, `.gitignore`),
+flashattn `csrc/mctlass` 546/546, and McFlashInfer `3rdparty/mcTlass` 546/547
+(+`.gitignore`). Re-check the header manifest and compile a representative kernel
 after any SDK or bundle change. C550 is family-inherited from the C500 path; no C550 run.
+
+The vendored CuTe trees are separate pins and must not be read as public 2.20.2
+or SDK 3.8.2.6: **flashattn `csrc/mctlass` @ repo `8f27984` / content
+`b04811c`** has a 215-line `cute/arch/copy_sm80.hpp` with a `1500 || 1600`
+XCORE gate; **FlashMLA `csrc/mctlass` @ repo `b246af19` / content `82c9f1b`**
+has a 201-line copy of the same header with a 1500-only gate and is 64/71
+byte-identical to the flashattn cute tree; **McFlashInfer `3rdparty/mcTlass` @
+repo `4d23f89` / content `4d23f89`** has a 193-line copy, is 61/71
+byte-identical to FlashMLA's cute tree, and is older/trimmed. The only semantic
+difference between the FlashMLA and flashattn cute trees is the 1500/1600 XCORE
+gate; the cp.async atom text is otherwise the same modulo comments.
 
 ## Evidence
 
 - `repo-mctlass-readme-mx` (commit `3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d`):
   public snapshot identity; use `sdk-maca-3-8-2-6` for compile-time truth.
-- `sdk-maca-3-8-2-6`: MACA 3.8.2.6, mxcc 1.0.0, 653 mctlass/mctlassEx headers.
-- `doc-metax-gemm-optimization`: `arrive_gvmcnt(N)` mapping,
-  `ldg_b128_bsm_predicator` argument order, barrier builtins.
-- `doc-metax-kernel-optimization`: async-copy checklist, wait placement,
-  barrier scope, validation matrix.
+- `sdk-maca-3-8-2-6`: MACA 3.8.2.6, mxcc 1.0.0, 653 mctlass/mctlassEx headers in
+  the manifest (zero `cute/` paths). The SDK also ships `/opt/maca/include/cute`
+  (71 files / 40,863 lines): `mctlass/maca_kernel_utils.hpp:6-7` defines
+  `arrive_gvmcnt(count) = __builtin_mxc_arrive(64 + count)` and
+  `arrive_bsmcnt(count) = __builtin_mxc_arrive(4096 + 128 * count)`;
+  `mctlass/arch/memory_sm80.h:188-225,461-495` shows the live
+  `ldg_b{32,64,128}_bsm_predicator` fallback; `cute/arch/copy_sm80.hpp:115-137`
+  is the SDK's synchronous `MACA_CP_ASYNC_CACHEGLOBAL`.
+- `doc-metax-gemm-optimization`: GEMM/shared-memory optimization background
+  (source-reported); it does not document the arrive/barrier ABI.
+- `doc-metax-kernel-optimization`: occupancy and bank-conflict checklist
+  (source-reported); not an async-copy API reference.
 - `doc-mcoplib-c500-optimization-guide`: raw PTX case studies (source-reported;
   separate from the mcTlass builtin path).
-- `repo-flashattn-kernel-traits`: `MACA_CP_ASYNC_CACHEGLOBAL` consumer and
-  xcore guards.
-- `repo-flashmla-kernel-traits`: bundled CuTe copy/LDS-transpose surface.
+- `repo-mcflashinfer-readme` (repo `4d23f89`): `3rdparty/mcTlass` is 546 headers
+  / 547 files (+`.gitignore`); its CuTe copy is 61/71 byte-identical to
+  FlashMLA's and is older/trimmed.
+- `repo-flashattn-kernel-traits` (repo `8f279843`, vendored `csrc/mctlass`
+  content `b04811c`): `MACA_CP_ASYNC_CACHEGLOBAL` consumer and xcore guards.
+- `repo-flashmla-kernel-traits` (repo `b246af19`, vendored `csrc/mctlass`
+  content `82c9f1b`): bundled CuTe copy/LDS-transpose surface.

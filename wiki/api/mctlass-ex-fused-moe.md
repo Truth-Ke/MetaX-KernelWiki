@@ -19,14 +19,15 @@ constraints:
   - "INT8 MoE: K%16==0 and N%2==0. The selector also keys on M_per_group=ceil(M/num_experts) and exact K values (128/192/256/384/768)."
   - "Activation/weight/output layout for MoE is TNT (A row-major, B column-major, C row-major); the C++ selector rejects every other layout triple."
   - "num_tokens_post_padded and expert_ids define the valid computation blocks; -1 expert IDs are only allowed in padding or when filter_expert handling is enabled. filter_expert exists only in the C API descriptor, not in the SDK frontend header."
-  - "Kernel-M selection and kernel execution are separate calls; the execution path re-runs selection from the Arguments, so the query result is advisory."
+  - "Kernel-M selection and kernel execution are separate calls; the execution path re-runs selection from the Arguments, so for the vLLM-MetaX consumer the query result is advisory. In SGLang's Triton runner the queried kernel-M is written into both stage configs before `moe_align_block_size`, so there it is load-bearing for routing metadata."
+  - "Consumer reachability (SGLang `5e6ce8f9`): live in the Triton MoE runner (`fused_moe_triton_kernels.py:978-1150`) and its kernel-M query (`triton_utils/fused_moe.py:706-847`). `mctlass_output_supported` (`fused_moe_triton_kernels.py:855-867`) is computed but never read: bias is dropped and non-contiguous or fused-output C is copied via `C.view(...).contiguous()` (or the view raises)."
   - "Python dtype gating is wider than the SDK header: int8xquint4x2 and bf16xbf16 with mul_routed_weight=False pass Python but have no reachable mctlassMoeGemm::operator() branch."
   - "Consumer reachability (vLLM-MetaX `02de88f4`): W4A8 is dispatched as int8 A x quint4x2 B through FusedMoeGEMM (`fused_moe.py:1003-1044`); the 3.8.2.6 header has no int8+4-bit branch, so header-level reachability is unverified on the consumer wheel."
   - "Consumer MXFP4: `cutlass_moe_mm_mxfp4_w4a16` passes `is_scale_ue8m0=True`, `is_b_e2m1fp4x2=True`, `group_size=32`, with b_scales `[E,K/32,N]` N-major (`_python_api_ops.py:1277-1407`); the generic dispatch has no `MACA_VLLM_ENABLE_MCTLASS_FUSED_MOE` gate (`fused_moe.py:1062-1076`)."
   - "Consumer BF16: the functional path passes `mul_routed_weight=apply_router_weight_on_input` (usually False) at stage 1 (`fused_moe.py:2324`), which the 0.1.1 header selector would reject; re-verify on the pinned 3.10.1.3 wheel."
   - "Consumer wheel: `mctlassEx==0.1.1+metax3.10.1.3torch2.13` with `torch==2.13.0+metax3.10.1.3` (`requirements/maca_private.txt:25,9`); the import is suppressed at `_python_api_ops.py:21-32`."
 related: [kernel-moe, kernel-grouped-gemm, kernel-quantization, api-mctlass-ex-masked-grouped-gemm, api-mctlass-ex-linear-combination-scale, kernel-mctlass-integration, technique-fine-grained-quantization, lang-mctlass]
-sources: [sdk-maca-3-8-2-6, repo-mcoplib-readme, doc-mcoplib-moe-w4a16, commit-mcoplib-f325795aac1e, repo-vllm-metax-python-api-ops, repo-vllm-metax-fused-moe-utils, repo-vllm-metax-release-notes, repo-mctlass-readme-mx]
+sources: [sdk-maca-3-8-2-6, repo-mcoplib-readme, doc-mcoplib-moe-w4a16, commit-mcoplib-f325795aac1e, repo-vllm-metax-python-api-ops, repo-vllm-metax-fused-moe-utils, repo-vllm-metax-release-notes, repo-sglang-mctlass, repo-mctlass-readme-mx]
 version_sensitive: vs-mctlassex-0.1.1
 notes: "C550 package-scope is family-inherited (same XCORE 1.0 / xcore1000); no C550 test exists, so do not present it as verified. C600/xcore1500 code is compiled but untested."
 ---
@@ -536,15 +537,94 @@ Consequences:
 - **Opt-out is not a uniform fallback.** W4A8 raises with env=0
   (`fused_moe.py:922-926`), MXFP4 ignores the switch, and W8A8/FP8/BF16 fall
   back to Triton only inside their supported envelope.
-- **Kernel-M is advisory.** `utils.py:99-216` queries `FusedMoeGEMM.get_kernel_m`
-  per scheme and writes one `BLOCK_SIZE_M` into both stages; execution re-runs
-  the selector.
+- **Kernel-M is advisory for this consumer, and its token count is not
+  consistent across schemes.** `utils.py:99-216` queries
+  `FusedMoeGEMM.get_kernel_m` per scheme and writes one `BLOCK_SIZE_M` into both
+  stages; execution re-runs the selector. W4A8 blockwise queries with
+  `num_valid_tokens=M` (`utils.py:137`, where `num_tokens=M` from
+  `fused_moe.py:2182`) but executes with `M*topk` (`fused_moe.py:966`, passed
+  at `:1038`). W4A16 and W4A8 per-channel callers pass `M*topk`
+  (`utils.py:125,169`) into wrappers that accept and then drop the parameter
+  (`_python_api_ops.py:1096,1106-1115` and `:1213,1220-1230`); the W4A8
+  blockwise wrapper does forward it (`_python_api_ops.py:544-569`, `:566`).
+  Every call site checks only `kernel_m > 0` (`utils.py:114,141,155,173,187,212`;
+  the last two are the MXFP4-W4A16 and BF16 queries). The
+  local 3.8.2.2 wheel recomputes `num_valid_tokens=batch_size*topk` in
+  `get_kernel_m` (`FusedMoeGEMM.py:38-48`) and ignores the argument, so the
+  mismatch may be inert there; the pinned 3.10.1.3 wheel was not installed, so
+  its behavior is unverified. Impact inferred and wheel-dependent. This is the
+  vLLM-MetaX contract; SGLang's Triton runner instead uses the query result to
+  build routing metadata (see below).
 - **The consumer pin differs from the API lab.** The wheel is
   `0.1.1+metax3.10.1.3torch2.13`
   (`requirements/maca_private.txt:25`), while this page's header/binary
   evidence is 3.8.2.6 / 0.1.1. Re-check the BF16 `mul_weight=true` rule, the
   W4A8 int8xquint4x2 branch and the MXFP4 kwargs on that wheel before treating
   them as supported.
+
+## Consumer call contract (SGLang, pinned `5e6ce8f9`)
+
+SGLang has two `FusedMoeGEMM` call sites: the Triton MoE runner executes expert
+GEMMs (`fused_moe_triton_kernels.py:978-1150`) and
+`triton_utils/fused_moe.py:706-847` queries kernel-M. The fixed positional
+contract is the clearest published example of the Python ABI:
+
+```text
+gemm(M, N, K, E, EM, top_k, A, B, C, A_scale, B_scale, None,
+     topk_weights, sorted_ids, expert_ids, num_tokens_post_padded,
+     mul_routed_weight, filter_expert=True)
+```
+
+- INT8 W8A8 passes a contiguous `C.view(-1, N)` (`:981-982`).
+- FP8 W8A8 adds `use_fp8=True`; blockwise mode transposes
+  `A_scale.T.contiguous()` and `B_scale.transpose(1,2).contiguous()` and passes
+  `is_blockwise, group_size, is_scale_a_1d=True, is_scale_b_1d=False,
+  scale_a_layout="m-major", scale_b_layout="n-major"` (`:983-1019`).
+- INT4 W4A8 views the weight as `torch.quint4x2` and keeps the same 17
+  positional arguments, but passes `C` directly (not the flattened copy) and
+  omits the `filter_expert` keyword (`:1020-1041`).
+- INT4 W4A16 asserts only `block_shape[1] > 0`, requires `B_zp is None`, and
+  hardcodes `group_size=32` (`:1042-1049`), so a caller with a different block
+  shape is not rejected.
+- MXFP4 W4A8 passes a float8 A, `A_scale.T`, weight `quint4x2`, `scale_b`,
+  `is_blockwise=True, group_size=128, filter_expert, use_fp8=True,
+  is_scale_a_1d=True, is_scale_b_1d=False`, m/n-major scale layouts,
+  `scale_t`, `is_b_e2m1fp4x2=True, use_hier_scale=True` (`:1050-1083`).
+- MXFP4 W4A16 asserts bf16 A and passes `group_size=32, use_fp8=True,
+  is_scale_a_1d=True, is_scale_b_1d=True, scale_b_layout="n-major",
+  is_scale_ue8m0=True, is_b_e2m1fp4x2=True, filter_expert` (`:1084-1114`).
+- BF16 requires bf16 A, no quantization/fusion flags, `bias is None` and
+  `filter_expert` (`:1115-1148`); otherwise the branch asserts.
+
+**The output-flavor guard is dead.** `mctlass_output_supported` is computed at
+`:855-867` and never read; the dispatch at `:978` is not gated. Every quantized
+branch passes bias positionally as `None`, and C is flattened with
+`C.view(-1, C.size(-1)).contiguous()`. Bias is therefore dropped, and writes to
+a non-contiguous or fused-output C land in a throwaway copy (or the `.view`
+raises); INT4 W4A8 passes C directly. The manual test
+`test_maca_fp8_moe.py:30-115` exercises exactly the strided and bias modes that
+the dead guard claims to exclude. Source impact verified; runtime impact
+inferred.
+
+**Kernel-M is load-bearing here, not advisory.**
+`triton_utils/fused_moe.py:706-847` calls `get_kernel_m` in seven modes (int8,
+fp8, int4_w4a8, int4_w4a16, fp4 w4a8, fp4 w4a16, bf16), then overwrites both
+`stage1_config["BLOCK_SIZE_M"]` and `stage2_config["BLOCK_SIZE_M"]` (for
+example `:722-723` for int8 through `:846-847` for bf16).
+`moe_align_block_size` is called with the overridden stage-1 tile at
+`:849-851`. The source comment at `:751-756` states that a stale config makes
+the kernel read past `expert_ids`/`sorted_token_ids`, so the query result
+defines the routing metadata, not just a tuning hint. The BF16 query is
+`get_kernel_m(hidden, w1, cache1, E, M, N, K, topk)`; fp8 builds an
+`empty_strided` fp8 carrier and deletes it afterward (`:724-757`).
+
+**Wheel caveat (inferred/open).** The local lab wheel
+`0.1.1+metax3.8.2.2torch2.10` gates `FusedMoeGEMM.__call__` on A/B/C dtype
+only (`FusedMoeGEMM.py:81-84`): A int8 or bf16, B int8/quint4x2/bf16, C bf16.
+There is no fp8-A branch and the FP4 kwargs are not dispatched by this wheel,
+so SGLang's `use_fp8_w8a8` and MXFP4-W4A8 calls fall through and return `None`
+silently. Do not treat those branches as supported until the deployed wheel is
+identified and checked; SGLang does not pin a mctlassEx version in-tree.
 
 ## Verify serving activation
 
@@ -590,9 +670,34 @@ tokens. Keep the original serving correctness gate for promotion.
   contain no "mctlass" string. Treat this path as source-reported/unbuilt, not
   a working local API.
 
+## mcoplib source/manual boundary (HEAD `39511c53`)
+
+- **Status handling changed.** `op/sglang/csrc/moe/moe_fused_w4a16_cuda.cu:41-46`
+  converts a non-success `gemm_kernel_mnk` status into `TORCH_CHECK(false, ...)`
+  (commit `ef4153a`, 2026-07-10; diff re-read; the root `04c43a8` had the
+  printf guard). The op-100 manual page still says a miss prints an error and
+  the return depends on `kernel_size.m()` (`:544`); that text is stale.
+- **`group` is the expert/batch count, not a K split.** The same manual page
+  defines `group` as a K split at `:530` and as the BatchedGemm batch/expert
+  count at `:540`; the source passes `BatchedGemmCoord(num_valid_tokens, N, K,
+  group)` at `:37` and `num_experts` at `:90`, so the batch/expert reading is
+  correct.
+- **Manual math uses the opposite axis labels.** Page `:521-525` labels token
+  rows `N` and the output feature dim `M`, opposite to the parameter text at
+  `:537` (`num_valid_tokens` is the GEMM M dim).
+- **Unbuilt at HEAD.** Both mcoplib mcTlass extension targets
+  (`sgl_grouped_gemm_mctlass_int8`, `sgl_moe_fused_w4a16`) were removed by
+  `f325795` (commit attribution source-reported); `39511c53` retains the sources
+  but has no target, `$MACA_PATH/include` or `mctlassEx` link (re-read at HEAD). The manual page and the C500
+  statistics row (`benchmark/statistics/mcoplib_ops_performance_C500.csv:56`)
+  still advertise the op.
+
+Manual page path: `docs/mcoplib Operator Manual (Web Version)/operators/100-mctlass_moe_w4a16_gemm_kernel_mnk.html`.
+Source: `op/sglang/csrc/moe/moe_fused_w4a16_cuda.cu`.
+
 ## Code locators
 
-- Header: `/opt/maca/include/mctlass/frontend_op/mctlass_moe_gemm.h:33` (class),
+- Header: `/opt/maca/include/mctlass/frontend_op/mctlass_moe_gemm.h:34` (class),
   `:284-286` (INT8 K/N), `:362-367` (W4A16 K/N/pack/group), `:393-395` (BF16),
   `:403-429` (TNT-only), `:545-564` (`gemm_kernel_mnk`), `:570-2402` (`run_w8a8`),
   `:2404-2730` (`run_w4a16`), `:2732-2828` (`run_bf16`), `:2830-2862`
@@ -626,8 +731,15 @@ tokens. Keep the original serving correctness gate for promotion.
 ## Evidence
 
 - `sdk-maca-3-8-2-6` — installed header and package versions.
-- `doc-mcoplib-moe-w4a16` — real template instantiation and hardcoded pack/group.
+- `doc-mcoplib-moe-w4a16` — real template instantiation and hardcoded pack/group;
+  mcoplib HEAD `39511c53` `moe_fused_w4a16_cuda.cu:37-47` and the op-100 manual
+  page `:521-544` (group/return text contradicts the source).
 - `repo-vllm-metax-python-api-ops` — consumer constraints.
+- `repo-sglang-mctlass` — second runtime consumer: the fixed 17-argument call
+  and its quant/BF16/MXFP4 branches, plus the second call site that queries
+  `get_kernel_m` and rewrites both stage tiles. FP8 scale transposes, quint4x2
+  views, the INT4-W4A16 group-size mismatch, and the dead
+  `mctlass_output_supported` guard.
 - `repo-vllm-metax-release-notes` — pinned notes record 0.24.0 (mctlassEx W4A16
   BF16 path) and 0.29.0 (`filter_expert`); they do not contain a 3.7/3.8/3.10
   feature map. An announcement is not shape-level validation.

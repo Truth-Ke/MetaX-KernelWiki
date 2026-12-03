@@ -10,6 +10,7 @@ MCTlass Base and MCTlassEx API records. Prefer MCTlassEx before writing a new ke
 - [`api-mctlass-arch-mma`](../wiki/api/mctlass-arch-mma.md) — mctlass::arch::MacaMma (sdk: 3.8.2.6; chips: c500, c550)
 - [`api-mctlass-authoring-guide`](../wiki/api/mctlass-authoring-guide.md) — mcTlass operator authoring (Base templates, Maca* device wrappers, mctlassEx frontend) (sdk: 3.8.2.6; chips: c500, c550)
 - [`api-mctlass-conv`](../wiki/api/mctlass-conv.md) — mctlass::conv::device::ImplicitGemmConvolution (sdk: 3.8.2.6; chips: c500, c550)
+- [`api-mctlass-cute-layer`](../wiki/api/mctlass-cute-layer.md) — cute (CUTLASS-3 CuTe layer shipped with MACA) (sdk: 3.8.2.6; chips: c500)
 - [`api-mctlass-default-gemm`](../wiki/api/mctlass-default-gemm.md) — mctlass::gemm::kernel::DefaultGemm (sdk: 3.8.2.6; chips: c500, c550)
 - [`api-mctlass-device-gemm`](../wiki/api/mctlass-device-gemm.md) — mctlass::gemm::device::Gemm (sdk: 3.8.2.6; chips: c500, c550)
 - [`api-mctlass-epilogue`](../wiki/api/mctlass-epilogue.md) — mctlass::epilogue::thread::LinearCombination (sdk: 3.8.2.6; chips: c500, c550)

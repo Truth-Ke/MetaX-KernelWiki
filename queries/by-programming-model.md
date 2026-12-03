@@ -10,6 +10,7 @@ Three primary routes plus the CUDA-compatible C++ fallback. Do not translate low
 - [`api-mctlass-arch-mma`](../wiki/api/mctlass-arch-mma.md) — mcTlass arch MMA and MACA builtins
 - [`api-mctlass-authoring-guide`](../wiki/api/mctlass-authoring-guide.md) — mcTlass operator authoring guide
 - [`api-mctlass-conv`](../wiki/api/mctlass-conv.md) — mcTlass convolution (Conv2d / Conv3d implicit GEMM)
+- [`api-mctlass-cute-layer`](../wiki/api/mctlass-cute-layer.md) — mcTlass vendored CuTe layer
 - [`api-mctlass-default-gemm`](../wiki/api/mctlass-default-gemm.md) — mcTlass DefaultGemm selection
 - [`api-mctlass-device-gemm`](../wiki/api/mctlass-device-gemm.md) — mcTlass device GEMM
 - [`api-mctlass-epilogue`](../wiki/api/mctlass-epilogue.md) — mcTlass epilogue

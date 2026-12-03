@@ -565,6 +565,7 @@ computes `h_block_count = D/x` and silently leaves the tail columns unwritten.
 | FlashMLA `csrc/flash_api/flash_api.cpp:121` | `TORCH_CHECK(kcache.dtype() == q_dtype, "query and key must have the same dtype");` | fp8 cannot bypass the flag |
 | flashattn `csrc/flash_attn/flash_api/flash_api_fwd_kvcache.cpp:39-40` | `kcache.dtype() == q_dtype`, q fp16/bf16 | no fp8 cache exists in the repo |
 | flashattn `.../flash_api_fwd_kvcache.cpp:74` | `"Paged KV cache block size must be a power of 2!"` | page size power of two (TORCH path) |
+| flashattn `.../flash_api_fwd_kvcache.cpp:222,247` | rotary requires `k_`; head dim must be 64 or 128 | rotary with cache-only input, or any other head dim, aborts |
 | TileOPs `src/tileops/_kernels/attention/gqa/paged.py:915-924` | cache dtype must be output dtype or `float8_e4m3fn` | E5M2 refused |
 
 Three different page-size rules coexist in flashattn: docs say a multiple of
@@ -586,6 +587,17 @@ TileOPs accept any positive page size.
 | 21 | McFlashInfer FP8 scales (`flashinfer/decode.py:1117-1120,1206-1207`) | Missing `k_scale`/`v_scale` means no multiplication, i.e. an implicit 1.0. |
 | 22 | TileOPs write slots/scales (`call_spec.py:994-1013`) | Out-of-pool or duplicate slots and non-positive scales are explicitly the caller's obligation. |
 | 23 | TileOPs read block table (`gqa/paged.py:156,167`) | Table entries are used raw; the kernel has no bounds guard. |
+| 24 | flashattn C600/xcore1500 append+rotary never loads Q (not C500/C550; both build xcore1000, where the Q branch is active) (`fwd_kernel/xcore1500/flash_fwd_split_kernel_k64_xcore1500.h:338-370,1009-1041`) | With `Append_KV` and nonzero `rotary_dim`, the Q copy/rotary branch is entirely commented out while K-new rotary is active (`:294-317`), so hdim64/128 append+rotary (API gate `flash_api_fwd_kvcache.cpp:222,247`) runs on uninitialized Q. Dispatch routes hdim64/128 to Xcore1500 (`flash_fwd_dispatch_template.h:134-146,190-207`). The k32 file also has K and Q rotary commented (`:300-318,368-378`), but rotary is API-gated to hdim64/128; xcore1000 counterparts are active (e.g. `fwd_kernel/xcore1000/flash_fwd_split_kernel_k64.h:286,294,351,356`). Source-verified, runtime unverified. |
+| 25 | flashattn paged/append forced split with `num_splits=0` (`flash_api_fwd_kvcache.cpp:281-282,588`; `flash_fwd_split_launch_template.h:32`) | The split kernel is forced for append/paged, but no wired TORCH-path code normalizes 0 (Python default 0; the dequant host ignores its argument via `flash_api/flash_parameter_utils.cpp:40`); the heuristic helpers are definition-only (`flash_api/flash_splitkv.cpp:121-183`) and the C API handles `<1` separately (`capi/src/flash_parameter_utils.cpp:317-320`; `capi/src/flash_set_fwd_kvcache_parameter.cpp:186`); the grid helper returns a zero extent (`flash_performance_mode.cpp:169-214`). See `kernel-paged-attention`. Source-read, MACA zero-grid behavior (launch error, no-op, or one block) unverified. |
+
+Rows 24-25 are source-read at flashattn pin
+`8f279843ce18cb5c1c9e695267e28060d0b6273c`; neither was run. Row 24 is
+C600/xcore1500 scope, not C500/C550: xcore1500 is the source-reported C600
+target and C500/C550 use the xcore1000 device image (CMake maps C550 there;
+setup.py does not recognize C550)
+([`hw-compiler-targets`](../hardware/compiler-targets.md)). Generator and
+dispatch context for that repo is on
+[`kernel-flash-attention`](flash-attention.md#maca-implementation).
 
 ## FP8 KV quantization and dequantization
 

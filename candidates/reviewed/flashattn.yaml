@@ -2,9 +2,9 @@ repo: flashattn
 snapshot_sha: 8f279843ce18cb5c1c9e695267e28060d0b6273c
 reviewed_at: '2026-11-30'
 total_commits: 3
-included: 1
+included: 2
 excluded: 1
-deferred: 1
+deferred: 0
 commits:
 - sha: b04811c0e4c50d54044716accebe35f2a10fdbf5
   title: Add more functions and refactorings
@@ -1017,10 +1017,10 @@ commits:
 - sha: 3251083f4baa18b613c09fdb43626228642d9408
   title: init
   date: '2025-06-04T09:05:14+00:00'
-  decision: defer
-  reason: 'kernel source changed but only classified as: build-compiler; retained in ledger'
+  decision: include
+  reason: 'kernel-related: root init with vendored mcTlass V2 tree and build wiring'
   classification:
-  - build-compiler
+  - hardware-adaptation
   files:
   - AUTHORS
   - BUILD_FROM_SRC.md
@@ -1034,4 +1034,6 @@ commits:
   - assets/flash2_a100_fwd_bwd_benchmark.png
   - assets/flash2_h100_fwd_bwd_benchmark.png
   - assets/flashattention_logo.png
+  - csrc/mctlass/include/mctlass/mctlass.h
+  - csrc/mctlass/include/cute/config.hpp
   file_count: 1048
