@@ -1,0 +1,227 @@
+# Machine-readable MCTlass Base / MCTlassEx API index.
+# This is a registry, not proof of support. `status` records the strongest
+# evidence available in this snapshot. API pages under wiki/api/ carry the
+# narrative and constraints.
+#
+# SDK policy: `sdk_versions` lists versions where the API was observed or
+# documented. `sdk_range` is a compatibility hint, never a guarantee. The
+# local verified SDK is 3.8.2.6; public 3.10.x is a separate evidence line.
+
+snapshot_date: "2026-12-03"
+local_sdk: "3.8.2.6"
+
+apis:
+  - api_id: api-mctlass-device-gemm
+    name: mctlass::gemm::device::Gemm
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    sdk_range: ">=2.10,<4.0 (unverified)"
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, fp32, int8, int4]
+    status: verified-by-header
+    header: include/mctlass/gemm/device/gemm.h
+    source_ids: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx]
+    wiki_page: wiki/api/mctlass-device-gemm.md
+
+  - api_id: api-mctlass-default-gemm
+    name: mctlass::gemm::kernel::DefaultGemm
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, int8, fp8, fp32]
+    status: verified-by-header
+    header: include/mctlass/gemm/kernel/default_gemm.h
+    source_ids: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx]
+    wiki_page: wiki/api/mctlass-default-gemm.md
+
+  - api_id: api-mctlass-threadblock-mma
+    name: mctlass::gemm::threadblock::MmaMultistage
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, int8, fp8]
+    status: verified-by-header
+    header: include/mctlass/gemm/threadblock/mma_multistage.h
+    source_ids: [sdk-maca-3-8-2-6]
+    wiki_page: wiki/api/mctlass-threadblock-mma.md
+
+  - api_id: api-mctlass-warp-mma
+    name: mctlass::gemm::warp::MmaTensorOp
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, int8, fp8]
+    status: verified-by-header
+    header: include/mctlass/gemm/warp/mma_tensor_op.h
+    source_ids: [sdk-maca-3-8-2-6]
+    wiki_page: wiki/api/mctlass-warp-mma.md
+
+  - api_id: api-mctlass-arch-mma
+    name: mctlass::arch::MacaMma
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, int8, fp8, fp32]
+    status: verified-by-header
+    header: include/mctlass/arch/maca_mma.h
+    source_ids: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx]
+    wiki_page: wiki/api/mctlass-arch-mma.md
+
+  - api_id: api-mctlass-layout
+    name: mctlass::layout::TensorOpMultiplicand family
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, int8, fp8]
+    status: verified-by-header
+    header: include/mctlass/layout/tensor_op_multiplicand_sm75.h
+    secondary_header: include/mctlass/layout/tensor_op_multiplicand_sm80.h
+    source_ids: [sdk-maca-3-8-2-6]
+    wiki_page: wiki/api/mctlass-layout.md
+
+  - api_id: api-mctlass-multistage
+    name: multistage mainloop / CacheOperation::Builtin
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, int8]
+    status: verified-by-header
+    header: include/mctlass/gemm/threadblock/mma_multistage.h
+    source_ids: [sdk-maca-3-8-2-6, doc-metax-c500-architecture]
+    wiki_page: wiki/api/mctlass-multistage.md
+
+  - api_id: api-mctlass-epilogue
+    name: mctlass::epilogue::thread::LinearCombination
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, fp32, int8]
+    status: verified-by-header
+    header: include/mctlass/epilogue/thread/linear_combination.h
+    source_ids: [sdk-maca-3-8-2-6]
+    wiki_page: wiki/api/mctlass-epilogue.md
+
+  - api_id: api-mctlass-ex-fused-moe
+    name: mctlassMoeGemm / FusedMoeGEMM
+    kind: ex-api
+    languages: [mctlass-cpp, python]
+    sdk_versions: ["3.8.2.6"]
+    sdk_range: "feature family present in installed mctlassEx 0.1.1; per-SDK behavior must be checked"
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [bf16, int8, fp4]
+    status: verified-by-header
+    header: include/mctlass/frontend_op/mctlass_moe_gemm.h
+    python_api: /opt/conda/lib/python3.12/site-packages/mctlassEx/FusedMoeGEMM.py
+    source_ids: [sdk-maca-3-8-2-6, doc-mcoplib-moe-w4a16, repo-vllm-metax-python-api-ops]
+    wiki_page: wiki/api/mctlass-ex-fused-moe.md
+
+  - api_id: api-mctlass-ex-masked-grouped-gemm
+    name: MacaDefaultMaskedGroupedGemm / MaskedGroupedGEMM
+    kind: ex-api
+    languages: [mctlass-cpp, python]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [int8, fp8, bf16, int4]
+    status: verified-by-header
+    header: include/mctlass/gemm/kernel/maca_default_gemm_masked_grouped.h
+    python_api: /opt/conda/lib/python3.12/site-packages/mctlassEx/MaskedGroupedGEMM.py
+    source_ids: [sdk-maca-3-8-2-6, doc-mcoplib-gemm-tn-configure]
+    wiki_page: wiki/api/mctlass-ex-masked-grouped-gemm.md
+
+  - api_id: api-mctlass-ex-scaled-gemm
+    name: ScaledGEMM
+    kind: python-api
+    languages: [python]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [int8, fp8-e4m3, bf16, int4]
+    status: verified-by-header
+    python_api: /opt/conda/lib/python3.12/site-packages/mctlassEx/ScaledGEMM.py
+    verified_layout: "Header-derived: TNT expects B (K,N) stride (1,K) with (1,N) scales; TTT expects (N,K) stride (K,1) with (N,1) scales; only TNT is instantiated in libmctlassEx.so"
+    source_ids: [sdk-maca-3-8-2-6, repo-vllm-metax-python-api-ops]
+    wiki_page: wiki/api/mctlass-ex-scaled-gemm.md
+
+  - api_id: api-mctlass-ex-contiguous-grouped-gemm
+    name: mctlassContiguousGroupedGemm / ContinuousGroupedGEMM
+    kind: ex-api
+    languages: [mctlass-cpp, python]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [int8, fp8, bf16]
+    status: verified-by-header
+    header: include/mctlass/frontend_op/mctlass_contiguous_grouped_gemm.h
+    python_api: /opt/conda/lib/python3.12/site-packages/mctlassEx/ContinuousGroupedGEMM.py
+    source_ids: [sdk-maca-3-8-2-6]
+    wiki_page: wiki/api/mctlass-ex-contiguous-grouped-gemm.md
+
+  - api_id: api-mctlass-ex-hc-prenorm-gemm
+    name: HcPrenormGEMM
+    kind: python-api
+    languages: [python]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [bf16]
+    status: source-reported
+    python_api: /opt/conda/lib/python3.12/site-packages/mctlassEx/HcPrenormGEMM.py
+    source_ids: [sdk-maca-3-8-2-6, repo-vllm-metax-hc-prenorm]
+    wiki_page: wiki/api/mctlass-ex-hc-prenorm-gemm.md
+
+  - api_id: api-mctlass-ex-linear-combination-scale
+    name: MacaLinearCombinationScale
+    kind: ex-api
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [int8, fp8, bf16, fp32]
+    status: verified-by-header
+    header: include/mctlass/epilogue/thread/maca_linear_combination_scale.h
+    source_ids: [sdk-maca-3-8-2-6, doc-mcoplib-gemm-tn-configure]
+    wiki_page: wiki/api/mctlass-ex-linear-combination-scale.md
+
+  - api_id: api-mctlass-conv
+    name: mctlass::conv::device::ImplicitGemmConvolution
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, fp32, int8]
+    status: verified-by-header
+    header: include/mctlass/conv/device/implicit_gemm_convolution.h
+    source_ids: [sdk-maca-3-8-2-6]
+    wiki_page: wiki/api/mctlass-conv.md
+
+  - api_id: api-mctlass-reduction
+    name: mctlass::reduction::device::TensorReduction
+    kind: base-template
+    languages: [mctlass-cpp]
+    sdk_versions: ["3.8.2.6"]
+    chips: [c500, c550]
+    evidence_scope: family-inherited
+    dtypes: [fp16, bf16, fp32, int8, bool]
+    status: verified-by-header
+    header: include/mctlass/reduction/device/tensor_reduce.h
+    source_ids: [sdk-maca-3-8-2-6]
+    wiki_page: wiki/api/mctlass-reduction.md

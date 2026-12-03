@@ -1,0 +1,89 @@
+INFO Print the version information of mcoplib during compilation.
+
+Version info:Mcoplib_Version = '0.4.10'
+Build_Maca_Version = '3.8.0.25'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = '9ca2367'
+Vllm Op Version = 0.25.0
+SGlang Op Version  = 0.5.13 
+
+INFO Staring Check the current MACA version of the operating environment.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO Staring Check the MACA minimum compatibility version of the operating environment.
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+[lab] installed _C::rms_norm schema: _C::rms_norm(Tensor($0! -> ) result, Tensor input, Tensor? weight, float epsilon) -> ()
+CUDA_VISIBLE_DEVICES='2'  device_count=1
+config: dtype=bf16->bf16  epsilon=1e-5
+============================================================================================
+[rms_norm] shape=(1024,8,128)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0388 ms      108.2 GB/s
+[rms_norm] shape=(8192,8,128)       weight=Y  zc=N  cos_sim=1.000000 OK    0.2185 ms      153.6 GB/s
+[rms_norm] shape=(7177,8,128)       weight=Y  zc=N  cos_sim=1.000000 OK    0.1929 ms      152.4 GB/s
+[rms_norm] shape=(16,8,128)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0168 ms      3.9 GB/s
+[rms_norm] shape=(1024,8,128)       weight=N  zc=N  cos_sim=1.000000 OK    0.0379 ms      110.7 GB/s
+[rms_norm] shape=(8192,8,128)       weight=N  zc=N  cos_sim=1.000000 OK    0.2065 ms      162.5 GB/s
+[rms_norm] shape=(7177,8,128)       weight=N  zc=N  cos_sim=1.000000 OK    0.1821 ms      161.4 GB/s
+[rms_norm] shape=(16,8,128)         weight=N  zc=N  cos_sim=1.000000 OK    0.0168 ms      3.9 GB/s
+[rms_norm] shape=(525,8,256)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0278 ms      154.5 GB/s
+[rms_norm] shape=(525,16,256)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0409 ms      210.5 GB/s
+[rms_norm] shape=(525,2,512)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0195 ms      110.4 GB/s
+[rms_norm] shape=(525,5376)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0155 ms      730.2 GB/s
+[rms_norm] shape=(525,16,256)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0403 ms      213.4 GB/s
+[rms_norm] shape=(525,16,512)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0524 ms      328.2 GB/s
+[rms_norm] shape=(525,2,512)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0191 ms      112.4 GB/s
+[rms_norm] shape=(1577,5376)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0327 ms      1036.4 GB/s
+[rms_norm] shape=(1577,16,256)      weight=Y  zc=N  cos_sim=1.000000 OK    0.0941 ms      274.5 GB/s
+[rms_norm] shape=(1577,8,256)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0543 ms      238.0 GB/s
+[rms_norm] shape=(1577,16,512)      weight=Y  zc=N  cos_sim=1.000000 OK    0.1237 ms      417.7 GB/s
+[rms_norm] shape=(1577,2,512)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0297 ms      217.5 GB/s
+[rms_norm] shape=(4,16,256)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0134 ms      4.9 GB/s
+[rms_norm] shape=(4,8,256)          weight=Y  zc=N  cos_sim=1.000000 OK    0.0106 ms      3.1 GB/s
+[rms_norm] shape=(4,16,512)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0132 ms      10.0 GB/s
+[rms_norm] shape=(4,2,512)          weight=Y  zc=N  cos_sim=1.000000 OK    0.0099 ms      1.8 GB/s
+[rms_norm] shape=(3,16,256)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0116 ms      4.3 GB/s
+[rms_norm] shape=(3,8,256)          weight=Y  zc=N  cos_sim=1.000000 OK    0.0100 ms      2.5 GB/s
+[rms_norm] shape=(3,16,512)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0116 ms      8.5 GB/s
+[rms_norm] shape=(3,8,512)          weight=Y  zc=N  cos_sim=1.000000 OK    0.0100 ms      5.0 GB/s
+[rms_norm] shape=(100,2560)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0172 ms      60.0 GB/s
+[rms_norm] shape=(200,3072)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0184 ms      134.0 GB/s
+[rms_norm] shape=(8192,8,1792)      weight=Y  zc=N  cos_sim=1.000000 OK    0.8291 ms      566.6 GB/s
+[rms_norm] shape=(512,2048)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0103 ms      409.5 GB/s
+[rms_norm] shape=(64,8,4096)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0115 ms      728.1 GB/s
+[rms_norm] shape=(512,8,4096)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0569 ms      1179.9 GB/s
+[rms_norm] shape=(8,8,7168)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0102 ms      182.2 GB/s
+[rms_norm] shape=(256,8,8192)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0570 ms      1178.5 GB/s
+[rms_norm] shape=(64,8,16384)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0313 ms      1074.5 GB/s
+[rms_norm] shape=(4096,4096)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0537 ms      1249.3 GB/s
+[rms_norm] shape=(777,6144)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0204 ms      934.8 GB/s
+[rms_norm] shape=(1,4096)           weight=Y  zc=N  cos_sim=1.000000 OK    0.0100 ms      2.4 GB/s
+[rms_norm] shape=(1,8,8,4096)       weight=Y  zc=N  cos_sim=1.000000 OK    0.0099 ms      106.8 GB/s
+[rms_norm] shape=(1,128)            weight=Y  zc=N  cos_sim=1.000000 OK    0.0099 ms      0.1 GB/s
+[rms_norm] shape=(1024,4100)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0413 ms      406.8 GB/s
+[rms_norm] shape=(4096,512)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0334 ms      251.4 GB/s
+[rms_norm] shape=(1,7168)           weight=Y  zc=N  cos_sim=1.000000 OK    0.0101 ms      4.3 GB/s
+[rms_norm] shape=(128,7168)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0102 ms      359.8 GB/s
+[rms_norm] shape=(1024,7168)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0290 ms      1013.2 GB/s
+[rms_norm] shape=(4096,7168)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0918 ms      1279.1 GB/s
+[rms_norm] shape=(8192,7168)        weight=Y  zc=N  cos_sim=1.000000 OK    0.1752 ms      1341.0 GB/s
+[rms_norm] shape=(1,3584)           weight=Y  zc=N  cos_sim=1.000000 OK    0.0100 ms      2.1 GB/s
+[rms_norm] shape=(256,3584)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0202 ms      181.7 GB/s
+[rms_norm] shape=(8,3584)           weight=Y  zc=N  cos_sim=1.000000 OK    0.0098 ms      12.4 GB/s
+[rms_norm] shape=(64,3584)          weight=Y  zc=N  cos_sim=1.000000 OK    0.0140 ms      66.2 GB/s
+[rms_norm] shape=(512,3584)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0103 ms      715.7 GB/s
+[rms_norm] shape=(1024,3584)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0180 ms      816.1 GB/s
+[rms_norm] shape=(8192,3584)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0940 ms      1249.6 GB/s
+[rms_norm] shape=(1,5376)           weight=Y  zc=N  cos_sim=1.000000 OK    0.0099 ms      3.3 GB/s
+[rms_norm] shape=(256,5376)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0099 ms      556.0 GB/s
+[rms_norm] shape=(8,5376)           weight=Y  zc=N  cos_sim=1.000000 OK    0.0100 ms      18.2 GB/s
+[rms_norm] shape=(64,5376)          weight=Y  zc=N  cos_sim=1.000000 OK    0.0102 ms      136.5 GB/s
+[rms_norm] shape=(512,5376)         weight=Y  zc=N  cos_sim=1.000000 OK    0.0144 ms      764.7 GB/s
+[rms_norm] shape=(1024,5376)        weight=Y  zc=N  cos_sim=1.000000 OK    0.0238 ms      925.9 GB/s
+[rms_norm] shape=(8192,5376)        weight=Y  zc=N  cos_sim=1.000000 OK    0.1315 ms      1339.9 GB/s
+[rms_norm] zero_centered=True with weight=None: SKIP (installed schema has no zero_centered arg)
+============================================================================================
+Accuracy: ALL PASS (threshold cos_sim >= 0.99999)
+Peak bandwidth: 1341.0 GB/s  (Check hardware limits to verify efficiency)

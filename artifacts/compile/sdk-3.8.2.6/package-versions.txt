@@ -1,0 +1,4 @@
+mctlassEx 0.1.1+metax3.8.2.2torch2.10
+tilelang 0.1.9+maca
+triton 3.6.0+metax3.8.2.2
+torch 2.10.0+metax3.8.2.2

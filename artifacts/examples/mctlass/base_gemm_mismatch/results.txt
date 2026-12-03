@@ -1,0 +1,15 @@
+mcMemcpy A rc=0 B rc=0 success=0 sizeof=4
+sizeof(Gemm)=384
+before Gemm ctor
+after Gemm ctor
+before can_implement
+after can_implement status=0
+before launch
+after launch status=0
+M=256 N=256 K=256 workspace=0
+max_abs=0.0554119 max_rel=156.508 rmse=0.0173312
+sample C[0]=-0.016800 C[last]=-0.000404
+C[0,0] got=-0.016800 ref=-0.016801 diff=0.000001
+C[1,1] got=-0.007603 ref=0.012003 diff=-0.019606
+C[2,2] got=0.005798 ref=-0.003799 diff=0.009597
+C[3,3] got=0.008598 ref=0.015006 diff=-0.006408

@@ -1,0 +1,3 @@
+BlockNum, ThreadsPerBlock: 208, 1024
+Memory Footprint = 832.000000 (MB)
+Average kernel BW: 1485.918091 GB/s

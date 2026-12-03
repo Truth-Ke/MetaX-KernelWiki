@@ -1,0 +1,247 @@
+# Frozen repository snapshots for MetaX KernelWiki.
+# Local clones live under /mnt2/kezengxiang/inference/kerenl/<local_dir>.
+# All SHAs below were verified with `git rev-parse HEAD` on 2026-11-30.
+# The seven primary repos below were unshallowed with `git fetch --unshallow`
+# through the GitHub mirror and have full commit ledgers. Seven supplementary
+# evidence repos (vLLM-metax, mcTriton-3.6/3.0, tilelang-metax, maca-samples,
+# gpuBenchmark, op_optimization) are intentionally single-commit shallow
+# snapshots. Because the shallow boundary hides real parents, they are excluded
+# from commit ledgers/pages; use their source-repo pages and pinned SHAs only.
+# `size` is `du -sh` of the local clone including .git, measured 2026-11-30.
+
+snapshot_date: "2026-11-30"
+vendor: MetaX
+organization: MetaX-MACA
+clone_root: /mnt2/kezengxiang/inference/kerenl
+
+repos:
+  - repo_id: mcoplib
+    github: MetaX-MACA/mcoplib
+    local_dir: mcoplib
+    branch: main
+    head: 39511c53f37e309128284b5fd0097cbe3ee721de
+    head_date: "2026-11-23T15:52:09+08:00"
+    file_count: 2037
+    size: 50M
+    role: "Flagship operator/kernel library: CUDA-compatible kernels, 197 operator manual pages, tests, benchmarks, C500/C600 optimization guides"
+    license: Apache-2.0
+    languages: [cuda-cpp, triton, tilelang, python]
+    submodules: []
+    upstream: null
+
+  - repo_id: tileops-metax
+    github: MetaX-MACA/TileOPs-Metax
+    local_dir: TileOPs-Metax
+    branch: dev
+    head: 916221870e092fff9c2219ef7d15f2e52299e141
+    head_date: "2026-11-18T16:33:44+08:00"
+    file_count: 969
+    size: 36M
+    role: "Spec-driven TileLang LLM operator library with workloads, references, tests and benchmarks"
+    license: MIT
+    languages: [tilelang, python]
+    submodules:
+      - path: 3rdparty/tilelang-metax
+        state: not-initialized
+        upstream: tile-ai/tilelang-metax
+    upstream: tile-ai/TileOPs
+
+  - repo_id: tilekernels-metax
+    github: MetaX-MACA/TileKernels-Metax
+    local_dir: TileKernels-Metax
+    branch: dev
+    head: 0266ab740980de7dc03a828b8259cd73d100c2eb
+    head_date: "2026-07-08T09:16:05+08:00"
+    file_count: 127
+    size: 871K
+    role: "Small TileLang kernel library: MoE gating/routing, FP8/FP4 quantization, transpose, Engram, mHC; NVIDIA-oriented upstream, MACA evidence pending"
+    license: MIT
+    languages: [tilelang, python]
+    submodules: []
+    upstream: deepseek-ai/TileKernels
+
+  - repo_id: mcflashinfer
+    github: MetaX-MACA/McFlashInfer
+    local_dir: McFlashInfer
+    branch: master
+    head: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    head_date: "2026-03-09T12:06:40+08:00"
+    file_count: 779
+    size: 14M
+    role: "FlashInfer port for MACA: prefill/decode, MLA, paged attention, cascade, FP8 GroupGEMM/BMM, norm, RoPE, sampling, sparse"
+    license: Apache-2.0
+    languages: [cuda-cpp, python]
+    submodules: []
+    upstream: flashinfer-ai/flashinfer
+
+  - repo_id: flashmla
+    github: MetaX-MACA/FlashMLA
+    local_dir: FlashMLA
+    branch: main
+    head: b246af19465084b1a97d4de480c3ea0c1b356e4c
+    head_date: "2026-07-06T17:11:09+08:00"
+    file_count: 609
+    size: 12M
+    role: "DeepSeek MLA decode for MACA with xcore1000/xcore1500 specializations, paged KV cache, MTP"
+    license: MIT
+    languages: [cuda-cpp, python]
+    submodules:
+      - path: csrc/cutlass
+        state: not-initialized
+        upstream: NVIDIA/cutlass
+      - path: csrc/mctlass
+        state: bundled
+        upstream: MetaX-MACA/mcTlass
+    upstream: deepseek-ai/FlashMLA
+
+  - repo_id: flashattn
+    github: MetaX-MACA/flashattn
+    local_dir: flashattn
+    branch: 2.25.2
+    head: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+    head_date: "2026-05-20T21:57:27+08:00"
+    file_count: 1636
+    size: 50M
+    role: "FlashAttention-2 MACA port plus LayerNorm, Fused Dense, Fused Softmax, FT Attention"
+    license: BSD-3-Clause
+    languages: [cuda-cpp, python]
+    submodules: []
+    upstream: Dao-AILab/flash-attention
+
+  - repo_id: mctlass
+    github: MetaX-MACA/mcTlass
+    local_dir: mcTlass
+    branch: 2.20.2
+    head: 3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d
+    head_date: "2025-06-05T04:00:35+00:00"
+    file_count: 399
+    size: 8.3M
+    role: "Header-only CUTLASS-style template library for MACA (GEMM, Conv, Reduction, Transform, Epilogue)"
+    license: BSD-3-Clause
+    languages: [cuda-cpp]
+    submodules: []
+    upstream: NVIDIA/cutlass
+
+  - repo_id: vllm-metax
+    github: MetaX-MACA/vLLM-metax
+    local_dir: vLLM-metax
+    branch: master
+    head: 02de88f4cbfa8904c411b3835b37b363afebe405
+    head_date: "2026-11-29T11:57:49+08:00"
+    file_count: 1569
+    size: 135M
+    role: "Consumer evidence only: mctlassEx Python API, fused MoE, HC prenorm and quantized linear dispatch"
+    variant_source: false
+    license: Apache-2.0
+    languages: [python, cuda-cpp]
+    submodules: []
+    upstream: vllm-project/vllm
+
+  - repo_id: mctriton
+    github: MetaX-MACA/mcTriton
+    local_dir: mcTriton-3.6
+    branch: "3.6"
+    head: eb5e9b9a7c1f3ef644dca91aafadc961a46f3615
+    head_date: "2026-05-21T16:16:28+08:00"
+    file_count: 1866
+    size: 35M
+    role: "Primary mcTriton research line (MACA backend, TTIR/TTGIR/LLVM lowering, autotune)"
+    license: MIT
+    languages: [triton, python, cuda-cpp]
+    submodules:
+      - path: third_party/fComp
+        state: not-initialized
+        upstream: internal-gerrit
+    upstream: triton-lang/triton
+
+  - repo_id: mctriton-3-0
+    github: MetaX-MACA/mcTriton
+    local_dir: mcTriton-3.0
+    branch: "3.0"
+    head: 7dd407c26568fceaca44cb894138e5202d369805
+    head_date: "2026-06-02T19:12:18+08:00"
+    file_count: 1034
+    size: 24M
+    role: "mcTriton comparison line; branch date is newer than 3.6 but version is older"
+    license: MIT
+    languages: [triton, python, cuda-cpp]
+    submodules: []
+    upstream: triton-lang/triton
+
+  - repo_id: tilelang-metax
+    github: tile-ai/tilelang-metax
+    local_dir: tilelang-metax
+    branch: dev
+    head: d0232872e3c748f99ef81cd64200a5bcdb55955a
+    head_date: "2026-11-24T09:36:38+08:00"
+    file_count: 2182
+    size: 53M
+    role: "TileLang MACA backend, language intrinsics, GEMM templates, examples and agent skills"
+    license: MIT
+    languages: [tilelang, python, cuda-cpp]
+    submodules:
+      - path: 3rdparty/cutlass
+        state: not-initialized
+        upstream: NVIDIA/cutlass
+      - path: 3rdparty/tvm
+        state: not-initialized
+        upstream: TileLang/tvm
+    upstream: tile-ai/tilelang
+
+  - repo_id: maca-samples
+    github: MetaX-MACA/maca-samples
+    local_dir: maca-samples
+    branch: main
+    head: e6de14cc4d9248768d066a1475450ed7705fd766
+    head_date: "2025-08-15T16:33:01+08:00"
+    file_count: 72
+    size: 517K
+    role: "MACA runtime/memory/stream samples; compiled and run on C500 for this wiki"
+    license: BSD-3-Clause
+    languages: [cuda-cpp]
+    submodules: []
+    upstream: null
+
+  - repo_id: gpuBenchmark
+    github: MetaX-MACA/gpuBenchmark
+    local_dir: gpuBenchmark
+    branch: main
+    head: c036397faf50b02173820f4ceba61771c473c181
+    head_date: "2025-04-15T09:23:06+00:00"
+    file_count: 66
+    size: 2.0M
+    role: "Hardware microbenchmarks: compute, memory, op, algorithm; measured on C500"
+    license: Apache-2.0
+    languages: [cuda-cpp, python]
+    submodules: []
+    upstream: null
+
+  - repo_id: op_optimization
+    github: MetaX-MACA/op_optimization
+    local_dir: op_optimization
+    branch: master
+    head: 67875de0d2f159f7380ad6471a34bf8c6551a8f1
+    head_date: "2026-05-26T16:33:38+08:00"
+    file_count: 6
+    size: 400K
+    role: "Historical TileLang build/race-test notes (MACA 3.5.3.20); documentation source only"
+    variant_source: false
+    license: unknown
+    languages: [tilelang]
+    submodules: []
+    upstream: null
+
+  - repo_id: sglang
+    github: MetaX-MACA/sglang
+    local_dir: /mnt2/kezengxiang/inference/sglang
+    branch: release/v0.5.22-cr1
+    head: 5e6ce8f91a491df888b9fe07d4339f534c1bfd5e
+    head_date: "2026-11-24T15:59:57+08:00"
+    file_count: 10629
+    size: unknown
+    role: "Serving framework: mctlassEx/cutlass kernel references in MoE, quantized linear and DeepGEMM wrappers; consumer evidence only"
+    variant_source: false
+    license: Apache-2.0
+    languages: [python, cuda-cpp, triton]
+    submodules: []
+    upstream: "sgl-project/sglang"

@@ -1,0 +1,18 @@
+origin_url: https://developer.metax-tech.com/
+upstream_repo: "Installed mcTriton/triton 3.6.0+metax3.8.2.2 on MACA SDK 3.8.2.6"
+license: "MetaX SDK EULA for the installed package; Triton is MIT"
+retrieved_at: '2026-11-30'
+asset_mode: derived
+source_commit: ""
+package_version: "triton 3.6.0+metax3.8.2.2; torch 2.10.0+metax3.8.2.2; MACA 3.8.2.6"
+derived_from: "Reconstructed from the experiment page and the installed mcTriton lowering; the original scratch script was not committed."
+files:
+  - local_path: triton_lab.py
+    role: derived-source
+    mode: derived
+    sha256: 828b3ee3c884ed6d9ee4cf9eb7b36aa83f813a390b72ea40679b8537eb38a72d
+  - local_path: results.txt
+    role: experiment-output
+    mode: derived
+    sha256: e2030fe76dbe6346d833d428546a67e9fed6ec60eb2fd500c7139e5fa84259db
+notes: "Vector-add numbers reproduce exactly. Matmul 0.02022 ms reproduces with inferred num_stages=2; the build default ns=3 is ~6% faster. max_abs and mean-rel are seed/metric dependent."

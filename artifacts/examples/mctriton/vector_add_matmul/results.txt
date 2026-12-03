@@ -1,0 +1,29 @@
+triton 3.6.0
+torch 2.10.0+metax3.8.2.2
+device MetaX C500 cap (8, 0)
+VECADD max_abs_diff 0.0
+VECADD median_ms 0.02330 mean_ms 0.02375
+== VECADD ==
+ARTIFACT_KEYS ['source', 'ttir', 'ttgir', 'mlir', 'llir', 'mcfatbin']
+TTGIR_MACA_MMA_LINES 0
+LLIR_MXC_MMA_OCCURRENCES 0
+LLIR_MXC_MMA_CALLS 0
+MCFATBIN_PREFIX b'__CLANG_OFFLOAD_'
+MATMUL c torch.float16 (256, 256)
+MATMUL max_abs_err 0.015625
+MATMUL mean_abs_err 2.0712232071673498e-06
+MATMUL mean_abs_over_mean_ref 1.6273656910925638e-07
+MATMUL mean_rel_clamped_1e-3 8.441186309937621e-07
+MATMUL CORRECTNESS: PASS
+MATMUL median_ms ns=2 0.01997 mean_ms ns=2 0.02032 | default(ns=3) median_ms 0.01894 mean_ms 0.01940
+== MATMUL (num_stages=2) ==
+ARTIFACT_KEYS ['source', 'ttir', 'ttgir', 'mlir', 'llir', 'mcfatbin']
+TTGIR_MACA_MMA_LINES 1
+TTGIR: #mma = #ttg.maca_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], elementsMNK = [1, 1, 4], colMajor = 0, isATrans = false, isBTrans = false, elementsStride = [1, 1]}>
+LLIR_MXC_MMA_OCCURRENCES 3
+LLIR_MXC_MMA_CALLS 2
+LLIR: %368 = call <4 x float> @llvm.mxc.mma.f32.16x16x16f16(<4 x half> %362, <4 x half> %363, <4 x float> %367)
+LLIR: %385 = call <4 x float> @llvm.mxc.mma.f32.16x16x16f16(<4 x half> %379, <4 x half> %380, <4 x float> %384)
+LLIR: declare <4 x float> @llvm.mxc.mma.f32.16x16x16f16(<4 x half>, <4 x half>, <4 x float>) #2
+MCFATBIN_PREFIX b'__CLANG_OFFLOAD_'
+ALL_DONE

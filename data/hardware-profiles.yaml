@@ -1,0 +1,412 @@
+# Hardware claim registry for MetaX KernelWiki.
+# C500 facts were verified by runtime device query on 2026-11-30.
+# C550 is a C500-class iterative upgrade in the same XCORE 1.0 family:
+# product-level claims are source-reported, and C500-class microarchitecture
+# defaults are recorded as inferred/family-inherited (not C550 measurements).
+# Every claim carries its own evidence type and verification status.
+
+version: 1
+last_updated: "2026-12-01"
+runtime_environment:
+  host: "8x MetaX C500"
+  maca_version: "3.8.2.6"
+  kmd_version: "2.15.9"
+  torch: "2.10.0+metax3.8.2.2"
+  mxcc: "1.0.0 (890c70f3aa)"
+  driver: "MetaX 3.8.2"
+  query_command: "python3 -c 'import torch; print(torch.cuda.get_device_properties(0))'"
+  verification_source: exp-c500-device-query
+
+chips:
+  c500:
+    id: hw-c500
+    display_name: MetaX C500 (MXC500)
+    family: xcore-1.0
+    status: primary
+    claims:
+      - claim_id: c500-ap-count
+        property: ap_count
+        value: 104
+        unit: AP
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        source_locator: "torch.cuda.get_device_properties(0).multi_processor_count"
+        verification: verified
+      - claim_id: c500-wave-size
+        property: wave_size
+        value: 64
+        unit: threads
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        source_locator: "torch.cuda.get_device_properties(0).warp_size"
+        verification: verified
+      - claim_id: c500-max-threads-per-ap
+        property: max_threads_per_ap
+        value: 2048
+        unit: threads
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        verification: verified
+      - claim_id: c500-max-threads-per-block
+        property: max_threads_per_block
+        value: 1024
+        unit: threads
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        verification: verified
+      - claim_id: c500-shared-memory-per-ap
+        property: shared_memory_per_ap
+        value: 65536
+        unit: bytes
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        source_locator: "shared_memory_per_multiprocessor"
+        verification: verified
+      - claim_id: c500-shared-memory-per-block
+        property: shared_memory_per_block
+        value: 65536
+        unit: bytes
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        verification: verified
+      - claim_id: c500-registers-per-ap
+        property: registers_per_ap
+        value: 131072
+        unit: 32-bit registers
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        source_locator: "regs_per_multiprocessor"
+        verification: verified
+      - claim_id: c500-l2-cache
+        property: l2_cache
+        value: 8388608
+        unit: bytes
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        verification: verified
+      - claim_id: c500-memory-capacity
+        property: memory_capacity
+        value: 68283269120
+        unit: bytes
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        notes: "mx-smi reports 65536 MiB; torch reports 63.6 GiB usable."
+        verification: verified
+      - claim_id: c500-memory-clock
+        property: memory_clock
+        value: 1800
+        unit: MHz
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        verification: verified
+      - claim_id: c500-memory-bus-width
+        property: memory_bus_width
+        value: 4096
+        unit: bits
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        verification: verified
+      - claim_id: c500-hbm-bandwidth-derived
+        property: hbm_bandwidth_derived
+        value: 1843.2
+        unit: GB/s
+        evidence_type: inferred
+        source_id: exp-c500-device-query
+        source_locator: "2 * 1800 MHz * 4096 bit / 8"
+        notes: "DDR factor 2 assumed; replace with microbenchmark result."
+        verification: pending
+      - claim_id: c500-hbm-bandwidth-read-measured
+        property: hbm_read_bandwidth
+        value: 1558
+        unit: GB/s
+        evidence_type: microbenchmark
+        source_id: exp-c500-gpubenchmark-memory
+        source_locator: "gpuBenchmark global_load_full_block: 1485.918091 MiB/ms read-only; x1.048576"
+        notes: "Single run, no clock lock, shared host; 84.5% of the 1843.2 GB/s arithmetic peak. Re-run on card 4 measured 1557.5 GB/s. Treat as a medium-confidence envelope, not a verified peak."
+        verification: pending
+      - claim_id: c500-hbm-bandwidth-copy-measured
+        property: hbm_copy_bandwidth
+        value: 1358
+        unit: GB/s
+        evidence_type: microbenchmark
+        source_id: exp-c500-gpubenchmark-memory
+        source_locator: "gpuBenchmark d2d-memcpy: 647.606506 MiB/ms one-way; x1.048576 x2 for read+write"
+        notes: "One-way copy is 679 GB/s. Count both directions for the 1358 GB/s figure. Single run, no clock lock; re-run measured 1356-1360 GB/s. Medium-confidence envelope."
+        verification: pending
+      - claim_id: c500-peu-per-ap
+        property: peu_per_ap
+        value: 4
+        unit: PEU
+        evidence_type: source-report
+        source_id: doc-metax-c500-architecture
+        source_locator: "wiki/arch/c500-architecture.md:202-205"
+        verification: pending
+      - claim_id: c500-vpg-per-peu
+        property: vpg_per_peu
+        value: 4
+        unit: VPG
+        evidence_type: source-report
+        source_id: doc-metax-c500-architecture
+        source_locator: "wiki/arch/c500-architecture.md:47-61"
+        verification: pending
+      - claim_id: c500-compute-capability
+        property: compute_capability
+        value: "8.0"
+        unit: major.minor
+        evidence_type: runtime-query
+        source_id: exp-c500-device-query
+        notes: "Reported by torch device properties; do not equate to NVIDIA SM 8.0."
+        verification: verified
+      - claim_id: c500-shared-latency
+        property: shared_memory_latency
+        value: 64
+        unit: cycles
+        evidence_type: source-report
+        source_id: doc-metax-c500-architecture
+        source_locator: "wiki/arch/c500-architecture.md:150"
+        verification: pending
+      - claim_id: c500-l2-bandwidth
+        property: l2_bandwidth
+        value: 4096
+        unit: B/cycle
+        evidence_type: source-report
+        source_id: doc-metax-c500-architecture
+        source_locator: "wiki/arch/c500-architecture.md:153"
+        verification: pending
+
+  c550:
+    id: hw-c550
+    display_name: MetaX C550 (MXC550)
+    family: xcore-1.0
+    status: primary
+    claims:
+      - claim_id: c550-power
+        property: board_power
+        value: 450
+        unit: W
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01; gpu-xcore-stress-check gpu_specs.yaml MXC550.power.max_power"
+        notes: "450 W OAM is the acceptance-config value; the same product summary also mentions 250 W for some configurations. Conflict unresolved; keep both visible."
+        verification: pending
+      - claim_id: c550-power-250-alt
+        property: board_power
+        value: 250
+        unit: W
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01: alternate configuration"
+        notes: "Alternate TDP cited for some configurations. Conflict with the 450 W acceptance value; unresolved."
+        verification: conflict
+      - claim_id: c550-form-factor
+        property: product_form_factor
+        value: "OAM 1.5/2.0 module"
+        unit: form-factor
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01"
+        notes: "C500 is a PCIe board; C550 is an OAM module. Both are XCORE 1.0."
+        verification: pending
+      - claim_id: c550-fp32-peak
+        property: fp32_peak
+        value: 15
+        unit: TFLOPS
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01"
+        notes: "Product claim, estimated same as C500. Not measured by this wiki."
+        verification: pending
+      - claim_id: c550-fp16-bf16-peak
+        property: fp16_bf16_peak
+        value: 280
+        unit: TFLOPS
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01"
+        notes: "Product claim. C500 is stated as ~280 (some sources 240); C550 is stated as 280."
+        verification: pending
+      - claim_id: c550-fp16-bf16-peak-alt
+        property: fp16_bf16_peak
+        value: 240
+        unit: TFLOPS
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01: alternate figure in some sources"
+        notes: "Alternate figure (240) appears in some source material; kept as a conflict, not silently resolved. The summary's primary C550 figure is 280."
+        verification: conflict
+      - claim_id: c550-int8-peak
+        property: int8_peak
+        value: 560
+        unit: TOPS
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01"
+        notes: "Product claim. Distinct from the 584 OPS acceptance threshold in the stress-check config."
+        verification: pending
+      - claim_id: c550-memory-capacity
+        property: memory_capacity
+        value: 64
+        unit: GB
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01: 64 GB HBM2e, same as C500"
+        notes: "Product claim, consistent with the earlier third-party MetaXWiki profile. Capacity is not in dispute; HBM bandwidth is separate."
+        verification: pending
+      - claim_id: c550-hbm-bandwidth-product
+        property: hbm_bandwidth
+        value: "1600-1800"
+        unit: GB/s
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01"
+        notes: "Product-level range, not a measurement. The same summary states C500 ~1200 GB/s, which conflicts with this wiki's measured C500 1558 GB/s read-only; treat the two as different quantities/SKU assumptions. Not to be used as an achieved-bandwidth claim."
+        verification: pending
+      - claim_id: c550-interconnect-8card
+        property: eight_card_aggregate_interconnect_bandwidth
+        value: 896
+        unit: GB/s
+        evidence_type: source-report
+        source_id: doc-metax-c550-profile
+        source_locator: "topics/hardware/c550.md: official 8-card interconnect"
+        notes: "Single-chain, second-hand product claim; 896 GB/s is an 8-card aggregate, not per-card HBM bandwidth."
+        verification: pending
+      - claim_id: c550-reference-peak-int8
+        property: reference_peak_int8
+        value: 584
+        unit: TOPS
+        evidence_type: source-report
+        source_id: doc-metax-c550-profile
+        source_locator: "mxvs-ops-pcie-check/references/gpu_specs.yaml MXC550.ops.int8"
+        notes: "Reference table value, not measured by this wiki."
+        verification: pending
+      - claim_id: c550-reference-peak-bf16
+        property: reference_peak_bf16
+        value: 292
+        unit: TFLOPS
+        evidence_type: source-report
+        source_id: doc-metax-c550-profile
+        source_locator: "gpu_specs.yaml MXC550.ops.bf16"
+        verification: pending
+      - claim_id: c550-reference-peak-fp16
+        property: reference_peak_fp16
+        value: 292
+        unit: TFLOPS
+        evidence_type: source-report
+        source_id: doc-metax-c550-profile
+        source_locator: "gpu_specs.yaml MXC550.ops.fp16"
+        notes: "Acceptance threshold, not a measured peak."
+        verification: pending
+      - claim_id: c550-reference-peak-tf32
+        property: reference_peak_tf32
+        value: 146
+        unit: TFLOPS
+        evidence_type: source-report
+        source_id: doc-metax-c550-profile
+        source_locator: "gpu_specs.yaml MXC550.ops.tf32"
+        notes: "Acceptance threshold, not a measured peak."
+        verification: pending
+      - claim_id: c550-architecture
+        property: architecture
+        value: "XCORE 1.0"
+        unit: architecture
+        evidence_type: source-report
+        source_id: doc-metax-c550-product-summary
+        source_locator: "user-provided C550 product summary 2026-12-01: C550 and C500 both XCORE 1.0"
+        notes: "Same architecture family as C500; the basis for family inheritance."
+        verification: pending
+      - claim_id: c550-shared-memory-per-block
+        property: shared_memory_per_block
+        value: 65536
+        unit: bytes
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        notes: "Family-inherited C500-class value; confirm the per-block limit on a C550 query."
+        verification: pending
+      - claim_id: c550-wave-size
+        property: wave_size
+        value: 64
+        unit: threads
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        source_locator: "Family inheritance: C550 and C500 are both XCORE 1.0 (user-provided product summary); no C550 runtime query"
+        notes: "Family-inherited C500-class value. Use as a starting assumption for C550 code paths, not as a measured C550 limit; confirm with a device query on a C550 host."
+        verification: pending
+      - claim_id: c550-shared-memory-per-ap
+        property: shared_memory_per_ap
+        value: 65536
+        unit: bytes
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        notes: "Family-inherited C500-class value (same XCORE 1.0). Use for initial tiling, then confirm on a C550 host; do not present as a measured C550 limit."
+        verification: pending
+      - claim_id: c550-ap-count
+        property: ap_count
+        value: 104
+        unit: APs
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        notes: "Family-inherited C500-class value; product summary does not state C550 AP count. Confirm on a C550 device query before authoritative grid sizing."
+        verification: pending
+      - claim_id: c550-threads-per-ap
+        property: max_threads_per_ap
+        value: 2048
+        unit: threads
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        notes: "Family-inherited C500-class value; confirm on C550."
+        verification: pending
+      - claim_id: c550-threads-per-block
+        property: max_threads_per_block
+        value: 1024
+        unit: threads
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        notes: "Family-inherited C500-class value; confirm on C550."
+        verification: pending
+      - claim_id: c550-registers-per-ap
+        property: registers_per_ap
+        value: 131072
+        unit: 32-bit registers
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        notes: "Family-inherited C500-class value; confirm on C550."
+        verification: pending
+      - claim_id: c550-l2-cache
+        property: l2_cache_size
+        value: 8388608
+        unit: bytes
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        notes: "Family-inherited C500-class value; confirm on C550."
+        verification: pending
+      - claim_id: c550-compute-capability
+        property: compute_capability
+        value: "8.0"
+        unit: MACA compatibility number
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        notes: "Family-inherited from the shared XCORE 1.0 family; not queried on C550."
+        verification: pending
+      - claim_id: c550-compile-target
+        property: compile_target
+        value: "xcore1000"
+        unit: target
+        evidence_type: inferred
+        source_id: doc-metax-c550-product-summary
+        notes: "C500/C550 share the xcore1000 target; there is no separate C550 target string. This is the literal --offload-arch value."
+        verification: pending
+
+  c600u:
+    id: hw-c600u
+    display_name: MetaX C600U (adjacent, out of primary scope)
+    family: xcore-2.0
+    status: adjacent
+    claims:
+      - claim_id: c600u-native-fp8-fp4
+        property: native_fp8_fp4
+        value: "claimed"
+        unit: capability
+        evidence_type: source-report
+        source_id: doc-metax-c600u-profile
+        source_locator: "MetaXWiki topics/hardware/c600u.md: commit-message claims, not retested"
+        verification: pending

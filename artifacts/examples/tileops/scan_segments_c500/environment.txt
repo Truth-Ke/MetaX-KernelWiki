@@ -1,0 +1,47 @@
+Scan differential environment (2026-12-01)
+==========================================
+
+Host and runtime
+- GPU: MetaX C500, 8 devices visible; run on CUDA_VISIBLE_DEVICES=0
+- Driver: KMD 2.15.9 (mx-smi 2.3.4); MACA 3.8.2.6
+- Compiler: mxcc 1.0.0 (890c70f3aa)
+- Torch: 2.10.0+metax3.8.2.2
+- TileLang: 0.1.9+maca (installed wheel; NOT the plan's 0.1.11 or 0.1.15)
+- Python: 3.12
+
+Run shape
+- Each commit was exported with `git archive` into a separate directory:
+  - child:  73995db72b31d13ef871e34c321573471c6a86a8
+  - parent: 2c3d069ab0c8b9d2c0ccea4fb268003c4905e81b
+- Each process used PYTHONPATH=<export>/src and the existing repro.py.
+- stdout, stderr and exit code are preserved in this bundle.
+- No source file in TileOPs-Metax was modified.
+
+Unverified combinations
+- TileLang 0.1.11 wheel: not installed; no wheel found on the host.
+- TileLang 0.1.15 wheel: not installed; no wheel found on the host.
+- C550: no C550 host available.
+- Per-position first-difference / non-finite counts: only the three repro
+  cases were run; the wider matrix remains to be measured.
+
+Commands (WIKI is the MetaX-KernelWiki root; the export paths are temporary)
+  WIKI=/mnt2/kezengxiang/inference/kerenl/MetaX-KernelWiki
+  TILEOPS=/mnt2/kezengxiang/inference/kerenl/TileOPs-Metax
+  BUNDLE="$WIKI/artifacts/examples/tileops/scan_segments_c500"
+  git -C "$TILEOPS" archive 73995db72b31d13ef871e34c321573471c6a86a8 | tar -x -C /tmp/scan-child
+  (cd /tmp/scan-child && PYTHONPATH=/tmp/scan-child/src CUDA_VISIBLE_DEVICES=0 \
+     python3 "$BUNDLE/repro.py" > "$BUNDLE/run-child-73995db7.stdout.txt" \
+     2> "$BUNDLE/run-child-73995db7.stderr.txt"; echo $? > "$BUNDLE/run-child-73995db7.exit.txt")
+  git -C "$TILEOPS" archive 2c3d069ab0c8b9d2c0ccea4fb268003c4905e81b | tar -x -C /tmp/scan-parent
+  (cd /tmp/scan-parent && PYTHONPATH=/tmp/scan-parent/src CUDA_VISIBLE_DEVICES=0 \
+     python3 "$BUNDLE/repro.py" > "$BUNDLE/run-parent-2c3d069a.stdout.txt" \
+     2> "$BUNDLE/run-parent-2c3d069a.stderr.txt"; echo $? > "$BUNDLE/run-parent-2c3d069a.exit.txt")
+
+Observed (raw stdout)
+- child cumsum last: 1065353728.0; torch 65536.0
+- child cumsum-single last: 8192.0; torch 8192.0
+- child cumprod [0,8190]: inf; torch 3594.86865234375
+- parent cumsum last: 65536.0; torch 65536.0
+- parent cumsum-single last: 8192.0; torch 8192.0
+- parent cumprod [0,8190]: 3594.961669921875; torch 3594.86865234375
+- both processes exited 0; stderr empty

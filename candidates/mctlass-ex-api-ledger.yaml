@@ -1,0 +1,98 @@
+# MCTlassEx API capture ledger.
+# `include` = has a wiki page in this snapshot.
+# `defer` = observed but not enough evidence or not first-batch priority.
+# `exclude` = not a kernel API or out of scope.
+reviewed_at: "2026-11-30"
+local_sdk: "3.8.2.6"
+entries:
+  - api: mctlassMoeGemm
+    header: /opt/maca-3.8.2/include/mctlass/frontend_op/mctlass_moe_gemm.h
+    consumer: mcoplib/op/sglang/csrc/moe/moe_fused_w4a16_cuda.cu
+    decision: include
+    page: wiki/api/mctlass-ex-fused-moe.md
+    reason: "Real W4A16 fused MoE path; kernel selection and execution are separate."
+  - api: FusedMoeGEMM
+    source: /opt/conda/lib/python3.12/site-packages/mctlassEx/FusedMoeGEMM.py
+    consumer: vLLM-MetaX _python_api_ops.py
+    decision: include
+    page: wiki/api/mctlass-ex-fused-moe.md
+    reason: "Python API with explicit dtype dispatch and blockwise constraints."
+  - api: MacaDefaultMaskedGroupedGemm
+    header: /opt/maca-3.8.2/include/mctlass/gemm/kernel/maca_default_gemm_masked_grouped.h
+    consumer: mcoplib/op/sglang/include/gemm_tn_configure.h
+    decision: include
+    page: wiki/api/mctlass-ex-masked-grouped-gemm.md
+    reason: "INT8 masked grouped GEMM with real 128x128x256 / 64x64x256 / 16x16x16 config."
+  - api: MacaMaskedGroupedGemmAdapter
+    header: /opt/maca-3.8.2/include/mctlass/gemm/device/maca_masked_grouped_gemm_adapter.h
+    consumer: mcoplib/op/sglang/include/gemm_tn_configure.h
+    decision: include
+    page: wiki/api/mctlass-ex-masked-grouped-gemm.md
+    reason: "Device-side adapter for the masked grouped kernel."
+  - api: MaskedGroupedGEMM
+    source: /opt/conda/lib/python3.12/site-packages/mctlassEx/MaskedGroupedGEMM.py
+    decision: include
+    page: wiki/api/mctlass-ex-masked-grouped-gemm.md
+    reason: "Python wrapper exposes scale layouts, fp8 blockwise, SBO and mask semantics."
+  - api: ScaledGEMM
+    source: /opt/conda/lib/python3.12/site-packages/mctlassEx/ScaledGEMM.py
+    consumer: vLLM-MetaX MctlassScaledMMLinearKernel
+    decision: include
+    page: wiki/api/mctlass-ex-scaled-gemm.md
+    status: source-reported
+    reason: "W8A8/W8A16/W4A16/FP8-blockwise dispatch with explicit dtype gates; layout contract is header-derived."
+  - api: mctlassContiguousGroupedGemm
+    header: /opt/maca-3.8.2/include/mctlass/frontend_op/mctlass_contiguous_grouped_gemm.h
+    decision: include
+    page: wiki/api/mctlass-ex-contiguous-grouped-gemm.md
+    reason: "Segment-indptr grouped GEMM; Python ContinuousGroupedGEMM exposes helper flow."
+  - api: ContinuousGroupedGEMM
+    source: /opt/conda/lib/python3.12/site-packages/mctlassEx/ContinuousGroupedGEMM.py
+    decision: include
+    page: wiki/api/mctlass-ex-contiguous-grouped-gemm.md
+    reason: "Blocksize-M and tile-indptr helpers must be documented with the main call."
+  - api: HcPrenormGEMM
+    source: /opt/conda/lib/python3.12/site-packages/mctlassEx/HcPrenormGEMM.py
+    consumer: vLLM-MetaX kernels/mhc
+    decision: include
+    page: wiki/api/mctlass-ex-hc-prenorm-gemm.md
+    reason: "Split-K buckets 1/4/16 are a real correctness constraint."
+  - api: MacaLinearCombinationScale
+    header: /opt/maca-3.8.2/include/mctlass/epilogue/thread/maca_linear_combination_scale.h
+    decision: include
+    page: wiki/api/mctlass-ex-linear-combination-scale.md
+    reason: "Quantized epilogue used by INT8 masked grouped GEMM."
+  - api: mctlass::gemm::device::Gemm (Base)
+    decision: include
+    page: wiki/api/mctlass-device-gemm.md
+    reason: "Top of the Base layer stack; anchor for reading templates."
+  - api: DefaultGemm / MmaMultistage / MmaTensorOp / arch::Mma
+    decision: include
+    pages:
+      - wiki/api/mctlass-default-gemm.md
+      - wiki/api/mctlass-threadblock-mma.md
+      - wiki/api/mctlass-warp-mma.md
+      - wiki/api/mctlass-arch-mma.md
+    reason: "The four layers needed to trace a GEMM to MACA builtins."
+  - api: epilogue::thread::LinearCombination
+    header: /opt/maca/include/mctlass/epilogue/thread/linear_combination.h
+    decision: include
+    page: wiki/api/mctlass-epilogue.md
+    reason: "Default epilogue functor; signature and Scale parameter verified by header."
+  - api: layout::TensorOpMultiplicand
+    header: /opt/maca/include/mctlass/layout/tensor_op_multiplicand_sm80.h
+    decision: include
+    page: wiki/api/mctlass-layout.md
+    reason: "Swizzled tensor-op layout required to read the Base GEMM path."
+  - api: threadblock::MmaMultistage / CacheOperation::Builtin
+    header: /opt/maca/include/mctlass/gemm/threadblock/mma_multistage.h
+    decision: include
+    page: wiki/api/mctlass-multistage.md
+    reason: "Multistage mainloop and MACA builtin async-copy path."
+  - api: conv / reduction / transform
+    decision: defer
+    reason: "Base modules exist but no first-batch consumer evidence; document after GEMM path."
+  - api: mctlassEx get_kernel_m / gemm_kernel_mnk
+    decision: include
+    pages: [wiki/api/mctlass-ex-fused-moe.md]
+    reason: "Kernel selection is separate from execution and affects shape support."

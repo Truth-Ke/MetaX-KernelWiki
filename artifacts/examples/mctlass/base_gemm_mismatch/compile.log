@@ -1,0 +1,33 @@
+In file included from gemm_256.cu:8:
+In file included from /opt/maca/include/mctlass/gemm/device/gemm.h:45:
+In file included from /opt/maca/include/mctlass/gemm/kernel/default_gemm.h:50:
+In file included from /opt/maca/include/mctlass/epilogue/threadblock/epilogue.h:63:
+In file included from /opt/maca/include/mctlass/epilogue/threadblock/predicated_tile_iterator.h:46:
+/opt/maca/include/mctlass/layout/permute.h:227:27: warning: reference to __device__ variable 'blockIdx' in __host__ __device__ function [-Wmaca-compat]
+  227 |     Index BMM_batch_idx = blockIdx.z;
+      |                           ^
+In file included from gemm_256.cu:8:
+In file included from /opt/maca/include/mctlass/gemm/device/gemm.h:45:
+In file included from /opt/maca/include/mctlass/gemm/kernel/default_gemm.h:50:
+In file included from /opt/maca/include/mctlass/epilogue/threadblock/epilogue.h:63:
+In file included from /opt/maca/include/mctlass/epilogue/threadblock/predicated_tile_iterator.h:50:
+/opt/maca/include/mctlass/epilogue/threadblock/output_tile_thread_map.h:512:57: warning: reference to __device__ variable 'warpSize' in __host__ function [-Wmaca-compat]
+  512 |                                             int width = warpSize) {
+      |                                                         ^
+/opt/maca/include/mctlass/epilogue/threadblock/output_tile_thread_map.h:633:57: warning: reference to __device__ variable 'warpSize' in __host__ function [-Wmaca-compat]
+  633 |                                             int width = warpSize) {
+      |                                                         ^
+/opt/maca/include/mctlass/epilogue/threadblock/output_tile_thread_map.h:844:57: warning: reference to __device__ variable 'warpSize' in __host__ function [-Wmaca-compat]
+  844 |                                             int width = warpSize) {
+      |                                                         ^
+/opt/maca/include/mctlass/epilogue/threadblock/output_tile_thread_map.h:966:57: warning: reference to __device__ variable 'warpSize' in __host__ function [-Wmaca-compat]
+  966 |                                             int width = warpSize) {
+      |                                                         ^
+In file included from gemm_256.cu:8:
+In file included from /opt/maca/include/mctlass/gemm/device/gemm.h:45:
+In file included from /opt/maca/include/mctlass/gemm/kernel/default_gemm.h:51:
+In file included from /opt/maca/include/mctlass/epilogue/thread/linear_combination.h:41:
+/opt/maca/include/mctlass/numeric_conversion.h:1715:5: warning: non-void function does not return a value [-Wreturn-type]
+ 1715 |     }
+      |     ^
+6 warnings generated when compiling for host.

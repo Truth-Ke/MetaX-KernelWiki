@@ -1,0 +1,19 @@
+MetaX KernelWiki includes knowledge and short code excerpts derived from:
+
+- MetaX-MACA/mcoplib (Apache-2.0)
+- MetaX-MACA/TileOPs-Metax (MIT)
+- MetaX-MACA/TileKernels-Metax (MIT)
+- MetaX-MACA/McFlashInfer (Apache-2.0)
+- MetaX-MACA/FlashMLA (MIT)
+- MetaX-MACA/flashattn (BSD-3-Clause)
+- MetaX-MACA/mcTlass (BSD-3-Clause; includes NVIDIA CUTLASS 2.10.0 notices)
+- MetaX-MACA/vLLM-metax (Apache-2.0)
+- MetaX-MACA/mcTriton (MIT)
+- tile-ai/tilelang-metax (MIT)
+- MetaX-MACA/maca-samples (BSD-3-Clause)
+- MetaX-MACA/gpuBenchmark (Apache-2.0)
+- mit-han-lab/KernelWiki (MIT; architecture reference)
+
+Proprietary MACA SDK headers are not copied into this repository. Only a SHA256
+header manifest and version records are stored. Source excerpts remain under
+their upstream licenses; see each source page for the pinned commit and path.

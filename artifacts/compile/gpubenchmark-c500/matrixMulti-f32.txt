@@ -1,0 +1,3 @@
+Average kernel execution time: 0.291439 ms
+Average matrixMultiplyKernel flops: 7368560.376757
+Matrix multiplication PASS

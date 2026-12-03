@@ -1,0 +1,127 @@
+# Small retrieval evaluation set for v2. Each entry is a real agent question.
+# expected: acceptable page IDs (any one counts as a hit).
+tests:
+  - id: q01
+    question: "C500 BF16 RMSNorm implementations"
+    filters: {type: kernel, chip: c500, dtype: bf16}
+    expected: [kernel-rmsnorm]
+  - id: q02
+    question: "C550 verified FlashMLA variant"
+    filters: {chip: c550}
+    expected: [kernel-flashmla, hw-c550]
+  - id: q03
+    question: "which kernel uses 424 242 333 swizzles"
+    filters: {}
+    expected: [kernel-flashmla, technique-swizzling, api-mctlass-layout]
+  - id: q04
+    question: "FusedMoeGEMM W4A16 constraints"
+    filters: {type: api}
+    expected: [api-mctlass-ex-fused-moe]
+  - id: q05
+    question: "MacaDefaultMaskedGroupedGemm template parameters"
+    filters: {type: api}
+    expected: [api-mctlass-ex-masked-grouped-gemm]
+  - id: q06
+    question: "ScaledGEMM W8A8 B layout"
+    filters: {type: api}
+    expected: [api-mctlass-ex-scaled-gemm]
+  - id: q07
+    question: "get_kernel_m versus kernel execution"
+    filters: {type: api}
+    expected: [api-mctlass-ex-fused-moe]
+  - id: q08
+    question: "MACA async global to shared copy path"
+    filters: {type: technique}
+    expected: [technique-async-copy-maca, api-mctlass-multistage]
+  - id: q09
+    question: "TileLang Target maca not defined"
+    filters: {}
+    expected: [lang-tilelang-maca]
+  - id: q10
+    question: "mcTriton MACA MMA lowering"
+    filters: {}
+    expected: [lang-mctriton]
+  - id: q11
+    question: "C500 wave size and AP count"
+    filters: {type: hardware}
+    expected: [hw-c500, hw-maca-execution-model]
+  - id: q12
+    question: "C550 wave size verified"
+    filters: {type: hardware}
+    expected: [hw-c550]
+  - id: q13
+    question: "MoE expert imbalance and padding"
+    filters: {type: pattern}
+    expected: [pattern-moe-expert-imbalance]
+  - id: q14
+    question: "register pressure and private memory spills"
+    filters: {type: pattern}
+    expected: [pattern-register-pressure, technique-register-budgeting]
+  - id: q15
+    question: "persistent grouped GEMM"
+    filters: {type: technique}
+    expected: [technique-grouped-gemm-persistent, kernel-grouped-gemm]
+  - id: q16
+    question: "CUDA 32 lane warp to MACA 64 wave"
+    filters: {type: migration}
+    expected: [migration-cuda-to-maca]
+  - id: q17
+    question: "CUTLASS to mcTlass porting"
+    filters: {type: migration}
+    expected: [migration-cutlass-to-mctlass]
+  - id: q18
+    question: "C500 to C550 verification plan"
+    filters: {type: migration}
+    expected: [migration-c500-to-c550, hw-c550]
+  - id: q19
+    question: "fused add RMSNorm contract"
+    filters: {type: kernel}
+    expected: [kernel-rmsnorm]
+  - id: q20
+    question: "quantization correctness tolerance"
+    filters: {type: kernel}
+    expected: [kernel-quantization]
+  - id: q21
+    question: "FlashAttention variants across repositories"
+    filters: {type: kernel}
+    expected: [kernel-flash-attention]
+  - id: q22
+    question: "paged attention v2 test coverage"
+    filters: {type: kernel}
+    expected: [kernel-paged-attention]
+  - id: q23
+    question: "linear attention orphaned MACA files"
+    filters: {type: kernel}
+    expected: [kernel-linear-attention]
+  - id: q24
+    question: "SDK 3.10 API fallback to 3.8"
+    filters: {sdk: "3.10.2.6", type: api}
+    expected: [api-mctlass-device-gemm, api-mctlass-ex-scaled-gemm]
+  - id: q25
+    question: "C500 memory hierarchy shared L2 HBM"
+    filters: {type: hardware}
+    expected: [hw-memory-hierarchy, hw-c500]
+  - id: q26
+    question: "C550 async global to shared copy technique"
+    filters: {type: technique, chip: c550}
+    expected: [technique-async-copy-maca]
+  - id: q27
+    question: "KV cache FP8 quantization and paged layout"
+    filters: {type: kernel}
+    expected: [kernel-kv-cache]
+  - id: q28
+    question: "xcore1000 dense BF16 GEMM implementations"
+    filters: {type: kernel, chip: xcore1000}
+    expected: [kernel-dense-gemm]
+  - id: q29
+    question: "SiLU SwiGLU fused activation kernel"
+    filters: {type: kernel}
+    expected: [kernel-activation]
+  - id: q30
+    question: "silent wrong answer cache layout and dtype"
+    filters: {}
+    expected: [pattern-cache-layout-mismatch, pattern-silent-wrong-answer]
+  - id: q31
+    question: "operator schema drift installed wheel vs HEAD"
+    filters: {}
+    expected: [pattern-op-schema-drift]

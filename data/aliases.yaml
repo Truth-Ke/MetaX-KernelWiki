@@ -1,0 +1,138 @@
+# Alias map: canonical query terms. Aliases may target a controlled tag,
+# a chip id, a dtype, a language id, or a wiki page id.
+# Keys are matched case-insensitively after normalizing spaces/underscores to '-'.
+
+aliases:
+  # Chips
+  mxC500: c500
+  MXC500: c500
+  "metax c500": c500
+  "曦云 c500": c500
+  MXC550: c550
+  xcore1000: c500
+  "c500/c550": c500
+  "metax c550": c550
+  MXC600U: c600u
+  C600: c600u
+
+  # Kernel families
+  rms_norm: rmsnorm
+  rms-norm: rmsnorm
+  "rms norm": rmsnorm
+  fused_add_rmsnorm: rmsnorm
+  fused-add-rmsnorm: rmsnorm
+  add_rmsnorm: rmsnorm
+  layer_norm: layernorm
+  "layer norm": layernorm
+  fa: flash-attention
+  fa2: flash-attention
+  fa3: flash-attention
+  flash_attn: flash-attention
+  flashattn: flash-attention
+  flashattention: flash-attention
+  "flash attention": flash-attention
+  flash_mla: flash-mla
+  flashmla: flash-mla
+  "flash mla": flash-mla
+  paged_attention: paged-attention
+  pagedattention: paged-attention
+  "paged attention": paged-attention
+  group_gemm: grouped-gemm
+  grouped_gemm: grouped-gemm
+  "grouped gemm": grouped-gemm
+  "group gemm": grouped-gemm
+  mixture_of_experts: moe
+  "mixture of experts": moe
+  gated_delta_net: gated-delta-net
+  gateddeltanet: gated-delta-net
+  delta_net: deltanet
+  "delta rule": deltanet
+  linear_attention: linear-attention
+  "linear attention": linear-attention
+  rotary_embedding: rope
+  rotary: rope
+  "rotary embedding": rope
+  top_k: topk
+  top_p: topp
+
+  # Quantization schemes
+  w8a8: w8a8
+  w4a16: w4a16
+  w4a8: w4a8
+  awq: awq
+  gptq: gptq
+  marlin: marlin
+  fp8_e4m3: fp8-e4m3
+  fp8_e5m2: fp8-e5m2
+  e4m3: fp8-e4m3
+  e5m2: fp8-e5m2
+  mxfp4: fp4
+  nvfp4: fp4
+
+  # Languages / toolchain
+  mctlass: lang-mctlass
+  mcTlass: lang-mctlass
+  mcTLASS: lang-mctlass
+  mctlassex: lang-mctlass
+  MctlassScaledMMLinearKernel: lang-mctlass
+  "maca cutlass": lang-mctlass
+  "cutlass-style": lang-mctlass
+  mctlass_consumer: kernel-mctlass-integration
+  mctlass-consumer-map: kernel-mctlass-integration
+  mctlass-reachability: kernel-mctlass-integration
+  "which repository consumes mctlass": kernel-mctlass-integration
+  mxcc: lang-mxcc
+  cucc: lang-mxcc
+  mxgpu_llvm: lang-mxcc
+  tilelang: lang-tilelang-maca
+  "tile lang": lang-tilelang-maca
+  triton: lang-mctriton
+
+  # Techniques
+  vectorization: vectorized-loads
+  vectorized_load: vectorized-loads
+  "vectorized load": vectorized-loads
+  "coalesced access": coalescing
+  "shared memory tiling": shared-memory-tiling
+  smem_tiling: shared-memory-tiling
+  swizzle: swizzling
+  "bank conflict": bank-conflict-avoidance
+  double_buffer: double-buffering
+  "double buffering": double-buffering
+  software_pipeline: software-pipeline
+  "software pipelining": software-pipeline
+  async_copy: async-copy
+  persistent_kernel: persistent-kernels
+  "persistent kernel": persistent-kernels
+  split_k: split-k
+  stream_k: stream-k
+  tile_scheduler: tile-scheduling
+  warp_shuffle: warp-shuffle
+  warp_reduction: wave-reduction
+  epilogue_fusion: epilogue-fusion
+  "per token quant": per-token-quantization
+  per_token_quantization: per-token-quantization
+  "block scale": block-scaling
+  blockscale: block-scaling
+
+  # Symptoms
+  "memory bound": memory-bound
+  "compute bound": compute-bound
+  "low occupancy": low-occupancy
+  "register pressure": register-pressure
+  "shared memory pressure": shared-memory-pressure
+  "pipeline stall": pipeline-stalls
+  "wave tail": wave-tail
+  "tail effect": wave-tail
+  "reduction bottleneck": reduction-bottleneck
+  "atomic contention": atomic-contention
+  "launch bound": launch-bound
+  uncoalesced: uncoalesced-access
+
+  # Repos
+  tileops: tileops-metax
+  tilekernels: tilekernels-metax
+  mcflashinfer: mcflashinfer
+  flashmla-repo: flashmla
+  flashattn-repo: flashattn
+  mctlass-repo: mctlass

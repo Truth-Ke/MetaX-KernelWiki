@@ -1,0 +1,135 @@
+# results.txt - dense_gemm_c500_authoring
+#
+# Date: 2026-12-03
+# GPU: MetaX C500, 8 devices visible, runs pinned with CUDA_VISIBLE_DEVICES=2
+# mx-smi 2.3.4; Kernel Mode Driver 2.15.9
+# MACA: 3.8.2.6 (/opt/maca/Version.txt: "Version:3.8.2.6")
+# MCTLASS headers: 2.10.0 (/opt/maca/include/mctlass/version.h)
+# mxcc: 1.0.0 (890c70f3aa)  Target: x86_64-unknown-linux-gnu
+# No Python/torch: the reference is the CPU float loop inside dense_gemm_c500.cu.
+
+## Build - exit 0
+
+$ cd artifacts/examples/mctlass/dense_gemm_c500_authoring
+$ mxcc -x maca -std=c++17 -O2 -Wno-macro-redefined -I/opt/maca/include \
+    dense_gemm_c500.cu -o dense_gemm_c500 --maca-path=/opt/maca -lmcruntime
+
+stdout: (empty)
+stderr: 22 warning lines; summary line "6 warnings generated when compiling for host."
+        full log: compile.log
+exit: 0
+
+## Runs (built from this bundle) - all exit 0 unless noted
+
+### ./dense_gemm_c500 fp16 256 256 256
+dtype=fp16 M=256 N=256 K=256 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=1.52215e-05 rmse=4.73522e-06 C[0]=-0.008202 C[1,1]=0.023209 C[last]=-0.006401
+result=PASS
+EXIT=0
+
+### ./dense_gemm_c500 bf16 256 256 256
+dtype=bf16 M=256 N=256 K=256 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=0.000112534 rmse=3.74205e-05 C[0]=-0.008240 C[1,1]=0.023193 C[last]=-0.006409
+result=PASS
+EXIT=0
+
+### ./dense_gemm_c500 fp16 160 192 160
+dtype=fp16 M=160 N=192 K=160 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=1.42232e-05 rmse=3.84831e-06 C[0]=0.018600 C[1,1]=-0.013397 C[last]=-0.013802
+result=PASS
+EXIT=0
+
+### ./dense_gemm_c500 bf16 128 128 128
+dtype=bf16 M=128 N=128 K=128 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=8.01086e-05 rmse=2.45454e-05 C[0]=-0.017822 C[1,1]=0.009644 C[last]=0.005219
+result=PASS
+EXIT=0
+
+### ./dense_gemm_c500 fp16 128 132 128   (N%4==0, K%8==0)
+dtype=fp16 M=128 N=132 K=128 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=1.4931e-05 rmse=3.80195e-06 C[0]=-0.017807 C[1,1]=0.009598 C[last]=-0.006603
+result=PASS
+EXIT=0
+
+### ./dense_gemm_c500 fp16 128 136 136   (N%4==0, K%8==0)
+dtype=fp16 M=128 N=136 K=136 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=7.01658e-06 rmse=1.7113e-06 C[0]=-0.014000 C[1,1]=-0.001802 C[last]=0.005001
+result=PASS
+EXIT=0
+
+### Guarded tail shapes - exit 6 before any device work
+
+### ./dense_gemm_c500 fp16 128 134 128
+unsupported shape M=128 N=134 K=128: selected 128x128x128 kernel requires N%4==0 and K%8==0 (got N%4=2, K%8=0)
+EXIT=6
+
+### ./dense_gemm_c500 fp16 128 128 132
+unsupported shape M=128 N=128 K=132: selected 128x128x128 kernel requires N%4==0 and K%8==0 (got N%4=0, K%8=4)
+EXIT=6
+
+### ./dense_gemm_c500 fp16 128 128 127
+unsupported shape M=128 N=128 K=127: selected 128x128x128 kernel requires N%4==0 and K%8==0 (got N%4=0, K%8=7)
+EXIT=6
+
+## Pre-guard boundary observations (same kernel template, shape pre-check removed)
+#
+# These runs were made before the N%4/K%8 guard was added to the example. They
+# are recorded here because they justify the guard; the shipped source rejects
+# these shapes with exit 6 and cannot reproduce them without removing the guard.
+
+fp16 128 130 128 : max_abs=0.034407   rmse=0.00106629  exit 0 (PASS, wrong tail columns)
+fp16 128 134 128 : max_abs=0.0485994  rmse=0.00141481  exit 0 (PASS, wrong tail columns)
+fp16 128 128 132 : max_abs=0.0216098  rmse=0.00779363  exit 0 (PASS; K%8!=0)
+fp16 128 128 127 : GPU memory violation; kernel trap; sync=700; exit 5
+    [MXC][E]memory violation(0x4): memory access offset is negative, out of bounds, or misaligned in kernel
+    trapping: kernelName: _ZN7mctlass6KernelINS_4gemm6kernel15MacaGemmGrouped...
+    sync=700 (an illegal memory access was encountered)
+
+## Dense device::MacaGemmUniversal probe - expected compile failure, exit 1
+
+$ mxcc -x maca -std=c++17 -O0 -I/opt/maca/include probe_dense_universal_fail.cu \
+    -o probe_dense_universal_fail --maca-path=/opt/maca -lmcruntime
+
+stdout: (empty)
+stderr: 3 errors; full log: probe_dense_universal_compile.log
+exit: 1
+
+Exact error signatures (log lines 217, 239, 257):
+/opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:74:52:
+  error: no member named 'kMacaEpilogueReduceTag' in
+         'mctlass::epilogue::threadblock::Epilogue<...>'
+/opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:465:28:
+  error: reference to __host__ variable 'kAccumVecSize' in __device__ function
+/opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:478:18:
+  error: no matching constructor for initialization of 'Epilogue'
+         (aka 'mctlass::epilogue::threadblock::Epilogue<...>')

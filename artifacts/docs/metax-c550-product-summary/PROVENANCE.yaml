@@ -1,0 +1,23 @@
+origin_url: "local:user-provided/2026-12-01/c550-product-summary"
+upstream_repo: ""
+license: "User-provided product summary; not redistributed beyond this wiki"
+retrieved_at: '2026-12-01'
+asset_mode: derived
+source_commit: ""
+package_version: "MetaX C550 product summary, 2026-12-01"
+related_repo: ""
+related_sha: ""
+derived_from: >-
+  Transcribed by the wiki maintainer from the user's 2026-12-01 product
+  comparison message. No public URL or original file exists; claims.md is the
+  retained transcription and is the evidence boundary for every C550 value.
+generated_by: manual
+files:
+  - local_path: claims.md
+    role: documentation
+    mode: derived
+    sha256: 1a9185d0a219ec90976a64dcc62973f94d678361d8caa48490c8d3d585d94f93
+  - local_path: README.md
+    role: documentation
+    mode: derived
+    sha256: 5e9ed5b0ddeedb1da0f73853bd9cb883abd7dfaab7b368020c2f0128366a25fc

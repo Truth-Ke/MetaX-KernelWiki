@@ -1,0 +1,39 @@
+Host / runtime captured for this lab (2026-11-30)
+==================================================
+Chip:                MetaX C500 (device 2, CUDA_VISIBLE_DEVICES=2)
+Compute capability:  8.0 (MACA number reported by torch)
+APs:                 104
+Memory:              63.59 GiB total
+MACA version:        3.8.2.6
+KMD:                 2.15.9
+Compiler:            mxcc 1.0.0 (890c70f3aa)
+Torch:               2.10.0+metax3.8.2.2
+Installed mcoplib:   0.4.10+g9ca2367.maca3.8.0.25.torch2.10
+  Mcoplib_Version             = 0.4.10
+  Build_Maca_Version          = 3.8.0.25
+  Min_Compatibility_Maca_Version = 3.7.0
+  GIT_BRANCH                  = HEAD
+  GIT_COMMIT                  = 9ca2367
+  Vllm Op Version             = 0.25.0
+  SGlang Op Version           = 0.5.13
+
+API surface actually loaded
+---------------------------
+_C::rms_norm(Tensor($0! -> ) result, Tensor input, Tensor? weight, float epsilon) -> ()
+  -> 4 arguments, NO zero_centered argument.
+
+Public source snapshot used for the wiki page
+---------------------------------------------
+MetaX-MACA/mcoplib @ 39511c53f37e309128284b5fd0097cbe3ee721de
+op/vllm/torch_bindings.cpp binds FIVE arguments:
+  rms_norm(Tensor! result, Tensor input, Tensor? weight, float epsilon,
+           bool zero_centered=False)
+So the installed wheel and the public source head are different API revisions.
+
+Wheel build commit 9ca2367
+--------------------------
+- Not present in the local clone (git cat-file -t 9ca2367 -> invalid object).
+- github.com/MetaX-MACA/mcoplib/commit/9ca2367 returns HTTP 404.
+- The ghfast.top mirror was unreachable during this lab (TLS handshake failure).
+Therefore the full 40-hex SHA cannot be established and this run cannot be
+promoted to a `preferred` variant of the public source commit.
