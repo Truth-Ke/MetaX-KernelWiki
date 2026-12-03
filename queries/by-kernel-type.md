@@ -42,12 +42,10 @@
 ## flash-attention
 
 - [`kernel-flash-attention`](../wiki/kernels/flash-attention.md) — FlashAttention-2 forward and backward on MACA (chips: c500, c550, unknown; correctness: unverified; benchmark: unmeasured)
-- [`kernel-mctlass-integration`](../wiki/kernels/mctlass-integration.md) — mcTlass consumer integration and reachability (chips: c500, c550; correctness: unverified; benchmark: unmeasured)
 
 ## flash-mla
 
 - [`kernel-flashmla`](../wiki/kernels/flashmla.md) — FlashMLA and MLA decode on MACA (chips: c500, c550, unknown; correctness: partial; benchmark: unmeasured)
-- [`kernel-mctlass-integration`](../wiki/kernels/mctlass-integration.md) — mcTlass consumer integration and reachability (chips: c500, c550; correctness: unverified; benchmark: unmeasured)
 
 ## gated-delta-net
 
@@ -97,7 +95,6 @@
 
 ## moe
 
-- [`kernel-mctlass-integration`](../wiki/kernels/mctlass-integration.md) — mcTlass consumer integration and reachability (chips: c500, c550; correctness: unverified; benchmark: unmeasured)
 - [`kernel-moe`](../wiki/kernels/moe.md) — MoE gating, routing, activation and expert GEMM on MACA (chips: c500, c550, c600u, unknown; correctness: partial; benchmark: unmeasured)
 
 ## normalization
@@ -120,7 +117,6 @@
 
 - [`kernel-activation`](../wiki/kernels/activation.md) — Gated activations (SiLU/SwiGLU/GELU) (chips: c500, c550, unknown; correctness: partial; benchmark: unmeasured)
 - [`kernel-kv-cache`](../wiki/kernels/kv-cache.md) — KV-cache write, reshape and FP8 layout on MACA (chips: c500, c550; correctness: partial; benchmark: unmeasured)
-- [`kernel-mctlass-integration`](../wiki/kernels/mctlass-integration.md) — mcTlass consumer integration and reachability (chips: c500, c550; correctness: unverified; benchmark: unmeasured)
 - [`kernel-moe`](../wiki/kernels/moe.md) — MoE gating, routing, activation and expert GEMM on MACA (chips: c500, c550, c600u, unknown; correctness: partial; benchmark: unmeasured)
 - [`kernel-quantization`](../wiki/kernels/quantization.md) — Quantization and low-precision GEMM on MACA (chips: c500, c550, c600u, unknown; correctness: partial; benchmark: unmeasured)
 
@@ -147,7 +143,6 @@
 
 ## scaled-gemm
 
-- [`kernel-mctlass-integration`](../wiki/kernels/mctlass-integration.md) — mcTlass consumer integration and reachability (chips: c500, c550; correctness: unverified; benchmark: unmeasured)
 - [`kernel-quantization`](../wiki/kernels/quantization.md) — Quantization and low-precision GEMM on MACA (chips: c500, c550, c600u, unknown; correctness: partial; benchmark: unmeasured)
 
 ## scan

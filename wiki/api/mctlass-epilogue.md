@@ -26,7 +26,7 @@ constraints:
   - "EpilogueWithReduction's reduction output is block-local to the threadblock tile and is indexed without threadblock_offset.column(); multi-block-N launches collide. PermuteD addressing uses thread_start_column_, which operator++ never advances."
   - "PredicatedTileIteratorAffineRankN Rank==2 must be built with Params(Layout); Params(extent, layout) leaves rank2_inc_col/row uninitialized. Rank==2 with a null pointer also keeps an enabled mask."
 related: [api-mctlass-ex-linear-combination-scale, api-mctlass-device-gemm, technique-epilogue-fusion, technique-fine-grained-quantization]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, doc-mcoplib-gemm-tn-configure]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, doc-mcoplib-gemm-tn-configure, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 ---
 
@@ -279,10 +279,11 @@ Totals: 76 public files / 25,439 lines; 143 SDK files / 39,023 lines; 67 SDK-onl
 | `warp/tile_iterator_simt.h` | Adds only `using OperatorShape = typename Operator::Shape;` :77 | 77 |
 | `warp/tile_iterator_tensor_op.h` | Adds int32 16x16x32 `TensorOpMacaPolicy` selection :80-87, ctor branch :167-174, store branch :230-236; rest whitespace/comments | 80-87, 167-174, 230-236 |
 
-The 20 differing files split as s08 6 + s09 14; 56 of 76 are byte-identical. Four of
+The 20 differing files split as s08 6 + s09 14; 56 of 76 are byte-identical. Six of
 the 20 are comment/whitespace or `printf` only (`epilogue_with_reduction.h`,
 `predicated_tile_iterator_affine.h`, `predicated_tile_iterator_params.h`,
-`epilogue_with_broadcast.h`). The behavior-changing SDK additions are the
+`epilogue_with_broadcast.h`, `thread/linear_combination_leaky_relu.h`,
+`threadblock/predicated_tile_iterator_affine_layout_params.h`). The behavior-changing SDK additions are the
 `FragmentSource`/`NumericLoading` overlay, the SDK-only 64-lane epilogue layer
 (`MacaRowArrangement`, `OutputTileOptimalMacaThreadMap`, `DefaultMacaEpilogueTensorOp`,
 `DefaultMacaThreadMapTensorOp`, `TensorOpMacaPolicy`, `FragmentIteratorMacaTensorOp`),
@@ -741,6 +742,153 @@ multiply is commented out at :189 and :190 uses the converted source directly.
 the source. `skip_elementwise_` returns the converted source (:193); `threshold` is
 unused; the FragmentSource comment at :78 says "0 accum, 1 offset, 2 maks, 3 threshold".
 
+## Vendored third-tree epilogue copies
+
+Tree census (sha256, f4a/A4a): flashattn `8f27984` is 179/179
+byte-identical to McFlashInfer `4d23f89`; FlashMLA `b246af19` is 173/179 (the
+six differing files are comment-only); versus public `3d125cdd` the slice is
+7/179 identical, 144 different, 28 absent. Cite the tree actually read; never
+mix these with public/SDK locators.
+
+### FlashMLA `csrc/mctlass` @ `b246af19`
+
+Every locator in this subsection is the vendored mcTlass snapshot as checked
+out under FlashMLA `csrc/mctlass` at
+`b246af19465084b1a97d4de480c3ea0c1b356e4c`; flashattn `8f27984` is
+code-identical for these files. This copy is neither public 2.20.2 nor SDK
+2.10.0; do not transplant these line numbers. It is dormant vendor code at the
+pin: no non-vendor header includes these epilogue paths. All findings are
+header-derived; there is no run record.
+
+#### Warp-width contract and store guards
+
+| Item | Locators (FlashMLA `b246af19`) | Finding |
+|---|---|---|
+| Block thread count | `threadblock/epilogue.h:181`; `gemm/kernel/gemm_universal.h:106` (FlashMLA `b246af19` = flashattn `8f27984`); `threadblock/epilogue_base_streamk.h:72` | `Epilogue` and the plain GEMM launch at `64 * WarpCount::kCount`; the stream-K base uses `32 * WarpCount::kCount`. |
+| 32-wide detail classes | `threadblock/epilogue_with_broadcast.h:320,331,1150,1161`; `threadblock/epilogue_with_reduction.h:194,203`; `threadblock/epilogue_workspace.h:83,187` | `BroadcastDetail`, `ReductionDetail` and `EpilogueWorkspace` are 32-lane (the workspace also stores with stride `kWarpSize`). |
+| Thread-map widths in one tree | `threadblock/default_thread_map_tensor_op.h:74` vs `:125,174`; `threadblock/output_tile_thread_map.h:201,226,291,397,518` vs `:618,679,637`; `:426-444` | `RowArrangement`/`OutputTileOptimalThreadMap` and the non-interleaved tensor-op map are 32-wide; interleaved maps are 64-wide and their `Delta` uses `(kWarpSize/2)*EPA`; the 32-wide `initial_offset` still broadcasts with mask `0xffffffff`; `__shfl_sync_host` is self-recursive. |
+| Stream-K peer/workspace sizing | `threadblock/epilogue_base_streamk.h:94-99,130-183`; `threadblock/epilogue_streamk_with_broadcast.h:290,432`; `threadblock/interleaved_epilogue.h:284` | peer stride, `BlockStriped` and workspace bytes derive from the 32-based `kBlockThreads`. A 64-thread launch would read/write twice the intended footprint. |
+| Store guards vs loads | stores: `threadblock/predicated_tile_iterator.h:456,952,1266`; `threadblock/predicated_tile_iterator_affine.h:552`; `threadblock/predicated_tile_iterator_blas3.h:561`; `threadblock/predicated_tile_iterator_strided_dgrad.h:415`; `warp/tile_iterator_simt.h:222-228`; `warp/tile_iterator_tensor_op_mixed.h:331-338`. Loads: `threadblock/predicated_tile_iterator_affine.h:368-462`; `threadblock/predicated_tile_iterator_blas3.h:264-319`; `threadblock/predicated_tile_iterator_strided_dgrad.h:290-346` | Stores are gated by `threadIdx.x < kThreads` or `__lane_id() < 32`; the matching loads carry no thread gate. With a 64-thread launch and a 32-thread map, upper-half lanes load with coordinates beyond the intended warp (in-bounds in the common case) and then drop the store. Effect on results inferred. |
+| 64-lane accumulator exchange | `threadblock/epilogue.h:434-464`; `threadblock/epilogue_with_broadcast.h:436-489`; `threadblock/epilogue_planar_complex.h:268-306`; `threadblock/epilogue.h:67-109` | width-64 `shfl_down/up(..., 32)` exchange between lane halves; broadcast uses `lane_delta = 2*(lane%4) + lane/16*16 - lane` plus `+1/+32/+33` indices; planar-complex splits float 32x32x32 on `__lane_id() < 32`. The free `shfl_*_sync` templates are silent no-ops outside int32/float/half. |
+
+Pairing the launch width with a thread map is selected outside this slice
+(`default_epilogue_*` + mma core), so the concrete mismatch is open.
+
+#### Direct-store epilogue
+
+The vendored `threadblock/epilogue_direct_store.h` is a 374-line scalar-store
+engine, not the public/SDK 959/1027-line engine and not
+`MacaEpilogueDirectStore`; the `Count == 4` constraint does not apply here.
+
+- No shared memory: `SharedStorage {}` `:128`; `kFragmentsPerIteration = 1`,
+  `kSmemTiles = 1`, `kSmemPointerOffset = 0` `:122-125`; the access width is
+  `OutputTileIterator::kElementsPerAccess` `:96`.
+- Stores go element by element through
+  `destination_iterator.pointer + (row)*stride` `:282-288,354-361`; the only
+  guards are `nL < extent.column()` `:257,341` and per-row
+  `mL+i < extent.row()` `:268,283,356`. No lower/threadblock-range predicate is
+  applied.
+- Lane geometry is hard-coded `quad = ((lane_idx >> 4) << 2)`,
+  `lane_in_quad = lane_idx & 0x7`, `tid_m = quad`, `tid_n = lane_in_quad`
+  `:179-185`; the `lane>>2`/`lane&3` alternative is commented out.
+  `kAccumBlockN=4`, `kThreadsM=16`, `kThreadsN=2` `:215-217`.
+- `warp_offset` is assigned `:170` and never read (declaration `:147`);
+  `warp_id_mn = warp_idx % (WarpCount::kM * WarpShape::kN)` `:171` mixes a warp
+  count with a warp-shape dimension (likely `WarpCount::kN`), misassigning
+  `warp_m`/`warp_n` whenever `kN != 1`. `static_assert(kCount >= 2)` `:142`
+  does not protect a four-element vector cast, but the vector paths are
+  commented out and the live loop uses `OutputOp::kCount`.
+
+#### Reachability inside this tree
+
+- `epilogue/collective/collective_builder.hpp:76` has the SM90 builder include
+  commented out and the primary template always `static_assert`s `:66-67`, so
+  the 606/679-line `sm90_epilogue_tma_warpspecialized*` files are present but
+  unreachable. The collective epilogue tree is CUTLASS-3 scaffolding, not a
+  MACA path.
+- WMMA policy and iterator use different gates:
+  `warp/wmma_tensor_op_policy.h:43` requires `MCTLASS_ARCH_WMMA_ENABLED`, while
+  `warp/tile_iterator_wmma_tensor_op.h:38` requires `__MACA__`; the pair may be
+  uncompilable together depending on `arch/wmma.h` (outside this slice).
+- Volta tensor-op paths are shipped but broken: the float
+  `load_with_pointer_offset` is `assert(0)` (`warp/tile_iterator_volta_tensor_op.h:419`);
+  the half load references `Detail::kTileDelta` `:230`, which the `Detail`
+  struct `:104-110` does not define.
+- `warp/tile_iterator_tensor_op.h:215-290`: the store body is entirely under
+  `#if defined(__MACA_ARCH__)` and hard-codes MACA lane maps, including
+  `threadIdx.x % 64` in the float 16x8x8 and default paths `:248,269`; off MACA
+  it is a no-op. `warp/tile_iterator_simt.h:43,223-227` and the WMMA headers are
+  likewise MACA-gated.
+
+### McFlashInfer `3rdparty/mcTlass` @ `4d23f89` (CuTe-era collective epilogue)
+
+Every locator in this subsection is
+`McFlashInfer/3rdparty/mcTlass/include/mctlass/...` at
+`4d23f89fab846c48f40dc096a90fcb2b3ea3e006`. This is the CuTe/CUTLASS-3-era
+vendor artifact; flashattn `8f27984` is byte-identical for these files.
+Header/compile-probe evidence; runtime verdicts inferred.
+
+**The SM90 collective epilogue is dead at three independent points (two direct
+epilogue gates and the GEMM collective-builder gate).**
+
+1. `epilogue/collective/collective_builder.hpp:76` comments out the only include
+   of `builders/sm90_builder.inl`; the primary `CollectiveBuilder` static_asserts
+   at `:48-68`.
+2. `gemm/kernel/gemm_universal.hpp:69-73` comments all four `sm90_gemm_tma*`
+   kernel includes with `// TODO(qili)`.
+3. The GEMM collective-builder gate: `gemm/collective/builders/sm90_gmma_builder.inl:40-41`
+   defines `MCTLASS_SM90_COLLECTIVE_BUILDER_SUPPORTED` only for
+   `__CUDACC_VER_MAJOR__ >= 12`, which mxcc does not define (xcore1000 probe);
+   every SM90 builder specialization then hits the unsupported-toolkit
+   static_assert at `:435-437,529-531,623-625,708-710,793-795`.
+
+Points 1-2 disable the epilogue directly; point 3 disables the GEMM collective
+builder that would instantiate it.
+
+Nineteen epilogue files are absent from public/SDK. The collective/thread-level
+set is twelve: the nine under `epilogue/collective/` (including
+`builders/sm90_builder.inl`), `epilogue/dispatch_policy.hpp`,
+`epilogue/thread/detail.hpp`, and
+`epilogue/thread/linear_combination_tensor_broadcast.hpp`. Seven
+`epilogue/threadblock/` files are also absent: `epilogue_base_streamk.h`,
+`epilogue_depthwise.h`, `epilogue_streamk_with_broadcast.h`,
+`predicated_tile_iterator_direct_conv.h`,
+`predicated_tile_iterator_row_broadcast.h`,
+`shared_load_iterator_pitch_liner.h`, and
+`default_epilogue_tensor_op_row_broadcast.h`. If enabled, the
+contract read from `epilogue/collective/builders/sm90_builder.inl` is:
+EpilogueTileAuto 128x16 cooperative `:90` / 64x32 warp-specialized `:93`;
+NoSmem `FragmentSize=1` `:247`; TMA `FragmentSize=4` `:298` with C stages=1 and
+D stages=2 `:304-306`; the adapter uses zero-stage `PipelineTransactionAsync<0>`
+and `PipelineTmaStore<1>` (`epilogue/collective/detail.hpp:103-107`). The bias
+elementwise path loads bias with an unpredicated per-subtile gmem copy
+(`sm90_epilogue_tma_warpspecialized_bias_elementwise.hpp:427-428,526`) while
+only the TMA store is bounds-clipped, so a partial-M tile may over-read the
+bias tensor; inherited CUTLASS pattern, unconfirmed (open).
+
+**Vendor interface extensions** required by that collective: `FragmentSource`
+and the element aliases in `epilogue/thread/linear_combination.h:71-96`;
+`FragmentSource/ElementBias/FragmentBias/ActivationFunctor/kScale/kIsSingleSource`
+in `linear_combination_bias_elementwise.h:86,95-100`; `kIsSingleSource` and
+`StoreT_/ElementVector_` in `linear_combination_bias_relu.h:214-215,236`;
+`kIsHeavy` on `Identity` (`activation.h:87-101`), which makes
+`LinearCombinationBiasElementwise`'s `kIsHeavy = ElementwiseOp::kIsHeavy`
+`:102` work with the default activation. These aliases are absent from public
+2.20.2/SDK, so collective epilogue code cannot be ported back as-is.
+
+**Compile-probe failures (mxcc 1.0.0, xcore1000).**
+`mctlass::platform::numeric_limits<half_t>` is undefined: the half
+specialization sits in the global `::platform` namespace of `mctlass/half.h`
+`:634-698` (the enclosing `mctlass` namespace closes at `:575`), so
+`LinearCombinationClamp<half_t,8,float,float>` fails at
+`epilogue/thread/linear_combination_clamp.h:262-266`,
+`LinearCombinationRelu<half_t,8,int,float>` fails at
+`linear_combination_relu.h:450,495` (also `:543`), and `relu0.h:421,466,514`
+fails likewise; `int8_t` output with an int accumulator compiles. The MACA
+clamp int specialization `:294-481` performs no clamp (direct float->int), and
+`FastLinearCombinationClamp` clamps to `±2^(bits-1)` but is documented valid
+only for K<=256 signed / K<=128 unsigned int8 (`:492-495,637-642`).
+
 ## Line-level defects and quirks missed by the earlier structural scan
 
 All anchors are header lines; none were runtime-tested.
@@ -804,6 +952,23 @@ All anchors are header lines; none were runtime-tested.
 | 55 | `warp/tile_iterator_tensor_op.h:148`, `:163-176`, `:218`, `:227-309` | public | int32 accepts any operator shape and uses the 16x8 mapping; ctor `else` never advances `pointer_`; store is `__MACA_ARCH__`-only | wrong layout for public int32 16x16x32; dead ctor branch; no-op off MACA |
 | 56 | `threadblock/shared_load_iterator_mixed.h:295`, `:456` | both | int32 specializations hard-code `kLoadsPerAccess` 4/2 without an EPA static_assert | mismatched ThreadMap over/under-indexes the fragment |
 | 57 | `warp/tile_iterator_simt.h:43` | both | defines global macro `MCTLASS_SIMT_EPILOGUE_USE_SCALAR_STORES 1` with no `#undef` | macro leaks into every later include |
+| 58 | `threadblock/interleaved_epilogue.h:350-355`, `:316` | FlashMLA b246af19 = flashattn 8f27984 | source-needed selection inverted: `!is_source_needed()` calls the `SourceAspectNeeded` path (loads C), while a needed source calls `SourceAspectNotNeeded` (never loads); the 3-arg overload defaults to `SourceAspectNotNeeded`. `unified()` and `reduce()` in the same file are correct, as is public CUTLASS 2.10/2.11. Reachable via `DefaultInterleavedEpilogueTensorOp` (`default_epilogue_tensor_op.h:757,791,837`) used by `gemm/kernel/default_gemm.h:488,554` | C addend dropped whenever `beta != 0` on an interleaved layout; runtime impact inferred |
+| 59 | `threadblock/interleaved_epilogue.h:59-68`, `:327-348` | FlashMLA b246af19 | free `shfl_sync` primary template returns `var`; only int32 calls `__shfl_sync`; the accumulator remap uses it with `cur_lane_id = __lane_id() & 31` `:329` | for float/half accumulators the remap is a within-thread permutation; correct only for the s8/int32 case named at `:333`, with no static_assert |
+| 60 | `threadblock/epilogue_smem_accumulator.h:94-95,124-125,141-142,160-161` | FlashMLA b246af19 | `PerChannelScale` gates the scale load but `scale_frag_ptr` is indexed unconditionally | other scale modes pass an uninitialized scale fragment to the output op |
+| 61 | `thread/activation.h:201-205` | FlashMLA b246af19 | `LeakyReLU::operator()(value, Params)` calls the two-arg overload without returning | undefined result for the `Params` overload |
+| 62 | `threadblock/epilogue_with_reduction.h:191,696-735,778-817` | FlashMLA b246af19 | `kOobCheck = false` makes the `fetch` branch true for every row | out-of-extent rows fold into the column reduction on partial-M tiles |
+| 63 | `threadblock/epilogue_with_reduction.h:397,415` | FlashMLA b246af19 | `output_column_idx` is computed at `:397` but the store uses `reduction_output_ptr[column_idx]` | reduction vector is tile-local when `threadblock_offset.column() != 0`; multi-block-N collides |
+| 64 | `threadblock/epilogue_gemm_k_reduction.h:144,164-166` | FlashMLA b246af19 | reduction uses only `__shfl_xor_sync(..., 1)` and `(..., 2)`; the guard stride is `i*32` | 4-lane groups only; no width-64 adaptation |
+| 65 | `threadblock/epilogue_with_visitor.h:165,267,317` | FlashMLA b246af19 | `IterationsUnroll = (true || ...)` while the loop is `#pragma unroll 1`; `kAccumulatorFragmentCount` divides by `Visitor::kIterations` | unroll control is dead; a visitor with `kIterations > 1` silently shrinks the visited fragment count |
+| 66 | `threadblock/epilogue_workspace.h:83,97,100,165,186-188` | FlashMLA b246af19 | 32-wide `kWarpAccesses`/`kThreadblockAccesses` (`:97,100`) indexed by a 64-lane `lane_idx` and `warp_idx*kWarpAccesses`; raw 128b stores with no predication | upper-half lanes overlap the next 32-lane span; the last warp overruns a full-tile-only contract |
+| 67 | `thread/linear_combination_bias_relu.h:37,86-109,183-193,352-356,385-389,431-434` | FlashMLA b246af19 | MACA-only specializations: `__hmax2`, `__hlt` predicate, int64 all-ones NaN threshold, and f16 values in (-1e-5,1e-5) forced to zero | rounding/saturation differ from the CUDA fallbacks |
+| 68 | `thread/linear_combination_clamp.h:632-636` | FlashMLA b246af19 | `kClamp = 1 << (sizeof_bits<ElementOutput>-1)`, then clamp to `[-kClamp, kClamp-1]` | UB/sign error for 32-bit output |
+| 69 | `thread/linear_combination_params.h:59-65` | FlashMLA b246af19 | MACA branch type-puns `alpha`/`beta` into `alpha_data`/`beta_data` with `reinterpret_cast` | alpha/beta storage is type-punned only on MACA |
+| 70 | `thread/linear_combination.h:296,319` | McFlashInfer 4d23f89 | scalar overloads multiply the raw source/accumulator while the array path converts through `NumericConverter` | rounding differs when `ElementCompute` differs from the source/accumulator type |
+| 71 | `thread/linear_combination_bias_elementwise.h:72,76,96` | McFlashInfer 4d23f89 | `ElementOutput = ElementC_` while `ElementZ` is the stored type and `FragmentOutput = FragmentZ` | output alias and store type disagree |
+| 72 | `thread/linear_combination_dgelu.h:137,148,174,200-209` | McFlashInfer 4d23f89 | `threshold_` is stored and set to NaN by `set_k_partition`, but neither operator reads it | threshold has no effect; only `participates_in_reduction_` takes effect |
+| 73 | `thread/linear_combination_with_elementwise.h:137,182-224` | McFlashInfer 4d23f89 | the elementwise `tensor` argument and `threshold_` are never read in either operator | functor is a plain linear combination |
+| 74 | `thread/linear_combination_tensor_broadcast.hpp:62,65,142` | McFlashInfer 4d23f89 | uses `cute::is_same_v` without including cute; no in-tree file includes this header; xcore1000 probe fails with undeclared `cute` | dead file; unusable as written |
 
 ## Invariants
 

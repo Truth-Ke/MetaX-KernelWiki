@@ -12,7 +12,7 @@ dtypes: [fp32, tf32, fp16, bf16, int8, int4, uint8, mixed]
 languages: [mctlass-cpp]
 tags: [mctlass, mctlass-base, threadblock-mma, multistage, template-programming, kernel-selection, api-contract, api-ledger, sdk-header]
 confidence: verified
-evidence_basis: "Every class/specialization locator below was read in the installed SDK 3.8.2.6 and public mcTlass 2.20.2 headers. The public tree and SDK are byte-identical for all 29 non-A4 threadblock headers (diff -q); only default_mma.h, default_mma_core_sm80.h and mma_multistage.h differ, and those are covered by api-mctlass-threadblock-mma. The Maca* layer exists only in the SDK: 0 maca_* files in public, 78 maca_* files under the SDK threadblock directory. For the per-shape matrix, all 60 specializations plus the 5 family primaries and 5 default wrappers were read line by line (76 files, 38399 lines, 0 unread); builtin counts are source call-site occurrences. No runtime launch."
+evidence_basis: "Every class/specialization locator below was read in the installed SDK 3.8.2.6 and public mcTlass 2.20.2 headers. The public tree and SDK are byte-identical for all 29 non-A4 threadblock headers (diff -q); only default_mma.h, default_mma_core_sm80.h and mma_multistage.h differ, and those are covered by api-mctlass-threadblock-mma. The Maca* layer exists only in the SDK: 0 maca_* files in public, 78 maca_* files under the SDK threadblock directory. For the per-shape matrix, all 60 specializations plus the 5 family primaries and 5 default wrappers were read line by line (76 files, 38399 lines, 0 unread); builtin counts are source call-site occurrences. Vendored-tree inventory and locators were read from FlashMLA csrc/mctlass @ b246af19, flashattn csrc/mctlass @ 8f27984 and McFlashInfer 3rdparty/mcTlass @ 4d23f89. No runtime launch."
 reproducibility: snippet
 constraints:
   - "The Maca* layer exists only in the installed SDK; the public mcTlass 2.20.2 tree contains zero maca_* files, so these classes cannot be used against the public snapshot."
@@ -23,7 +23,7 @@ constraints:
   - "Shared memory is either a static __shared__ array inside the specialization or a caller-supplied smem pointer; kSmemSize is the advertised dynamic-smem size."
   - "The filename suffix convention is MACA-specific: TN = A row-major and B column-major, TT = both row-major, NT = A column-major and B row-major, NN = both column-major. This is the opposite of the CUTLASS TN meaning."
 related: [api-mctlass-threadblock-mma, api-mctlass-default-gemm, api-mctlass-device-gemm, api-mctlass-multistage, api-mctlass-warp-mma, api-mctlass-arch-mma, api-mctlass-layout, technique-shared-memory-tiling, technique-double-buffering, kernel-grouped-gemm, kernel-moe]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, doc-metax-c500-architecture, doc-mcoplib-c500-optimization-guide]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme, doc-metax-c500-architecture, doc-mcoplib-c500-optimization-guide]
 ---
 
 # mcTlass threadblock operator catalog
@@ -334,9 +334,11 @@ last line.
 | Default wrappers one level up (`maca_default_{mma,group_mma,moe_mma,masked_grouped_mma,contiguous_grouped_mma}.h`) | 5 | 860 | each file | 0 |
 | **Grand total read** | **76** | **38399** | | **0** |
 
-The 60 per-shape specializations alone total 36825 lines; the five
-`*_kernel.h` include hubs add 61 lines (20/19/15/1/5 includes respectively,
-matching the per-shape count in each family).
+The 60 per-shape specializations alone total 36,151 lines; 36,825 is the
+per-shape total including the standalone split-K file's 674 lines, which this
+page does not count as a threadblock specialization. The five `*_kernel.h`
+include hubs add 61 lines (20/19/15/1/5 includes respectively, matching the
+per-shape count in each family).
 
 #### 2.3.2 How each family is selected
 
@@ -687,6 +689,72 @@ are `DefaultMacaGemm`, `DefaultGroupGemm`, `DefaultMoeGemm`.
 - The `Maca*` classes are SDK-only. Code compiled against the public 2.20.2 tree
   cannot instantiate them.
 
+## Vendored trees: FlashMLA @ b246af19, flashattn @ 8f27984, McFlashInfer @ 4d23f89
+
+Two more copies of this directory are vendored by kernel repos: FlashMLA
+`csrc/mctlass` at `b246af19465084b1a97d4de480c3ea0c1b356e4c` and flashattn
+`csrc/mctlass` at `8f279843ce18cb5c1c9e695267e28060d0b6273c`. The deep3 A3 pass
+reports them code-identical across the 80 `gemm/{thread,threadblock,warp}` files
+(comment-only deletions in 11 flashmla files), and flashattn code-identical to
+McFlashInfer 80/80; 79/80 are sha256-identical, the one difference
+(`warp/mma_tensor_op_tile_iterator.h`) being two author comments. Public 2.20.2
+differs in 30 files and lacks the five headers listed
+below. Locators in this section are relative to
+`csrc/mctlass/include/mctlass/gemm/threadblock/` in the named tree and never
+apply to public/SDK.
+
+Inventory: 42 threadblock headers per vendor tree, 0 `maca_*` files, and no
+S1-S8 Maca-layout `MmaMultistage` specializations; `mma_multistage.h` is 745
+lines with a single class (`:91`). `default_mma.h` is 823 lines with 10
+`DefaultMma` specializations (`:151, :227, :289, :353, :431, :514, :598, :657,
+:726, :786`) versus 14 public / 15 SDK. The whole slice is 80 files / 56,843
+lines in FlashMLA and 80 / 56,898 in flashattn.
+
+| Vendor-only family | Locator | Role |
+|---|---|---|
+| `DefaultEllMma` | `default_ell_mma.h:103` primary; 10 specializations, first `:133` | ELL policy factory producing `EllMmaPipelined` (e.g. `:156`) |
+| `EllMmaPipelined` | `ell_mma_pipelined.h:92` | `MmaBase<...,2>` ELL mainloop |
+| `EllMmaMultistage` | `ell_mma_multistage.h:89` | cp.async ELL mainloop, `ArchTag=Sm80` `:126` |
+| `index_remat` | `index_remat.h:49-97` | `Rematerialize{Thread,Block}{Idx,Dim}{X,Y,Z}` helpers |
+| StreamK swizzle | `threadblock_swizzle_streamk.h:214`, `:216`, `:95` | `Print()` body under `#ifndef __MACA_ARCH__` (empty on MACA); `kDpEfficiencyThreshold=0.92f` defined but unused |
+
+Five headers absent from public 2.20.2: `default_ell_mma.h`,
+`ell_mma_pipelined.h`, `ell_mma_multistage.h`, `index_remat.h` and
+`threadblock_swizzle_streamk.h`. The vendor `mma_with_reduction_multistage.h`
+is malformed (`:237-241`, `:270-274`), while public is correct (547 vs 539
+lines); see `api-mctlass-threadblock-mma`. The vendored
+`mma_tensor_op_tile_iterator_sm80.h` (warp family) is 2,946 lines in FlashMLA
+and 2,958 in flashattn, and lacks the public int8 Canonical specialization; see
+`api-mctlass-warp-mma`. Severity: dormant in the audited source tree (no
+non-vendor include at either pin); a unity or out-of-`csrc` build is not ruled
+out (reachability note in `api-mctlass-threadblock-mma`).
+
+### McFlashInfer `3rdparty/mcTlass` @ 4d23f89
+
+Third lineage on its 92-file `gemm/device` + `gemm/kernel` slice: 21 files
+identical / 51 changed / 20 added versus both public 3d125cdd and SDK 3.8.2.6
+(42,804 lines). Public and SDK are one semantic artifact for the slice: all 72
+shared files are byte-identical except whitespace-only `kernel/gemm_grouped.h`
+(`diff -w` empty). Threadblock caveat: **no Maca threadblock mainloop
+specializations** — `threadblock/mma_multistage.h` is 745 lines / 0 lines
+containing `Maca` (public 6,121 / 122 lines, 130 occurrences),
+`default_mma_core_sm80.h` has 0, and
+`kernel/gemm_universal.h` is 698 lines / 0 with none of public's Maca layout
+specialization (public 1,378 lines). Only the four Maca multiplicand layouts at
+`layout/tensor_op_multiplicand_sm75.h:1161, :1266, :1373, :1474` survive,
+consumed by the warp iterators. The live grouped kernel launches
+`64 * WarpCount::kCount` (`kernel/gemm_grouped.h:116`) while the persistent
+visitor is 32-lane: `kThreadsPerWarp=32`
+(`kernel/grouped_problem_visitor.h:219`), `0xffffffff` shuffles (`:248, :255,
+:303`) and unconditional `__popc(__ballot_sync)` (`:313`); runtime coherence is
+an open question, not asserted. The vendor-only 3.x surface is dead:
+`kernel/gemm_universal.hpp:68-73` includes only `sm70_gemm.hpp`, the four sm90
+TMA includes are commented `// TODO(qili)`, and
+`kernel/sm90_tile_scheduler.hpp:156-165` assumes GH100 GPCs. Locators:
+McFlashInfer `3rdparty/mcTlass` @ `4d23f89` (root
+`.../McFlashInfer/3rdparty/mcTlass/include/mctlass/`; the layout file is under
+`include/mctlass/layout/`, not `gemm/`).
+
 ## 6. Failure modes and dead/unreferenced items
 
 **Silent no-op on shape miss.** If the requested `(M,N,K)`, layout pair or dtype
@@ -851,6 +919,12 @@ Arch guard for the i8/fp32 builtins, SDK:
   `/opt/maca/include/mctlass/maca_kernel_utils.hpp`.
 - `repo-mctlass-readme-mx` — `/mnt2/kezengxiang/inference/kerenl/mcTlass`
   (37 threadblock headers, 0 `maca_*`).
+- Vendored roots: `/mnt2/kezengxiang/inference/kerenl/FlashMLA/csrc/mctlass/include/mctlass/gemm/threadblock/`
+  @ `b246af19` (42 headers, 0 `maca_*`);
+  `/mnt2/kezengxiang/inference/kerenl/flashattn/csrc/mctlass/include/mctlass/gemm/threadblock/`
+  @ `8f27984` (42 headers);
+  `/mnt2/kezengxiang/inference/kerenl/McFlashInfer/3rdparty/mcTlass/include/mctlass/gemm/`
+  @ `4d23f89` (92-file device+kernel slice; no Maca threadblock mainloop).
 - `doc-metax-c500-architecture` — 64 KiB shared memory per AP context for the
   `kSmemSize` budget.
 - `doc-mcoplib-c500-optimization-guide` — C500 tile/wave conventions behind the

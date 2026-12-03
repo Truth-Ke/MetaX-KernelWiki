@@ -18,14 +18,14 @@ constraints:
   - "Predicates guard one access vector and only its start coordinate. The vectorized extent must be a multiple of AccessType::kElements or the last vector overhangs by up to kElements-1; a false predicate leaves the destination unchanged rather than zero-filling (public arch/memory.h:107 and :137 use `if (pred_guard) D = *ptr`)."
   - "The plain PredicatedTileAccessIterator and PredicatedTileAccessIterator2dThreadTile implement residue-first visitation differently: the plain iterator starts on the window's short first tile and shifts the steady-state grid by the remainder along the advance rank (public predicated_tile_access_iterator.h:186-211, :504-550); the 2dThreadTile variant starts on the window's last tile and returns to the natural grid (public predicated_tile_access_iterator_2dthreadtile.h:257-272, :319-340). Both assume single-axis operator++."
   - "Steady-state predicates check only the non-advance dimension (public predicated_tile_access_iterator.h:162-171); this is sound only because the residue split makes the advance dimension exactly tiled."
-  - "Params is held by value in the pitch-linear/2-D/row/column access iterators but by reference in AffineRankN<2> (public predicated_tile_access_iterator.h:1140) and the triangular iterator (public predicated_tile_access_iterator_triangular_matrix.h:200); the referenced Params must outlive the iterator."
+  - "Params is held by value in the pitch-linear/2-D/row/column access iterators but by reference in AffineRankN<2> (public predicated_tile_access_iterator.h:1140) and the triangular iterator (public predicated_tile_access_iterator_triangular_matrix.h:200); the referenced Params must outlive the iterator. The consumer vendor copies store AffineRankN<2> Params by value (see 'Vendored consumer trees')."
   - "pointer_offset units are not uniform: predicated fragment iterators use Element units (public predicated_tile_iterator.h:315-316); regular pitch-linear add_pointer_offset accumulates bytes while its load/store tile offsets are elements (public regular_tile_iterator_pitch_linear.h:233-235 vs :165, :207); tensor-op crosswise fragment iterators load in AccessType units but store through byte offsets (public regular_tile_iterator_tensor_op.h:582 vs :595-610)."
   - "Multi-axis add_tile_offset on a predicated access iterator adds the non-advance component to a byte pointer without sizeof_bits<Element>/8 scaling (public predicated_tile_access_iterator.h:517, :520, :538, :541); in-tree mainloops advance one axis at a time. This is correct only for 1-byte elements."
   - "Row/Column-major RegularTileIterator and RegularTileIterator2dThreadTile two-argument load/store(Fragment, TensorCoord) overloads pass a two-int braced list where an Index is expected (public regular_tile_iterator_pitch_linear.h:347, :365; regular_tile_iterator_pitch_linear_2dthreadtile.h:325, :343, :449, :467) and do not compile if instantiated; use the one-argument forms."
   - "PredicatedTileIteratorTriangularMatrix has no in-tree consumer and its Params constructors call the access-iterator Params with fewer arguments than required (public predicated_tile_iterator_triangular_matrix.h:210, :466, :679 vs predicated_tile_access_iterator_triangular_matrix.h:166), so every construction path is ill-formed."
   - "PredicatedScaleBiasVectorIterator is half-only despite its Element template (__half2 fragment and loads, public predicated_scale_bias_vector_iterator.h:102, :178-203); its RowMajor set_iteration_index calls a nonexistent member (:307) and it uses a 32-lane (thread_id%32)/4 layout (:137)."
   - "PredicatedTileIterator2dThreadTile's transpose is defined only for int8_t x PitchLinearShape<4,4> (public thread/transpose.h:90-160), is applied on load (public predicated_tile_iterator_2dthreadtile.h:346-349), and is never inverted on store."
-  - "Gather=true get() adds iteration_vector_ without scaling by AccessType::kElements (public predicated_tile_access_iterator.h:562); no in-tree instantiation sets Gather=true, so the under-advance is latent."
+  - "Gather=true get() adds iteration_vector_ without scaling by AccessType::kElements (public predicated_tile_access_iterator.h:562); no in-tree instantiation sets Gather=true, so the under-advance is latent. This is public/SDK-only: the consumer vendor copy scales the vector stride by AccessType::kElements."
   - "The Volta crosswise RegularTileIterator load indexes pointer_[(s & 1) ^ (s / 2)] (public regular_tile_iterator_tensor_op_sm70.h:1161), which reaches indices 2..3 for strided iteration >= 4 while the pointer array has two entries and the store stays in {0,1} (:1201)."
   - "No Maca* or sm80 tensor-op layout has a fragment-level RegularTileIterator specialization; those layouts can be driven only through RegularTileAccessIterator (public regular_tile_iterator_tensor_op.h:57-1099 has eight sm75 specializations, regular_tile_iterator_tensor_op_sm70.h:74-1453 has nine Volta specializations)."
   - "The SDK adds maca_predicated_tile_access_iterator.h, a declaration-only stub (SDK :40-141) with no get/load/add_tile_offset/valid; its only consumers are the SDK gemm/threadblock/maca_*_mma.h files. Do not instantiate it from public code."
@@ -97,6 +97,31 @@ The public tree is therefore a semantically equivalent subset of the SDK
 transform tree: 24/25 files are byte-identical and the 25th differs only in
 comments/whitespace. There is no public-vs-SDK behavior story for this slice:
 do not present SDK-only locators as public behavior.
+
+### Vendored consumer trees (source-read)
+
+FlashMLA `csrc/mctlass` (`b246af1`) and flashattn `csrc/mctlass` (`8f279843`)
+are a third artifact. Of the 55 transform/reduction/thread/pipeline files read
+for this audit, 54/55 are byte-identical between the two vendors (only
+`thread/matrix.h` differs), 8/55 are byte-identical to public 2.20.2, and 17/55
+are absent from both public and SDK. The public/SDK locators above do not
+address them. Vendor deltas that change contracts on this page:
+
+- `predicated_tile_access_iterator.h` adds `Gather`/`PermuteLayout` template
+  parameters (`:317-319`) and scales `iteration_vector_` by
+  `AccessType::kElements` (`:574-581`). The public "Gather under-advance"
+  failure mode above is therefore **public-only**; the vendor copy advances
+  correctly. `AffineRankN<2>` stores `Params` by value in the vendor copy
+  (`:1166`), so the public "keep referenced Params alive" constraint does not
+  apply to that specialization.
+- `pitch_linear_thread_map.h` rounds `Iterations` up (`:97-112`), adds
+  `StorageShape` (`:132-136`) and drops the public total-shape divisibility
+  assert.
+- `regular_tile_iterator_tensor_op.h` in the vendor slice is 820 lines with 6
+  specializations and has no `Maca*` access-iterator specializations (public
+  has 17); the interleaved fragment specializations have no matching
+  `RegularTileAccessIterator` in the vendor tree, so they cannot instantiate.
+  The audited vendor transform/reduction slice contains no `Maca*` names.
 
 ## Thread maps
 
@@ -182,6 +207,14 @@ In steady state the predicate checks only the non-advance dimension
 (public `predicated_tile_access_iterator.h:162-171`). That is sound precisely
 because the residue split tiles the advance dimension exactly; a multi-axis
 `add_tile_offset` or a hand-rolled iteration order invalidates the assumption.
+
+**Vendor PredicateVector (source-read).** In the FlashMLA vendored
+`predicate_vector.h`, `is_zero()` builds a padding mask but never applies it
+(`:492-503`), so a `fill(true)` vector reports non-zero even when all logical
+predicates are false; `Iterator::operator-` constructs a `ConstIterator` from
+an `Iterator` and does not compile on instantiation (`:256-261`). The header
+has no consumer in the audited trees. These are vendor locators; keep them
+separate from the public/SDK padding note on `api-mctlass-public-core`.
 
 ## Predicated fragment iterators (global memory)
 

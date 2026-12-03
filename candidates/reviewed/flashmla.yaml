@@ -2,9 +2,9 @@ repo: flashmla
 snapshot_sha: b246af19465084b1a97d4de480c3ea0c1b356e4c
 reviewed_at: '2026-11-30'
 total_commits: 41
-included: 8
-excluded: 27
-deferred: 6
+included: 11
+excluded: 26
+deferred: 4
 commits:
 - sha: 557095a364996399d92b1ea569fb6caa856a40dd
   title: Update flashMLA implementation on MACA
@@ -1359,10 +1359,11 @@ commits:
 - sha: 640115cb881bf061ce28b57a309d2b6941cb8477
   title: Support splitKV>1
   date: '2025-03-06T13:57:41+08:00'
-  decision: defer
-  reason: kernel paths present but no commit class matched
+  decision: include
+  reason: 'kernel-related: splitKV=2 implementation and kernel restructuring'
   classification:
-  - irrelevant
+  - kernel-optimization
+  - refactor
   files:
   - LICENSE
   - README.md
@@ -1376,14 +1377,19 @@ commits:
   - csrc/flash_api/flash_fwd_splitkv_hdimqk576_hdimv512_m32n16_fp16_True_True_split_sm80.cu
   - csrc/flash_api/flash_mla.h
   - csrc/flash_api/kernel_traits.h
+  - csrc/flash_kernel/flash_fwd_split_kernel_k64_V1x8.h
+  - csrc/flash_kernel/kernel_traits.h
+  - csrc/flash_kernel/feature/mask.h
+  - csrc/mctlass/.gitignore
   file_count: 37
 - sha: f1999a14b44669e82cc53c5bfc9982f3fb5bcb2f
   title: 1. Support MTP>1 2. Add full dependency for build and run
   date: '2025-02-25T21:45:03+08:00'
-  decision: defer
-  reason: kernel paths present but no commit class matched
+  decision: include
+  reason: 'kernel-related: initial MACA restructure with MACA builtins'
   classification:
-  - irrelevant
+  - hardware-adaptation
+  - refactor
   files:
   - .gitignore
   - README.md
@@ -1397,6 +1403,11 @@ commits:
   - csrc/flash_api/flash_mla.h
   - csrc/flash_api/kernel_traits.h
   - csrc/flash_api_mla.cpp
+  - csrc/flash_kernel/feature/dropout.h
+  - csrc/flash_kernel/feature/mask.h
+  - csrc/flash_kernel/feature/rotary.h
+  - csrc/utils/utils.h
+  - csrc/mctlass/.gitignore
   file_count: 40
 - sha: 569544b04a7b89a4ff20d3074935f3f21aa8ed44
   title: 'Feature：Support flashMLA decoding via flashAttn2(#1) Changes: 1. Implement flashMLA with matrix absorption algorithm via flashAttn2 2. Add golden test on MXMACA platform'
@@ -1505,3 +1516,21 @@ commits:
   file_count: 17
   notes: Upstream DeepSeek FlashMLA initial import (SM90 GMMA); no MACA adaptation in this commit.
   chips: [unknown]
+- sha: 82c9f1bbda344cef2d17c67e3f4de14b235e4959
+  title: Update flashMLA implementation on MACA
+  date: '2026-07-01T15:59:31+08:00'
+  decision: include
+  reason: 'kernel-related: restores FlashMLA benchmark/test files and records vendor license'
+  classification:
+  - test-benchmark
+  - documentation
+  files:
+  - LICENSE
+  - README.md
+  - benchmark/bench_flash_mla.py
+  - benchmark/visualize.py
+  - csrc/mctlass/LICENSE.txt
+  - tests/test_flash_mla.py
+  file_count: 6
+  notes: Restores the benchmark/test files deleted by d4d889 byte-for-byte; adds the only vendor-tree LICENSE at this commit. Merged to main by b246af1.
+  chips: [c500, c550]

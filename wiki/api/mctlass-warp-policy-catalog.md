@@ -12,7 +12,7 @@ dtypes: [fp32, tf32, fp16, bf16, fp8-e4m3, fp8-e5m2, int8, int32, bool]
 languages: [mctlass-cpp]
 tags: [mctlass, mctlass-base, warp-mma, tensorop-layout, template-programming, api-contract, arch-tag, sdk-header, limitations]
 confidence: verified
-evidence_basis: "Line-by-line read of the public snapshot 3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d and the installed SDK 3.8.2.6 warp/numeric headers; preprocessor check of mma_with_reduction_tensor_op.h with g++ -E on a stripped copy; mxcc -dM -E macro check. No GPU run."
+evidence_basis: "Line-by-line read of the public snapshot 3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d and the installed SDK 3.8.2.6 warp/numeric headers; preprocessor check of mma_with_reduction_tensor_op.h with g++ -E on a stripped copy; mxcc -dM -E macro check. Vendored-tree rows read from FlashMLA csrc/mctlass @ b246af19, flashattn csrc/mctlass @ 8f27984 and McFlashInfer 3rdparty/mcTlass @ 4d23f89. No GPU run."
 reproducibility: snippet
 constraints:
   - "MmaTensorOp/FastF32/complex/sparse/reduction/Volta fragment math is sized for kThreadCount=32, but mctlass::gemm::warp::WarpSize reports 64; never use one constant to size the other."
@@ -23,7 +23,7 @@ constraints:
   - "No stochastic rounding path exists in either tree; FloatRoundStyle has seven deterministic modes, and PreferredRoundingMode defaults to round_to_nearest, with tf32/float mapped to round_half_ulp_truncate."
   - "mma_with_reduction_tensor_op.h has unbalanced preprocessor directives; any translation unit that includes it fails preprocessing."
 related: [api-mctlass-warp-mma, api-mctlass-arch-mma, api-mctlass-threadblock-mma, api-mctlass-default-gemm, api-mctlass-layout, technique-wave-reduction]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-kernel-traits]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-kernel-traits, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme]
 ---
 
 # mcTlass warp MMA policy and conversion catalog
@@ -133,6 +133,52 @@ and `mma_tensor_op_tile_precompute_iterator.h`; the per-file details are on
 | `half_t::convert(float)` | `mctlass/half.h:212-216` | public/SDK (logic same; SDK adds fp8 ctors) | Under `__MACA_ARCH__` returns `half_t(__float2half(flt))`; constructor at `:393-395` calls it. |
 | `bfloat16_t::convert(float)` / `bfloat16_t(float)` | `mctlass/bfloat16.h:77-79`, `:246-283` | public (SDK differs at `:156` only) | `convert` uses `__float2bfloat16` on MACA; the explicit constructor implements a software RNE bit path (its `cvt.rn.bf16.f32` asm is `#if 0` `:251-252`). |
 | FP8 types and conversions | `/opt/maca/include/mctlass/float8.h` | SDK-only | `MACA_FP8_ENABLED` and `MACA_PTX_FP8_CVT_ENABLED` are both defined inside `#if 0` `:39-46`, so `from_float`/`from_half`/`to_float` use the software satfinite RNE path `:388-440`; `float8_base::convert_float_to_fp8` `:195-298` saturates to `FP8_MAX_FLT` (E4M3 `0x7e`, E5M2 `0x7b`) and maps NaN to `0x7f` `:212-231`. The public snapshot has no `float8.h`. |
+
+## Vendored trees: FlashMLA @ b246af19, flashattn @ 8f27984, McFlashInfer @ 4d23f89
+
+The deep3 A3 pass reports the vendor copies of this directory code-identical
+across FlashMLA (`b246af19465084b1a97d4de480c3ea0c1b356e4c`), flashattn
+(`8f279843ce18cb5c1c9e695267e28060d0b6273c`) and McFlashInfer over the 80
+`gemm/{thread,threadblock,warp}` files: flashattn == McFlashInfer in 80/80, of
+which 79/80 are sha256-identical (the one difference,
+`warp/mma_tensor_op_tile_iterator.h`, is two author comments), and FlashMLA
+differs only by comment deletions in 11 files.
+Public 2.20.2 differs in 30 files and lacks `default_ell_mma.h`,
+`ell_mma_multistage.h`, `ell_mma_pipelined.h`, `index_remat.h` and
+`threadblock_swizzle_streamk.h`. Locators below are
+`csrc/mctlass/include/mctlass/gemm/warp/...` in the named tree; they do not
+match public 3d125cdd or SDK 3.8.2.6.
+
+| Symbol | Vendor locator | Delta at the pin |
+|---|---|---|
+| `WarpSize` | flashmla `mma.h:50-51` | 64; the 32 assignment is commented at `:50` |
+| `NumThreadsPerWarp` | flashmla `mctlass.h:202-204` | 64; `NumThreadsPerHalfWarp` is 32 |
+| `MmaTensorOp` | flashmla `mma_tensor_op.h:215` | `kThreadCount=32`; operator is generic `#if 0` `:297` + MACA serpentine `:330-363` + `assert(0)` `:363`; transform `#if 0` `:382` / MACA `:400-418` |
+| `DefaultMmaTensorOp` | flashmla `default_mma_tensor_op.h:101` | `arch::Mma<InstructionShape_, 32, ...>` |
+| `DefaultMmaWithReductionTensorOp` | flashmla `default_mma_with_reduction_tensor_op.h:74` | `arch::Mma<..., 32, ...>` while `WarpSize` is 64 |
+| `MmaTensorOpFastF32` | flashattn `mma_tensor_op_fast_f32.h` | 471 lines; `kThreadCount=32` `:251`; hard-coded k3xTF32 `:260-266`; ceil-divided `MmaIterations` `:329-332`; k4 branch dead `:372-373`; A two half-fragments vs B one pair `:445-458`; MACA-only bodies `:385-422`, `:433-461`; IteratorB `OpDelta::kRow` `:300` |
+| `MmaGaussianComplexTensorOp` | flashattn `mma_gaussian_complex_tensor_op.h` | 643 lines; class heads `:119`, `:384`; `kThreadCount=32` `:178`, `:444`; three-part Gauss math; `transform()` no-op `:351-356`, `:628-632`; reached from `default_mma_complex_tensor_op.h:183-200` |
+| `SparseMmaTensorOp` | flashmla `mma_sparse_tensor_op.h` | `operator()`/`transform()` behind `#if 0 //mcTlass not support sparse` `:255`, `:303`; `assert(0)` `:293`, `:330` |
+| `MmaWithReductionTensorOp` | flashattn `mma_with_reduction_tensor_op.h` | 453 lines; `kThreadCount=32` `:142`; unbalanced preprocessor: 4 `#if` vs 6 `#endif`, depth -1 at `:382` (final -2), with `#endif` `:307`, `:382`; `#else`/`#endif` `:386`/`:388`; second block `:406-443`; same dead k-reduction chain |
+| `MmaPlanarComplex` | flashmla `mma_planar_complex.h:135-152` | never reads `A_in.imag`/`B_in.imag`; self-assignments `:141`, `:152` |
+| `tile_iterator_planar_complex` | flashmla `:213-214` | pointer-offset overload writes `frag.real` twice; imag never loaded |
+| `LayernormScaleBiasTransform` | flashmla `layernorm_scale_bias_transform.h:90-112` | asm `#if 0` `:91`; live branch prints `:111` and `assert(0)` `:112` |
+| `MmaTensorOpFragmentIterator` | flashattn `mma_tensor_op_fragment_iterator.h` | A3 reports no referrer in the tree; asserts when `output_op.is_source_needed()` `:216-217`, `:242-243`, `:450-451`, `:483-484` |
+| `MmaSimtTileIterator` | flashmla `mma_simt_tile_iterator.h` | store loops use nonexistent `Iterations::kM/kN` `:263-267`, `:727-731`, `:978-982` |
+
+### McFlashInfer `3rdparty/mcTlass` @ 4d23f89
+
+Third lineage (92-file device+kernel slice: 21 identical / 51 changed / 20 added
+vs public+SDK). On the warp side `WarpSize` stays 64 (`gemm/warp/mma.h:49-51`),
+but the epilogue thread maps remain 32-lane: `kWarpSize=32` and
+`kThreads = WarpCount::kCount * kWarpSize`
+(`epilogue/threadblock/default_thread_map_tensor_op.h:74, :88`);
+`kBlockThreads = 64 * WarpCount::kCount` with shfl-by-32 redistribution under
+`if (__lane_id() < 32)` (`epilogue/threadblock/epilogue.h:181, :436-469`);
+`kThreads` is defined at `predicated_tile_iterator.h:93`, and the store guard
+`threadIdx.x < kThreads` is at `:456`. Treat the policy target as mixed-warp;
+runtime semantics are unverified. Locators:
+McFlashInfer `3rdparty/mcTlass` @ `4d23f89`.
 
 ## Mechanism
 
@@ -338,7 +384,7 @@ K-block ordering (`:132-137`, `:190-196`). The row-major specialization has a
 
 | Path | Behaviour |
 |---|---|
-| `mma_with_reduction_tensor_op.h` | Preprocessor-invalid. `#if 1` at `:262` is closed by `:306`; `:307` closes the `#if 0` opened at `:244`; the second block's `#endif` at `:382` and the `#else`/`#endif` at `:386`/`:388` are then unmatched. `g++ -E` on a copy with includes stripped reports `#endif without #if` and `#else without #if`. Any TU including `default_mma_core_with_reduction.h` or `default_gemm_with_k_reduction.h` fails preprocessing, in both trees. |
+| `mma_with_reduction_tensor_op.h` | Preprocessor-invalid: 4 `#if` vs 6 `#endif`, depth -1 at `:382` (final -2). `#if 1` at `:262` is closed by `:306`; `:307` closes the `#if 0` opened at `:244`; the second block's `#endif` at `:382` and the `#else`/`#endif` at `:386`/`:388` are then unmatched. `g++ -E` on a copy with includes stripped reports `#endif without #if` and `#else without #if`. Any TU including `default_mma_core_with_reduction.h` or `default_gemm_with_k_reduction.h` fails preprocessing, in both trees. |
 | `DefaultMmaWithReductionTensorOp::Type` | Arity mismatch: `MmaWithReductionTensorOp<..., Policy, PartitionsK, AccumulatorsInRowMajor>` (`default_mma_with_reduction_tensor_op.h:79-81`) binds the factory's `int PartitionsK` to `bool ReduceKForA_` and its `bool AccumulatorsInRowMajor` to `int PartitionsK_`, leaving the op's `AccumulatorsInRowMajor` at its default. The intended arguments are shifted by one; the header cannot compile anyway. |
 | `SparseMmaTensorOp::operator()` / `transform()` | Always `assert(0)`: `#if 0 //mcTlass not support sparse` at `mma_sparse_tensor_op.h:255` and `:303`, with only `assert(0)` in the `#else` (`:293`, `:330`). Constructing the type is fine; calling it aborts. |
 | `LayernormScaleBiasTransform::transform` | On MACA the `fma.rn.f16x2` asm is disabled (`#if 0` `layernorm_scale_bias_transform.h:91`); the live branch prints (public `:112`) or skips the print (SDK) and calls `assert(0)` `:113`. Any use of the layernorm mainloop fusion aborts. |
@@ -439,6 +485,10 @@ K-block ordering (`:132-137`, `:190-196`). The row-major specialization has a
 - `sdk-maca-3-8-2-6` (installed-header manifest and environment),
   `repo-mctlass-readme-mx` (lineage), `repo-flashmla-kernel-traits`
   (64-thread consumer layout).
+- Vendored roots: `/mnt2/kezengxiang/inference/kerenl/FlashMLA/csrc/mctlass/include/mctlass/gemm/warp/`
+  @ `b246af19`; `/mnt2/kezengxiang/inference/kerenl/flashattn/csrc/mctlass/include/mctlass/gemm/warp/`
+  @ `8f27984`; `/mnt2/kezengxiang/inference/kerenl/McFlashInfer/3rdparty/mcTlass/include/mctlass/gemm/warp/`
+  @ `4d23f89`.
 
 ## Verbatim anchor
 

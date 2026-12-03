@@ -17,6 +17,9 @@ related:
 sources:
   - commit-tileops-metax-73995db72b31
   - exp-c500-tileops-scan-segments
+  - repo-flashmla-readme
+  - repo-flashattn-readme
+  - repo-mcflashinfer-readme
 confidence: source-reported
 ---
 
@@ -57,6 +60,30 @@ Measured (`exp-c500-tileops-scan-segments`):
 | cumsum last, `(2, 65536)` | 1,065,353,728 | 65,536 |
 | cumprod `[0, 8190]`, `(2, 16384)`, 1.001 | `inf` | 3,594.87 |
 | cumsum last, `(2, 8192)` | 8,192 | 8,192 |
+
+### mcTlass vendor evidence (header-only, no run record)
+
+Two vendored mcTlass copies show both halves of the hazard: a 64-thread warp
+in the warp/GEMM layer, and 32-lane maps/guards in the scale/bias and epilogue
+layers. Both slices are dormant at their pins (no non-vendor include of the
+named paths), so this is source-level pattern evidence, not a measured failure.
+
+| Tree | Locators | Evidence |
+|---|---|---|
+| FlashMLA `csrc/mctlass` @ `b246af19` | `epilogue/threadblock/epilogue.h:181`; `epilogue_base_streamk.h:72` | epilogue block is `64*WarpCount`; stream-K base is `32*WarpCount` |
+| same | `epilogue/threadblock/epilogue.h:67-109,434-464`; `epilogue_with_broadcast.h:436-489`; `epilogue_planar_complex.h:268-306` | width-64 accumulator exchange between lane halves; free shuffle templates are no-ops outside int32/float/half |
+| same | `epilogue/threadblock/predicated_tile_iterator.h:456,952,1266`; `predicated_tile_iterator_affine.h:552`; `predicated_tile_iterator_blas3.h:561`; `predicated_tile_iterator_strided_dgrad.h:415`; `epilogue/warp/tile_iterator_simt.h:222-228`; `epilogue/warp/tile_iterator_tensor_op_mixed.h:331-338` | stores gated by `threadIdx.x < kThreads` or `__lane_id() < 32`; the matching loads carry no thread gate |
+| same | `epilogue/warp/tile_iterator_tensor_op.h:215-290` | MACA-only store body uses `threadIdx.x % 64` lane maps; a no-op off MACA |
+| flashattn `csrc/mctlass` @ `8f27984` | `gemm/warp/mma.h:51` | `WarpSize<OperatorClass>::value = 64`; the 32 line is commented out |
+| same | `gemm/warp/scale_bias_tile_iterator.h:118,180-183,233,385` | hard-codes `kThreads = 32`; ctor lane map `((lane_id>>3)&1)*Shape::kContiguous/kEPA + (lane_id>>4)` yields extra offsets 2/3 for lanes 32-63; `operator--` is `assert(0)` with no return |
+| same | `gemm/threadblock/mma_layernorm_mainloop_fusion_multistage.h:241-243` | passes `lane_idx` unchanged into three warp tile iterators |
+| same | `gemm/threadblock/mma_sparse_multistage.h:188` | `kValidWarps = IteratorE::ThreadMap::kThreads / 32` |
+| same | `gemm/threadblock/default_mma_core_sm80.h:2016-2017,2028,2171-2172,2328-2329,2340` | SIMT warp cores hard-code 4x8 thread tiles and `Shape::kK/32` padding |
+| same | `gemm/warp/mma_tensor_op_tile_iterator_sm80.h:2512,2556-2560,2754,2798-2802` | `kThreads = half_t ? 64 : 32`; non-half 64b wrappers compress 64 lanes into 32 slots with `t_id=(lane_id&7)*4+((lane_id>>4)&3)`; half passes `lane_id` through |
+| same | `gemm/warp/mma_tensor_op_tile_iterator.h:1159,1517,3142` | block-wide `__syncthreads()` inside warp load paths; a divergent caller can deadlock |
+
+Resolving which kernel actually launches which width needs the mma-core and
+epilogue selection, which was outside these slices.
 
 ## Candidate techniques
 

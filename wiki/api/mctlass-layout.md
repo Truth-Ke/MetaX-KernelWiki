@@ -18,8 +18,8 @@ constraints:
   - "In the sm75 header, congruous and crosswise share one operator(); the Crosswise template value sets kFactor and hence TileShape (8x8 vs 8x4), not a different formula. Distinct 64b/128b/128x4 swizzles live in the sm70 and sm80 headers."
   - "The layout must match the arch::Mma fragment order and the shared-memory iterator; a mismatched layout usually produces wrong results, not a performance regression."
   - "LDS_TRANS is an xcore1500 path in FlashMLA; do not assume it exists on C500 or C550."
-related: [api-mctlass-warp-mma, api-mctlass-threadblock-mma, api-mctlass-arch-mma, technique-swizzling, technique-shared-memory-tiling]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-kernel-traits, repo-flashattn-kernel-traits]
+related: [api-mctlass-warp-mma, api-mctlass-threadblock-mma, api-mctlass-arch-mma, api-mctlass-cute-layer, technique-swizzling, technique-shared-memory-tiling]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-kernel-traits, repo-flashattn-kernel-traits, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 aliases: [mctlass-layout, tensorop-layout, maca-tensorop-layout]
 code_locators:
@@ -390,6 +390,76 @@ Critical points:
    (`Crosswise*kFactor = 8*kEPA`), which is the intended per-stage dense tile.
    Passing an arbitrary runtime stride to the constructor gives a different map
    than `packed()`.
+
+## Vendored-tree layout copies
+
+Three other vendor copies of `layout/` are in scope for this page (flashattn is
+the same snapshot as McFlashInfer). None is the public 2.20.2 or SDK 2.10.0
+tree; do not reuse the line numbers above.
+
+### FlashMLA `csrc/mctlass` @ `b246af19`
+
+Root: FlashMLA `csrc/mctlass/include/mctlass/layout/`, nine files, 6,900 lines.
+Six of the nine are byte-identical to public `3d125cdd`: `layout.h`,
+`pitch_linear.h`, `tensor.h`, `tensor_op_multiplicand_sm70.h`,
+`tensor_op_multiplicand_sm80.h`, `vector.h`. `matrix.h` is 1,365 lines
+(public 1,351), `permute.h` 827 (public 326), and
+`tensor_op_multiplicand_sm75.h` 1,573 (public 3,457); the sm75 copy is a
+different, much smaller revision.
+
+| Item | Locators (FlashMLA `b246af19`) | Finding |
+|---|---|---|
+| Row/column packed contracts | `layout/matrix.h:102-111,204-212,310-320,417-427` | `RowMajor::packed = extent.column()`, offset `row*ldm+col`; `ColumnMajor::packed = extent.row()`, offset `col*ldm+row`; interleaved forms multiply by `I`. Same contracts as public, vendored line map. |
+| Affine packed defect | `layout/matrix.h:805-807,904-906,910-912` | `AffineRank2ColumnMajor::packed` returns `(1, extent.row())` (column-major, correct) at `:805-807`; `AffineRank2RowMajor::packed` returns `(1, extent.row())` as well at `:910-912`, i.e. column-major strides under a row-major name, while its single-stride ctor sets `(stride,1)` at `:904-906`. **This is the reverse of the public=SDK defect recorded above**: public `AffineRank2ColumnMajor::packed` returns `(extent.column(),1)` (`mcTlass/include/mctlass/layout/matrix.h:787-789`) and public `AffineRank2RowMajor::packed` returns `(extent.column(),1)` (`:893-895`). The same defect sits in a different class in each tree; never transplant one line map into the other. |
+| Inverse stubs | `layout/matrix.h:560-562,710-712,818-820,923-925,1071-1074,1171-1173` | `ContiguousMatrix`, `AffineRankN`, `AffineRank2ColumnMajor/RowMajor`, `ColumnMajorBlockLinear`, `RowMajorBlockLinear` return `(0,0)`/default. `AffineRankN::packed` `:688-699` and `capacity` `:740-743` are correct. |
+| sm75 base has no `inverse` | `tensor_op_multiplicand_sm75.h:53-219` (base) vs `:301-304,513-516,618-621,723-726,824-827,925-928,1237-1240,1342-1345,1448-1451,1549-1552` | Every Column/Row adapter and every `Maca*` wrapper forwards `layout_.inverse(offset)` to a base with no such member; ill-formed if instantiated, latent because no consumer calls it. |
+| sm80 inverse stubs / missing inverse | `tensor_op_multiplicand_sm80.h:142-144,686-688,213,303,758,848`; none in `:331-424,876-966` | `Congruous64b`/`Congruous128b` return a default `TensorCoord()`; the 64bCrosswise and Crosswise128x4 bases define no inverse at all while their matrix adapters call one. |
+| sm75 TF32 NT specialization | `tensor_op_multiplicand_sm75.h:327-430`; kFactor `:89-94`; strided minimum `:100-103` | `TensorOpMultiplicandCongruous<32,Crosswise>` ignores `Crosswise`, fixes `TileShape/PartitionShape` at `<8,4>` `:355-358`, and uses `(c ^ (2*s))*kEPA + ...` `:410-411`. |
+| Maca wrappers are rename-only | `tensor_op_multiplicand_sm75.h:1161-1568`; Base aliases `:1185,1290,1396,1497`; forwarding `operator()` `:1231-1233` | The four `Maca{Column,Row}MajorTensorOpMultiplicand{Congruous,Crosswise}` types forward to the sm75 bases, change no arithmetic, and there are no Maca interleaved layouts. This copy has only these four Maca layout wrappers, not the 21-type family documented above. |
+
+### McFlashInfer `3rdparty/mcTlass` @ `4d23f89`
+
+Root: `McFlashInfer/3rdparty/mcTlass/include/mctlass/layout/` at
+`4d23f89fab846c48f40dc096a90fcb2b3ea3e006` (vendored CUTLASS-3-era hybrid).
+The layout tree differs from public `3d125cdd` in `matrix.h` (1,371 lines),
+`permute.h` (829) and `tensor_op_multiplicand_sm75.h` (1,573); do not reuse
+public line numbers.
+
+| Item | Locators (McFlashInfer `4d23f89`) | Finding |
+|---|---|---|
+| 2.x inverse stubs | `layout/matrix.h:561,712,821,927,1077,1177`; `layout/tensor_op_multiplicand_sm80.h:142,686` | `ContiguousMatrix`, `AffineRankN`, `AffineRank2ColumnMajor/RowMajor`, `ColumnMajorBlockLinear`, `RowMajorBlockLinear` carry a TODO and return a default coordinate; `TensorOpMultiplicandCongruous64b/128b` return a default `TensorCoord()`. |
+| Permute contract | `layout/permute.h:100-104,321,384,457,518` | `NoPermute::operator()` returns 0 with "not correct but should never be called"; the batch-BMM permute functors read `blockIdx.z` inside the layout, so host-side use is illegal. |
+| MACA divmod layout | `layout/tensor.h:153-165` | `TensorNHWC::inverse` is the only MACA-divmod layout: under `__MACA_ARCH__` it uses `find_divisor`/`fast_divmod` with `int` temporaries; the non-MACA path is 64-bit division. |
+| CuTe layer | separate `cute/` tree | The general-purpose CuTe layout algebra (`cute/layout.hpp`, `cute/swizzle*.hpp`) is a separate usable layer in the same vendored tree; the installed SDK also ships `/opt/maca/include/cute` (71 headers). Documented on the new `api-mctlass-cute-layer` page and not duplicated here. |
+
+### flashattn `csrc/mctlass` @ `8f27984`
+
+Same vendored snapshot as McFlashInfer `4d23f89` (179/179 slice files
+byte-identical) and, apart from comment-only files, the same as FlashMLA
+`b246af19` (173/179; the six files differ by comments only). Per-class line
+maps: `AffineRank2ColumnMajor::packed` is `:805-807` in FlashMLA and `:807-809`
+in flashattn (+2); `AffineRank2RowMajor::packed` is `:910-912` in FlashMLA and
+`:913-915` in flashattn (+3).
+
+- `layout/matrix.h:807-809` and `:913-915`: both
+  `AffineRank2ColumnMajor::packed` and `AffineRank2RowMajor::packed` return
+  `(1, extent.row())`, i.e. both linearize column-major. Public mcTlass 2.20.2
+  (`3d125cdd`) returns `(extent.column(),1)` for both
+  (`mcTlass/include/mctlass/layout/matrix.h:787-789,893-895`); the ColumnMajor
+  change is new as well, and RowMajor now violates its documented contract. No
+  in-tree `packed()` call site was found, so this is an API-user-only latent
+  bug.
+- `layout/matrix.h:42,149-157,251-258`: includes `cute/layout.hpp` and adds
+  `to_cute_layout` to `RowMajor` and `ColumnMajor`.
+- `layout/layout.h:49-50`: includes only the sm70 and sm75 tensor-op headers,
+  not sm80 or `permute.h`.
+- `layout/tensor_op_multiplicand_sm75.h:1161,1266,1373,1474`: the four `Maca*`
+  types are forwarding wrappers over the standard sm75 bases; no arithmetic
+  difference.
+
+Census (sha256, A4a): flashattn vs McFlashInfer 179/179 identical; vs FlashMLA
+173/179 (six comment-only); vs public `3d125cdd` 7/179 identical, 144
+different, 28 absent.
 
 ## Permute layouts: interface and const-contract violation
 

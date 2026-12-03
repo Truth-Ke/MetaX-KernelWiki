@@ -623,18 +623,27 @@ benchmark run.
   `sgl_moe_fused_w4a16` target from CMake/setup. Selection is experimental and
   correctness is unverified. The same applies to the
   `sgl_moe_fused_w4a16` pybind module.
-- **mcoplib W4A16 status handling and manual claim.** The fused launch only
-  `assert`s the `Status` (`moe_fused_w4a16_cuda.cu:114-115`), which NDEBUG
+- **mcoplib W4A16 status handling and manual claim** (mcoplib `39511c53`). The
+  fused launch only `assert`s the `Status` (`moe_fused_w4a16_cuda.cu:114-115`),
+  which NDEBUG
   removes, so a selector failure is silent at the fused call; the kernel-M
   query does throw via `TORCH_CHECK` (`:41-46`). The manual's statement that
   failure returns a default `kernel_size.m()`
   (`docs/mcoplib算子说明书.md:12971`) contradicts the source: there is no
-  arch gate in the C++ path and failure throws.
+  arch gate in the C++ path and failure throws. The same page also contradicts
+  itself on `group`: the parameter table calls it the batch/expert count
+  (`:12967`), the formula says it divides `K` (`:12957`), and the call example
+  labels `group = 64` as “组大小” (`:12990`). The code settles the meaning as
+  the `BatchedGemmCoord` batch (`moe_fused_w4a16_cuda.cu:37`) and keeps the
+  quantization `group_size = 64` as a separate hardcode (`:40`); treat the
+  formula and example text as wrong.
 - **The mctlassEx `FusedMoeGEMM` wrapper is not a safe fallback without input
-  validation.** The SDK audit found that it raises a string (not an exception)
-  when blockwise mode is selected without `group_size`, and silently returns
-  `None` for unsupported dtype combinations. Check the dtype/scale contract
-  before calling.
+  validation.** When blockwise mode is selected without `group_size`, the wheel
+  executes `raise "group_size must be configured in blockwise mode."`
+  (`FusedMoeGEMM.py:73-78`); at runtime that is a `TypeError` ("exceptions must
+  derive from BaseException"), not a deliberate error type. It also silently
+  returns `None` for unsupported dtype combinations. Check the dtype/scale
+  contract before calling.
 - **TileOPs `MMA` is not MACA**: `MoEGroupedGEMMMMAKernel` is an NVIDIA
   sm80/86/89 matrix-multiply path; arch 80 selection on C500 does not make it
   a MetaX kernel.

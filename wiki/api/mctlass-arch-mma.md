@@ -283,6 +283,42 @@ dead branch, `id2 == 0` is the only supported metadata selector for the int8 and
 int4 families; `id2 == 1` exists only for the 16x8x32 four. As in sm80, all
 saturing specializations declare `using Operator = OpMultiplyAdd;`.
 
+#### Vendored consumer artifacts - FlashMLA `b246af1` and flashattn `8f279843`
+
+The two attention vendors carry a third `arch/` artifact. Public/SDK line
+numbers above do not address it; every locator below is a **vendor-tree line**
+re-opened at the named pin, and no atom was compiled or run (**source-read**).
+The two copies are byte-identical for the files cited unless marked flashattn.
+
+| Fact (source-read) | Vendor locator |
+|---|---|
+| `mma_sm80.h` gate is `#if 1`; `SM80_ENABLED` and the compiler builtin header are defined only under `__MACA_ARCH__` | `arch/mma_sm80.h:51-59` |
+| 16x8x8 and 16x8x16 bf16 atoms are `#if 0` + `MCTLASS_NOT_IMPLEMENTED`, not silent no-ops | `arch/mma_sm80.h:106-128`, `:399-418` |
+| f64 8x8x4 atom wraps the builtin in two `__syncthreads()` calls and passes `{C[0],C[1],D[0],D[1]}` as accumulator, reading uninitialized `D` | `arch/mma_sm80.h:553-556` |
+| 16x8x32 s8s8 saturating atom writes `D[4]..D[7]` past an `Array<int,4>` FragmentC | `arch/mma_sm80.h:1341-1369` (writes at `:1365-1368`) |
+| SM90 file entirely dead: both feature macros `#if 0`; dead asm contains `"=d"(d[1..3])` and a duplicate `A[2]` operand | `arch/mma_sm90.h:50-67`, `:185`, `:250` |
+| Sparse file entirely dead (`#if 0 //mctlass not support sparse mma`); all 20 atoms assert | `arch/mma_sparse_sm80.h:50-57` |
+| sm75: under MACA defines `SM75_ENABLED` and force-defines `SM80_ENABLED`; the only MACA-native atom is the 16x8x8 half->float `__builtin_mxc_mma_16x16x16f16` with A/B padded by two zeros; other sm75 atoms keep NVIDIA PTX under the enabled macro | `arch/mma_sm75.h:61-70`, `:182-203` |
+| sm80 cp.async: `CUDA_CP_ASYNC_ACTIVATED` forced 0 under MACA; `cp_async_nan<16,...>` hits `MCTLASS_NOT_IMPLEMENTED`; fence/wait empty | `arch/memory_sm80.h:44-46`, `:216-219`, `:418-421`, `:429-452` |
+| flashattn `mma_sm60.h` drops `USE_BUILTIN` from the MACA guard, making the half2 atoms unconditional; the RowMajor 2x2 atom feeds `C[0]` to both output rows | flashattn `arch/mma_sm60.h:75,121,167,222`, `:230-231` |
+
+Two guard semantics differ from the public/SDK guard table above and must not
+be merged into it:
+
+- `MCTLASS_NOT_IMPLEMENTED()` on MACA in the vendor copy is
+  `printf(...) + asm(";maca not implemented;\n")`, not `assert(0)`
+  (`mctlass.h:80-92`). The "not implemented" paths therefore print and
+  continue **if MXCC accepts that asm as a statement**; whether it does is an
+  open compile question. NDEBUG does not turn these paths into silent no-ops;
+  they are already non-asserting on MACA.
+- `MCTLASS_ARCH_MMA_SM70_ENABLED` still requires `__CUDACC_VER_MAJOR__ > 10`
+  (`arch/mma_sm70.h:46-56`) and `MCTLASS_ARCH_MMA_SM75_ENABLED` requires
+  `__CUDACC_VER_MAJOR__ >= 10.2` (`arch/mma_sm75.h:58-65`), but
+  `mma_sm75.h:66-70` force-defines `MCTLASS_ARCH_MMA_SM80_ENABLED` whenever
+  `__MACA_ARCH__` is defined. Whether MXCC defines `__CUDACC_VER_MAJOR__` is
+  still unestablished, so sm70/sm75 remain PTX-vs-assert open questions in the
+  vendors too.
+
 ### `MacaMma` census - `arch/maca_mma.h` (377 lines, SDK only)
 
 The public commit has no `maca_mma.h`, no `MacaMma`, and no `maca_memory.h` /

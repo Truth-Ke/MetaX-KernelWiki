@@ -12,7 +12,7 @@ dtypes: [fp32, fp16, bf16, int8, int32, mixed]
 languages: [mctlass-cpp]
 tags: [mctlass, mctlass-base, gemm, grouped-gemm, masked-grouped-gemm, contiguous-grouped-gemm, moe, api-contract, template-programming, kernel-selection, device-gemm, split-k, epilogue, reduction, layout]
 confidence: source-reported
-evidence_basis: "Every assigned header was read in full (public 53 kernel headers/20,590 lines; SDK 69/25,586; thread 4/1,911; public and SDK thread byte-identical). Statements are header-derived; no kernel was launched for this page."
+evidence_basis: "Every assigned header was read in full (public 53 kernel headers/20,590 lines; SDK 69/25,586; thread 4/1,911; public and SDK thread byte-identical). Statements are header-derived; no kernel was launched for this page. Three vendored copies were read over the same 92 gemm/device+kernel paths and are labeled separately in §9: flashattn at pin 8f27984 (42,804 lines; deep3 reader A2), FlashMLA at pin b246af19 (42,785 lines; deep3 reader F2), and McFlashInfer at pin 4d23f89 (42,804 lines; deep3 reader I1b). Locators are labelled by tree; where the 87/92 byte-identical vendor files make lines coincide, this is stated explicitly."
 reproducibility: snippet
 constraints:
   - "This is a type-level catalog: kernel classes have no runtime dispatch. The Mma/Epilogue/ArchTag template arguments choose the algorithm and dtype at compile time."
@@ -20,9 +20,9 @@ constraints:
   - "A device-layer name in a device/*.h file does not prove the selected Mma specialization is implemented; generic Base GEMM has a recorded negative lab (exp-c500-mctlass-base-gemm-mismatch)."
   - "MacaGemm has no operator(); several SDK default factories return MacaGemm as their GemmKernel. Treat it as a type carrier, not a launchable kernel."
   - "Serial split-K synchronization is per-kernel: the classic Gemm/SparseGemm, GemmPlanarComplex/GemmWithFusedEpilogue and the BLAS3 universal kernels implement their own semaphore protocols; within GemmUniversal the primary is synchronized while the Maca-layout specialization has its semaphore fetch/wait/release commented out."
-  - "Warp width is a per-file property: array/batched/split-K kernels and several fused or planar-array kernels still index warps as 32 lanes, while Gemm, GemmUniversal, GemmGrouped, RankK/2K, Symm, Trmm, GemmPlanarComplex and the MACA kernels use 64-lane waves; do not assume a uniform warp width across this directory."
+  - "Warp width is a per-file property: array/batched/split-K kernels and several fused or planar-array kernels still index warps as 32 lanes, while Gemm, GemmUniversal, GemmGrouped, RankK/2K, Symm, Trmm, GemmPlanarComplex and the MACA kernels use 64-lane waves; do not assume a uniform warp width across this directory. All three vendored copies split differently from public/SDK (for example GemmPlanarComplex is 32-lane in them); see §9."
 related: [api-mctlass-device-gemm, api-mctlass-default-gemm, api-mctlass-threadblock-mma, api-mctlass-warp-mma, api-mctlass-arch-mma, api-mctlass-epilogue, api-mctlass-layout, api-mctlass-multistage, lang-mctlass, kernel-grouped-gemm, kernel-moe, api-mctlass-ex-masked-grouped-gemm, api-mctlass-ex-contiguous-grouped-gemm, api-mctlass-ex-fused-moe]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, doc-mcoplib-code-structure, doc-mcoplib-gemm-tn-configure, exp-c500-mctlass-base-gemm-mismatch]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashattn-readme, repo-flashmla-readme, repo-mcflashinfer-readme, doc-mcoplib-code-structure, doc-mcoplib-gemm-tn-configure, exp-c500-mctlass-base-gemm-mismatch]
 ---
 
 # mcTlass GEMM kernel-class catalog
@@ -106,7 +106,7 @@ split-K (`:1338-1340`) executes with `fetch`/`wait`/`release` commented out (`:1
 | `GemmGroupedProblemSizeHelper<Transposed>` (`gemm_grouped_problem_visitor.h:54`) | Transposes a `GemmCoord` problem and counts tiles for the grouped visitor | `tile_count = grid.m()*grid.n()` (`:66-68`) | Used by `GemmGrouped` / `GemmGroupedSoftmaxMainloopFusion` |
 | `GemmGroupedProblemVisitor` (`gemm_grouped_problem_visitor.h:79`) | Thin CRTP wrapper over `GroupedProblemVisitor` with a GEMM size helper | `Params`/`SharedStorage` inherited (`:90-91`) | Used by `GemmGrouped` |
 | `GroupScheduleMode` (`grouped_problem_visitor.h:51`) | `kDeviceOnly`, `kHostPrecompute` | kDeviceOnly schedules in-kernel; kHostPrecompute prefetches a problem table | Shared by GEMM and Rank2K grouped visitors |
-| `BaseGroupedProblemVisitor` (`grouped_problem_visitor.h:61`) | Tile/problem index bookkeeping, `grid_shape`, `problem_size`, `group_tile_count` | `ProblemInfo` declares **each constructor twice**, once with `MCTLASS_DEVICE` and once without (`:69-81`). That is a duplicate member declaration; the header is expected to fail to compile in any TU that includes it (mxcc behavior unverified). | Broken-by-inspection |
+| `BaseGroupedProblemVisitor` (`grouped_problem_visitor.h:61`) | Tile/problem index bookkeeping, `grid_shape`, `problem_size`, `group_tile_count` | `ProblemInfo` declares **each constructor twice**: once with `MCTLASS_DEVICE` and once host-only (the vendor comment says "Add HOST function for MACA") (`:69-81`). If mxcc treats the annotation as part of the signature these are distinct overloads; otherwise it is a redefinition. Possible redefinition, mxcc-unverified; not build-tested. | unverified/possible redefinition |
 | `GroupedProblemVisitor<kDeviceOnly>` (`grouped_problem_visitor.h:214`) | Warp-cooperative on-device scheduler; empty `SharedStorage`; `next_tile()` prefix-sums tile counts with shuffles | `kThreadsPerWarp = 32` (`:223`). `__popc_maca` software fallback when `USE_BUILTIN` is undefined (`:249-260`). `get_workspace_size()` 0 (`:349-353`). | Used by grouped kernels |
 | `GroupedProblemVisitor<kHostPrecompute>` (`grouped_problem_visitor.h:368`) | Host-precomputed problem table prefetched into shared memory | Workspace = `sizeof(ProblemInfo) * entries_per_block * block_count` (`:442-448`); `host_precompute()` fills it (`:450-471`); guarded out under `__MACACC_RTC__` (`:449`). | Used by grouped kernels |
 | `Rank2KGroupedProblemVisitorOffsetHelper` (`rank_2k_grouped_problem_visitor.h:186/192/222/255`) | Macro-tile to true-tile mapping for M>N, M<N, M==N threadblock shapes | `static_assert` that the larger tile dimension is a multiple of the smaller (`:196-198`, `:227-229`) | Used by `Rank2KGrouped` |
@@ -377,7 +377,16 @@ uses 64-lane `warp_idx`/`lane_idx`; that mismatch is untested here.
   non-final slices then do zero work and write zero partials, while the final slice
   recomputes the full K (`gemm_splitk_parallel.h:161-170`). Each slice still writes its own region at
   `splitk_slice_stride*tile.k()` (`:235`), so the defect is wasted launches and zero
-  partials, not aliasing onto one region.
+  partials, not aliasing onto one region. The epilogue runs even when the slice's
+  `gemm_k_iterations == 0` and writes `alpha*0 + beta*C` into that slice's
+  workspace region (`:245`; source and destination are the same `iterator_D`).
+  With `beta != 0` and a workspace the device wrapper never zeroes
+  (`gemm/device/gemm_splitk_parallel.h:274-317`; no `mcMemset` in that file),
+  those are not zero partials; the reduction sums whatever the epilogue wrote.
+  The zero-partial reading is therefore conditional on `beta == 0` or a
+  caller-pre-zeroed workspace (source-verified arithmetic; no run record). The
+  flashattn vendored copy has the same text at the same lines in these ranges
+  (`kernel/gemm_splitk_parallel.h:112-115,161-170,245`).
 - **Grouped.** `GemmGrouped` requires a problem table and a matching
   `threadblock_count`; `Rank2KGroupedProblemVisitor` requires fill mode
   `kLower`/`kUpper` (static_assert) and a threadblock shape whose larger
@@ -399,7 +408,7 @@ uses 64-lane `warp_idx`/`lane_idx`; that mismatch is untested here.
 | Misaligned `TensorRef` | `can_implement` returns `kErrorMisalignedOperand`; there is no further runtime check if the caller ignores it | `gemm.h:183-197`, `sparse_gemm.h:167-209` |
 | `FillMode::kNone` to `Rank2KGroupedProblemVisitor` | Compile-time `static_assert` failure | `rank_2k_grouped_problem_visitor.h:321-322` |
 | C layout not `RowMajor`/`AffineRankN<2>` in a tensor-op `DefaultGemm` | Compile-time `static_assert` failure | `default_gemm.h:194-196`; `DefaultGroupGemm` has no assert (`maca_default_group_gemm.h:168-170`) |
-| `grid_tiled_shape.k() > K/kK` in `GemmSplitKParallel` | `gemm_k_size == 0`; non-final slices do zero work and write zero partials, the final slice computes the full K; each slice still writes its own region, so the defect is wasted launches, not aliasing | `gemm/kernel/gemm_splitk_parallel.h:112-115`, `:161-170`, `:235` (the device file of the same name has unrelated content there) |
+| `grid_tiled_shape.k() > K/kK` in `GemmSplitKParallel` | `gemm_k_size == 0`; non-final slices do zero work but still run the epilogue (`:245`), which writes `alpha*0 + beta*C` from the un-zeroed workspace. With `beta == 0` these are zero partials and the defect is wasted launches; with `beta != 0` the reduction sums garbage. Each slice still writes its own region, so there is no aliasing | `gemm/kernel/gemm_splitk_parallel.h:112-115`, `:161-170`, `:235`, `:245`; device workspace never zeroed (`gemm/device/gemm_splitk_parallel.h:274-317`; no `mcMemset`) (the device file of the same name has unrelated content there) |
 | `MacaGemmUniversal` with C != D | `ptr_D` is never written; results land in C | `maca_gemm_universal.h:439-492` |
 | `MacaMaskedGroupedGemm` with the wrong `mask` semantics | `bidy` early-exits or the 640-row loop mis-sizes; no epilogue store exists in this file | `maca_gemm_masked_grouped.h:341-351`, `:367-398` |
 | Mixing `DefaultGemm` and `DefaultMacaGemm` in one template stack | Compile error: `DefaultMacaGemm` inserts `IsGroupWiseQuant` before `SplitKSerial` | `maca_default_gemm.h:88-93` |
@@ -411,7 +420,7 @@ uses 64-lane `warp_idx`/`lane_idx`; that mismatch is untested here.
 | Zero `batch_stride_D` with `kGemmSplitKParallel` | Zero-byte workspace and all K slices write the same D region | `gemm/device/gemm_universal_base.h:167-174`; `gemm/kernel/gemm_universal.h:620-622` |
 | `Gemm` with a caller-supplied `grid.k` larger than `ceil(K/gemm_k_size)` | Per-tile iteration count at `:236` goes negative; the Mma is skipped but the epilogue still runs | `gemm/kernel/gemm.h:231-236`, `:276-279` |
 | 32-lane kernel launched with a 64-lane `Mma` (or vice versa) | Fragment/iterator ownership differs from the lane mapping; silent wrong answer | see the 32-lane list in section 7 item 15 |
-| Including `grouped_problem_visitor.h` | Duplicate `ProblemInfo` constructors; expected compile error | `grouped_problem_visitor.h:69-81` |
+| Including `grouped_problem_visitor.h` | Duplicate `ProblemInfo` constructors (`MCTLASS_DEVICE` + host-only pair); possible redefinition, mxcc acceptance unverified | `grouped_problem_visitor.h:69-81` |
 
 ## 7. Empty, no-op, dead, and broken pieces
 
@@ -427,7 +436,9 @@ Ordered by severity for an operator author:
 3. **`GemmUniversal`'s Maca specialization disables serial split-K
    synchronization** (`:1291`, `:1341`, `:1354-1368`).
 4. **`grouped_problem_visitor.h` declares `ProblemInfo` constructors twice**
-   (`:69-81`). This should be a compile error; the grouped path cannot be
+   (`:69-81`), once `MCTLASS_DEVICE` and once host-only ("Add HOST function for
+   MACA"). Whether mxcc accepts the pair as distinct overloads is unverified; if it
+   does not, any TU including the header fails to build. The grouped path cannot be
    assumed to build.
 5. **`Rank2KGrouped` split-K offsets use `problem_size.k()` as the slice
    size** (`:471-476`), which would overrun for `grid.k() > 1`. With the shipped
@@ -561,11 +572,303 @@ compiled, `can_implement` returned 0, and output was incomplete except C[0,0]).
   epilogues are source-reading conclusions; each names the exact lines so a
   disassembly or device run can confirm or refute it.
 
+### Vendored flashattn copy (third artifact, not public 2.20.2 or SDK)
+
+The flashattn repo vendors a third mcTlass tree at
+`/mnt2/kezengxiang/inference/kerenl/flashattn/csrc/mctlass/include/mctlass/gemm`
+(pin `8f279843ce18cb5c1c9e695267e28060d0b6273c`, branch `2.25.2`; bundled
+code/README version 2.6.3; no `version.h`; include root exported at
+`CMakeLists.txt:152`). All 92
+`gemm/{device,kernel}` files were read in full (42,804 lines; deep3 reader A2).
+Every locator in this subsection is from that tree and must not be reused for a
+public/SDK row; kernel filenames below are under `gemm/kernel/` unless another
+directory is named.
+
+- **Header census.** 24 device + 68 kernel headers (61 `.h` + 7 `.hpp`) versus
+  19 + 53 in public 2.20.2. Of the 72 common device+kernel files, 21 are
+  byte-identical and 51 differ (4/19 device and 17/53 kernel headers identical),
+  so the `P`/`both` markings above do not transfer to this copy.
+- **Added kernel headers (15).** `ell_gemm.h`, `sparse_gemm_row_broadcast.h`,
+  `default_ell_gemm.h`, `default_gemm_sparse_row_broadcast.h`,
+  `default_gemm_streamk_with_broadcast.h`, `gemm_streamk_with_fused_epilogue.h`,
+  `gemm_universal_streamk.h`, `gemm_universal.hpp`, `params_universal_base.h`,
+  `sm70_gemm.hpp`, the four `sm90_gemm_tma*.hpp`, and `sm90_tile_scheduler.hpp`
+  (verified by directory diff). The five matching device additions are listed in
+  `api-mctlass-device-gemm`.
+- **Sm90 2.x factories without an Sm90 threadblock core.** Nine `default_*`
+  factories contain `arch::Sm90` specializations - `default_gemm.h:144-217`,
+  `default_gemm_complex.h:158-178`, `default_rank_2k.h:162-200`,
+  `default_rank_k.h:150-178`, `default_rank_k_complex.h:189-215,250-288`,
+  `default_symm.h:167-220`, `default_symm_complex.h:249-304,343-403`,
+  `default_trmm.h:168-193`, `default_trmm_complex.h:167-189` - but no
+  `gemm/threadblock/default_mma*.h` file in this tree mentions `Sm90` (grep
+  returns zero). Instantiating one is therefore a compile-time incomplete-type
+  failure (inferred from the verified absence; not build-tested).
+  `device/default_gemm_configuration.h` likewise defines Sm90 configuration only
+  for `double` (`:766-784`) and `complex<double>` (`:786-809`), so half/bf16/int8
+  Sm90 default configurations do not exist.
+- **Warp-width split in this copy.** 32-lane `kThreadCount = 32 * WarpCount`
+  sites: `kernel/ell_gemm.h:72,457`, `gemm_array.h:64`, `gemm_batched.h:64`,
+  `gemm_splitk_parallel.h:64`, `gemm_planar_complex.h:81`,
+  `gemm_planar_complex_array.h:81`, `gemm_universal_streamk.h:101`,
+  `gemm_streamk_with_fused_epilogue.h:105,1291`, `gemm_with_k_reduction.h:97`,
+  `gemm_with_fused_epilogue.h:837` (single-source specialization only),
+  `gemm_grouped_softmax_mainloop_fusion.h:118`,
+  `gemm_layernorm_mainloop_fusion.h:98`, `sparse_gemm.h:75`,
+  `sparse_gemm_row_broadcast.h:75`. Patched to `64 * WarpCount` with the
+  commented 32 line retained: `gemm.h:69-70`, `gemm_grouped.h:116`,
+  `gemm_universal.h:106`, `gemm_with_fused_epilogue.h:102` (two-source),
+  `rank_2k_universal.h:108-109`, `rank_2k_grouped.h:180-181`,
+  `rank_k_universal.h:93-94`, `symm_universal.h:108-109`,
+  `trmm_universal.h:97`. This split differs from the public/SDK list in §9
+  above (e.g. flashattn `gemm_planar_complex.h:81` is 32-lane while public 2.20.2
+  uses 64-lane waves). `gemm_splitk_parallel.h:64` (32*) versus `:190`
+  (`warp_idx = threadIdx.x / 64`) is self-inconsistent. If a 32* class were
+  instantiated while its Mma/Epilogue targets 64-thread blocks
+  (`WarpSize::value = 64` at `gemm/warp/mma.h:49-52`; `DefaultMmaCore` uses
+  `WarpCount * kWarpSize` at `threadblock/default_mma_core_sm80.h:136`), half
+  the warp tiles would never execute; none of these paths is instantiated by
+  flashattn at this pin (latent; inferred).
+- **32-lane visitor inside 64-lane kernels.** `grouped_problem_visitor.h:219`
+  sets `kThreadsPerWarp = 32` and `:280` computes `lane_idx = threadIdx.x % 32`,
+  with all-ones `__shfl_sync` at `:248,255,303,321`, `__shfl_up_sync` at
+  `:296` and `__ballot_sync` at `:313`; stream-K broadcasts also use
+  `__shfl_sync(0xffffffff, threadIdx.x / 64, 0)`
+  (`gemm_universal_streamk.h:1149`). On a 64-lane wave an all-ones 32-bit mask
+  names only lanes 0-31; whether MACA's builtin enforces CUDA-style mask
+  participation is unverified (open question; no device probe in the audit).
+  If it does, lanes 32-63 are undefined in those calls (inferred).
+- **3.x TMA headers are cargo.** `gemm_universal.hpp:68-73` includes only
+  `sm70_gemm.hpp`; the four `sm90_gemm_tma*` includes are commented out under
+  `// TODO(qili)`, and nothing else includes them. Those four Hopper kernels are
+  parsed only if included, so they are dead in this tree; their 2.x factory
+  counterparts are the uninstantiable Sm90 set above.
+- **Exported but dead.** No flashattn source outside the vendored tree includes
+  any `mctlass/gemm/device/*` or `mctlass/gemm/kernel/*` path (grep over the repo
+  excluding `csrc/mctlass/include`). Consumer includes are
+  `<mctlass/mctlass.h>`, `<mctlass/array.h>`, `<mctlass/numeric_types.h>`,
+  `<mctlass/numeric_conversion.h>`, plus `detail/dependent_false.hpp` and
+  `arch/memory_sm75.h`; none reaches the device/kernel directories. The whole
+  92-file slice is therefore unreachable from flashattn at this pin, independent
+  of the defects catalogued above.
+
+### Vendored FlashMLA copy (@ b246af19)
+
+The FlashMLA repo vendors another mcTlass tree at
+`/mnt2/kezengxiang/inference/kerenl/FlashMLA/csrc/mctlass/include/mctlass/gemm`
+(pin `b246af19465084b1a97d4de480c3ea0c1b356e4c`; no `version.h`; CuTe-era).
+Deep3 reader F2 read all 92 `gemm/{device,kernel}` files (24 device + 68 kernel,
+42,785 lines). Every locator in this subsection is FlashMLA-only; it must not
+be mixed with the public/SDK `P` rows above, the flashattn subsection, or the
+McFlashInfer subsection below.
+
+**92-file census (sha256; re-verified for this edit).**
+
+| Comparison | Identical | Changed | Absent |
+|---|---|---|---|
+| FlashMLA vs public `3d125cdd` | 19 | 53 | 20 |
+| FlashMLA vs SDK 3.8.2.6 | 19 | 53 | 20 |
+| public vs SDK, 72 shared paths | 71 | 1 (`kernel/gemm_grouped.h`, whitespace-only) | 0 |
+| FlashMLA vs flashattn `8f27984` and McFlashInfer `4d23f89` | 87 | 5 | 0 |
+
+The 20 absent paths are the same set that McFlashInfer adds (five device
+wrappers and 15 kernel headers, listed exactly in the McFlashInfer census
+below). The five vendor-vendor exceptions are
+`device/gemm_splitk_parallel.h`, `kernel/gemm_universal.hpp`,
+`kernel/gemv_batched_strided.h`, `kernel/grouped_problem_visitor.h` and
+`kernel/rank_2k_grouped.h`. This is a different census from the flashattn one
+above (21 of 72 common files identical); do not carry either number across
+copies.
+
+- **No `Maca*` type exists in this slice.** Case-sensitive `Maca` count over the
+  92 files is 0. MACA appears only as `mc*` runtime aliases
+  (`device/gemm_universal_base.h:123-178`), `__MACACC_RTC__`
+  (`device/gemm_universal_base.h:39`; `kernel/grouped_problem_visitor.h:427`),
+  `__MACA_ARCH_FEAT_SM90_ALL` (`kernel/sm90_gemm_tma.hpp:226`;
+  `..._warpspecialized.hpp:234`; `..._cooperative.hpp:254`;
+  `..._pingpong.hpp:262`) and MACA comments
+  (`kernel/grouped_problem_visitor.h:72,79`). `__MACA_ARCH__` itself never
+  occurs. The public §1 row "GemmUniversal Maca-layout specialization" has no
+  counterpart here: vendor `kernel/gemm_universal.h` is 698 lines with 0 `Maca`
+  tokens.
+
+**Warp-width census (from the `kThreadCount` declarations).**
+
+| Width | Sites |
+|---|---|
+| `64 * WarpCount::kCount` (9 class sites) | `kernel/gemm.h:70`, `gemm_grouped.h:116`, `gemm_universal.h:106`, `gemm_with_fused_epilogue.h:102` (two-source), `rank_2k_grouped.h:181`, `rank_2k_universal.h:109`, `rank_k_universal.h:94`, `symm_universal.h:109`, `trmm_universal.h:97` |
+| `32 * WarpCount::kCount` (15 files, 18 sites) | `kernel/ell_gemm.h:72,457`, `gemm_array.h:64`, `gemm_batched.h:64`, `gemm_grouped_softmax_mainloop_fusion.h:118`, `gemm_layernorm_mainloop_fusion.h:98`, `gemm_planar_complex.h:81`, `gemm_planar_complex_array.h:81`, `gemm_splitk_parallel.h:64`, `gemm_streamk_with_fused_epilogue.h:105,1291`, `gemm_universal_streamk.h:101`, `gemm_with_fused_epilogue.h:837` (one-source), `gemm_with_k_reduction.h:97`, `sparse_gemm.h:75`, `sparse_gemm_row_broadcast.h:75` |
+
+Every 32-lane class still indexes 64-lane waves: `threadIdx.x % 64` at
+`gemm_array.h:198`, `gemm_batched.h:209`, `ell_gemm.h:238,623`,
+`gemm_splitk_parallel.h:191`, `gemm_streamk_with_fused_epilogue.h:1234,2382`,
+`gemm_universal_streamk.h:1150`, `gemm_with_fused_epilogue.h:520,1240`,
+`sparse_gemm.h:281`, `gemm_planar_complex.h:538`,
+`gemm_layernorm_mainloop_fusion.h:633`, `gemm_with_k_reduction.h:515`,
+`gemm_planar_complex_array.h:470`; several also compute
+`warp_idx = threadIdx.x / 64` (`gemm_splitk_parallel.h:190`,
+`gemm_universal_streamk.h:1149`, `gemm_streamk_with_fused_epilogue.h:1233,2381`).
+StreamK's `BlockStripedReduce<kThreadCount, ...>` is therefore 32-lane-striped
+(`gemm_universal_streamk.h:110`; `gemm_streamk_with_fused_epilogue.h:114,1300`),
+and the warp-id broadcast uses a 32-bit mask on a 64-lane wave:
+`__shfl_sync(0xffffffff, threadIdx.x / 64, 0)` at
+`gemm_universal_streamk.h:1149` and
+`gemm_streamk_with_fused_epilogue.h:1233,2381`. The visitor is 32-lane inside
+64-thread grouped blocks: `kThreadsPerWarp = 32`
+(`grouped_problem_visitor.h:219`), `lane_idx = threadIdx.x % 32` (`:280`),
+all-ones `__shfl_sync` at `:248,255,303,321`, `__shfl_up_sync` at `:296`,
+`__ballot_sync` at `:313`. Gemv row-major uses a 32-wide
+`__shfl_xor_sync(0xFFFFFFFF, ..., 32)` (`kernel/gemv.h:611-612`).
+
+Whether a 32-lane class under-launches (if `Mma::WarpCount` counts 64-thread
+waves) or a 64-lane class over-launches (if it counts 32-thread waves) is
+**open**: it depends on `Mma::WarpCount` semantics, and no launch was compiled
+or run. The surrounding tree fixes `NumThreadsPerWarp = 64`
+(`mctlass/mctlass.h:202`) and divides by it in `canonical_warp_idx()`
+(`:222-235`); if that is authoritative, the 32-lane classes leave half the
+block's threads without a warp tile, and their StreamK reduction stripes are
+half-width.
+
+**Vendor defects and regressions.**
+
+| Defect | FlashMLA locator | Status |
+|---|---|---|
+| `ProblemInfo()` and `ProblemInfo(int,int)` are each defined twice ("Add HOST function for MACA"), once `MCTLASS_DEVICE` and once host-only | `kernel/grouped_problem_visitor.h:69-81` | Possible redefinition if compiled (mxcc-unverified); included by `gemm_grouped_problem_visitor.h:41` and `rank_2k_grouped_problem_visitor.h:168`, but no FlashMLA TU reaches the grouped factories. Also present in public/SDK, so not vendor-only. |
+| `Arguments` value ctor omits `batch_stride_B` | `kernel/rank_2k_universal.h:177`; `kernel/symm_universal.h:177` | Indeterminate member, but this copy's `operator()` never reads `batch_stride_A/B`: the mode branches advance only C/D (`rank_2k_universal.h:528-540`, `:682-692`; `symm_universal.h:618-625`), so the omission is latent state rather than a wrong-address path. F2's cited "usage" lines are the C/D advances. |
+| `ldb(ldb)` self-initialization with no `ldb` parameter | `kernel/rank_k_universal.h:160` | Indeterminate self-read; `Params` maps B to A's stride anyway. |
+| `Arguments::update` self-assigns `ref_A` | `kernel/gemv.h:250`, `:483` | A pointer update is silently ignored. |
+| `SPLIT_K_ENABLED` defined inside both class bodies and never undefined | `kernel/gemm_with_fused_epilogue.h:438`, `:1158` | Macro leaks to the rest of the TU. |
+| `GemmPlanarComplexArray` value ctor reads inherited `mode`/`batch_stride_D` before base construction; default ctor leaves `mode = kGemm` | `kernel/gemm_planar_complex_array.h:185`; default ctor `:146-158`; base members `params_universal_base.h:59,63`; base default `:69-73` | Vendor-lineage regression, **not a compile error**: the mem-initializer is valid C++ but feeds the base from inherited members before they are constructed, so the base gets indeterminate values (R2's reduced case compiled with a warning; not recompiled here). Public/SDK set `mode(GemmUniversalMode::kArray)` at `kernel/gemm_planar_complex_array.h:152,193`. Included by `default_gemm_planar_complex_universal.h:52`, so an external user gets indeterminate base state and defaults to `kGemm` instead of `kArray`. The §1 `GemmPlanarComplexArray` row (P tree) does not describe this copy. |
+
+**Serial split-K fence variance.**
+
+| Explicit `__threadfence()` | FlashMLA locator |
+|---|---|
+| sparse GEMM, after wait and before release | `kernel/sparse_gemm.h:367`, `:390` |
+| SYMM | `kernel/symm_universal.h:661` |
+| TRMM | `kernel/trmm_universal.h:560` |
+| Rank2K | `kernel/rank_2k_universal.h:581`, `:733` |
+| RankK | `kernel/rank_k_universal.h:528` |
+| planar complex, after wait | `kernel/gemm_planar_complex.h:681` |
+
+No explicit fence appears in the classic serial path `kernel/gemm.h:301-372`,
+the primary `kernel/gemm_universal.h:652-688`, or ELL
+`kernel/ell_gemm.h:365-436`; the StreamK and fused-epilogue variants use the
+`Barrier` protocol instead. These nine kernel files are in the 87/92
+vendor-identical set, so the flashattn `8f27984` and McFlashInfer `4d23f89`
+copies carry the same fence sites at the same lines.
+
+**Reachability and 3.x cargo.** No file under FlashMLA `csrc/` outside
+`csrc/mctlass` includes any `mctlass/gemm/device/*` or
+`mctlass/gemm/kernel/*` header (grep returns 0), so the subtree is dormant at
+this pin and every defect above is latent. `kernel/gemm_universal.hpp:68`
+includes only `sm70_gemm.hpp`, and no header includes the four sm90 TMA
+kernels; those files are gated by `__MACA_ARCH_FEAT_SM90_ALL` and
+print-and-return without it (`kernel/sm90_gemm_tma.hpp:226-230` and the three
+warp-specialized variants).
+
+### Vendored McFlashInfer copy (@ 4d23f89)
+
+McFlashInfer vendors an mcTlass tree at
+`/mnt2/kezengxiang/inference/kerenl/McFlashInfer/3rdparty/mcTlass/include/mctlass/gemm`
+(pin `4d23f89fab846c48f40dc096a90fcb2b3ea3e006`; no `version.h`). Deep3 reader
+I1b read the same 92 paths (24 device + 68 kernel, 42,804 lines). Every locator
+here is McFlashInfer-only.
+
+**Census (sha256; re-verified).**
+
+| Comparison | Identical | Changed | Added |
+|---|---|---|---|
+| McFlashInfer vs public `3d125cdd` | 21 | 51 | 20 |
+| McFlashInfer vs SDK 3.8.2.6 | 21 | 51 | 20 |
+| public vs SDK, 72 shared paths | 71 | 1 (`kernel/gemm_grouped.h`, whitespace-only) | 0 |
+
+The 21 identical paths are device `{gemm_grouped, gemm_sparse,
+gemm_splitk_parallel, rank_2k_grouped}` and kernel `{default_gemm_grouped,
+default_gemm_grouped_softmax_mainloop_fusion,
+default_gemm_layernorm_mainloop_fusion,
+default_gemm_planar_complex_universal, default_gemm_sparse,
+default_gemm_splitk_parallel, default_gemv, default_rank_2k_complex,
+default_rank_2k_grouped, default_rank_2k_universal, default_rank_k_universal,
+default_symm_universal, default_trmm_universal, gemm_params,
+gemm_transpose_operands, gemv_batched_strided, rank_2k_transpose_operands}`.
+The 20 added paths are the five device wrappers (`ell_gemm.h`,
+`gemm_sparse_row_broadcast.h`, `gemm_universal_with_broadcast.h`,
+`gemm_universal_streamk_with_broadcast.h`, `gemm_with_k_reduction.h`) and 15
+kernel headers (`default_ell_gemm.h`,
+`default_gemm_sparse_row_broadcast.h`,
+`default_gemm_streamk_with_broadcast.h`, `ell_gemm.h`,
+`gemm_streamk_with_fused_epilogue.h`, `gemm_universal.hpp`,
+`gemm_universal_streamk.h`, `params_universal_base.h`, `sm70_gemm.hpp`, the
+four `sm90_gemm_tma*` kernels, `sm90_tile_scheduler.hpp`,
+`sparse_gemm_row_broadcast.h`). Do not conflate with the FlashMLA census
+(19/53/20): McFlashInfer is public-identical on
+`device/gemm_splitk_parallel.h` and `kernel/gemv_batched_strided.h`, which
+FlashMLA changes; the two vendor copies are otherwise 87/92 byte-identical
+(same five exceptions as the FlashMLA subsection).
+
+- **3.x structural deadness.** `kernel/gemm_universal.hpp:68-73` includes only
+  `sm70_gemm.hpp`; the four `sm90_gemm_tma*` includes are commented out under
+  `// TODO(qili)`, so the four TMA kernels and `sm90_tile_scheduler.hpp` stay
+  outside the include closure. The scheduler embeds NVIDIA GH100 assumptions
+  (`kernel/sm90_tile_scheduler.hpp:156-165`: 8 GPCs, 18 SMs per GPC, 144 SMs).
+  The FlashMLA copy differs here (68-line `gemm_universal.hpp`, `:68` only, no
+  commented block), so this locator does not transfer.
+- **Live grouped path.** `include/flashinfer/gemm/group_gemm.cuh:62-101`
+  instantiates `DefaultGemmGrouped<DType, RowMajor, WEIGHT_LAYOUT, Sm80,
+  128x128x32, 64x64x32, 16x8x16,
+  LinearCombination<DType,8,float,float>,
+  GemmBatchedIdentityThreadblockSwizzle, NUM_STAGES>`, picking 4 stages when
+  `smem_limit_per_sm >= 147968` else 2 (`:39-46`), then builds
+  `device::GemmGrouped` with `threadblock_count=4` and calls
+  `initialize(args, nullptr, stream)` / `run(stream)` (`:87-101`). Kernel
+  `kernel/gemm_grouped.h:116` launches `64 * WarpCount::kCount` threads while
+  the visitor keeps 32-lane groups
+  (`kernel/grouped_problem_visitor.h:219`, `:248`, `:255`, `:296`, `:303`,
+  `:313`). Whether one 64-lane hardware warp executes two 32-lane visitor
+  groups correctly is **open** (no run record).
+- **No public/SDK Maca mainloop specialization.** Vendor
+  `kernel/gemm_universal.h` is 698 lines with 0 `Maca` tokens; the public/SDK
+  file is 1378 lines and specializes on `Maca*Multiplicand` layouts (the §1
+  row above). The live grouped path therefore uses generic threadblock mainloop
+  templates plus warp-level Maca iterators, not the public/SDK Maca mainloop.
+- **Line-level defects shared with FlashMLA.** The five defect rows in the
+  FlashMLA table above also hold at the same lines here (re-opened at the
+  McFlashInfer pin), including the row in `grouped_problem_visitor.h`, which is
+  one of the files that differs between the vendor copies: duplicate ctors
+  `kernel/grouped_problem_visitor.h:69-81`; missing `batch_stride_B`
+  `kernel/rank_2k_universal.h:177` and `kernel/symm_universal.h:177`;
+  self-`ldb` `kernel/rank_k_universal.h:160`; Gemv self-assign
+  `kernel/gemv.h:250,483`; `SPLIT_K_ENABLED`
+  `kernel/gemm_with_fused_epilogue.h:438,1158`. The planar-complex-array
+  regression is also present at `kernel/gemm_planar_complex_array.h:185`.
+- **Compilability and runtime reach.** `include/flashinfer/cutlass_utils.cuh:30-43`
+  includes `kernel/gemm_universal.hpp` and eight `mctlass/util/*` headers
+  (`:36-43`); the vendor tree has no `mctlass/util/` and SDK 3.8.2.6 has no
+  `util/packed_stride.hpp`, so the pinned TU cannot compile from the repo roots
+  alone (source-reported; no build). `flashinfer/gemm.py:536-591` dispatches
+  only `sm90` and `sm80` (per-segment `torch.mm`), so the mcTlass group-GEMM
+  path is runtime-unreached in the main Python API. Device-side arity traps for
+  this copy are listed in `api-mctlass-device-gemm`.
+
 ## 10. Evidence locators
 
 - Public tree: `/mnt2/kezengxiang/inference/kerenl/mcTlass/include/mctlass/gemm/kernel/`
   (53 files) and `.../gemm/thread/` (4 files), commit
   `3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d`.
+- flashattn vendored tree: `.../flashattn/csrc/mctlass/include/mctlass/gemm/kernel/`
+  (68 files: 61 `.h` + 7 `.hpp`) and `.../gemm/device/` (24 `.h`), pin
+  `8f279843ce18cb5c1c9e695267e28060d0b6273c`; 42,804 lines over the 92
+  device+kernel files. Flashattn-only locators in §9 refer to this tree.
+- FlashMLA vendored tree: `.../FlashMLA/csrc/mctlass/include/mctlass/gemm/kernel/`
+  (68 files: 61 `.h` + 7 `.hpp`) and `.../gemm/device/` (24 `.h`), pin
+  `b246af19465084b1a97d4de480c3ea0c1b356e4c`; 42,785 lines over the 92
+  device+kernel files. FlashMLA-only locators in §9 refer to this tree.
+- McFlashInfer vendored tree:
+  `.../McFlashInfer/3rdparty/mcTlass/include/mctlass/gemm/kernel/` (68 files:
+  61 `.h` + 7 `.hpp`) and `.../gemm/device/` (24 `.h`), pin
+  `4d23f89fab846c48f40dc096a90fcb2b3ea3e006`; 42,804 lines over the 92
+  device+kernel files. McFlashInfer-only locators in §9 refer to this tree.
 - SDK tree: `/opt/maca/include/mctlass/gemm/kernel/` (69 files) and
   `.../gemm/thread/` (4 files), MCTLASS 2.10.0, MACA 3.8.2.6.
 - Device mappings: `/opt/maca/include/mctlass/gemm/device/gemm.h:264`,

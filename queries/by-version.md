@@ -44,6 +44,7 @@ Version-sensitive knowledge. A page is only valid within the recorded range.
 - page: [`wiki/api/mctlass-gemm-kernel-catalog.md`](../wiki/api/mctlass-gemm-kernel-catalog.md)
 - page: [`wiki/api/mctlass-threadblock-catalog.md`](../wiki/api/mctlass-threadblock-catalog.md)
 - page: [`wiki/api/mctlass-warp-policy-catalog.md`](../wiki/api/mctlass-warp-policy-catalog.md)
+- page: [`wiki/api/mctlass-cute-layer.md`](../wiki/api/mctlass-cute-layer.md)
 - page: [`wiki/patterns/silent-no-launch.md`](../wiki/patterns/silent-no-launch.md)
 
 ## `vs-mctlassex-0.1.1` (maca)
@@ -55,6 +56,7 @@ Version-sensitive knowledge. A page is only valid within the recorded range.
 - page: [`wiki/api/mctlass-ex-scaled-gemm.md`](../wiki/api/mctlass-ex-scaled-gemm.md)
 - page: [`wiki/api/mctlass-ex-contiguous-grouped-gemm.md`](../wiki/api/mctlass-ex-contiguous-grouped-gemm.md)
 - page: [`wiki/api/mctlass-ex-hc-prenorm-gemm.md`](../wiki/api/mctlass-ex-hc-prenorm-gemm.md)
+- page: [`wiki/patterns/silent-wrong-answer.md`](../wiki/patterns/silent-wrong-answer.md)
 
 ## `vs-mxcc-1.0.0-target` (mxcc)
 

@@ -327,15 +327,30 @@ __global__ void flash_fwd_kernel(mcFlashAttn::Flash_fwd_params params,
 
 Both the template branch and the preprocessor guard must match; selecting
 `Arch::xcore1500` in a `__MACA_ARCH__ == 1000` compilation produces an empty
-kernel body.
+`__global__` body. This is reachable because `flash_fwd_global.h:5-21` and
+`flash_bwd_global.h:5-20` include both arch kernel trees; only CMake's
+per-target `--offload-arch` (`CMakeLists.txt:176-190`) keeps a wrongly
+compiled TU from instantiating an empty kernel (silent no-launch).
 
 `kernel_traits.h` supplies `MACA_16x16x16_F32F16F16F32`,
 `MACA_16x16x32_F32F16F16F32` (and BF16 equivalents), `MACA_LDS_TRANS_4X16`
 copy atoms, `MACA_CP_ASYNC_CACHEGLOBAL` loads, and int8 dequant copy atoms.
-The generator emits per-head-dim translation units: 284 xcore1000 and 158
-xcore1500 full-kernel `.cpp` files, plus run-flash templates. Coverage must be
-read from the generated full-kernel set, not from the dedicated per-hdim
-headers:
+At `8f279843` the generator's checked-in full-kernel set is 442 translation
+units (284 xcore1000 + 158 xcore1500; 426,608 lines) containing 25,056
+explicit global-kernel instantiations: fwd 10,168 (x1000 6,888 / x1500 3,280),
+split 9,344 (5,952 / 3,392) and bwd 5,544 (3,432 / 2,112). The audit's
+normalized trait/dtype/arch tuple parse found no duplicates. Forward
+full-kernel names follow
+`flash_fwd_hdimqk{H}_hdimv{V}_m{M}n{N}_{warps}wave_{IQR}_{SQK}_{dtype}_{flag}_sm80.cpp`;
+bwd full-kernel names omit the IQR/SQK pair, split full-kernel names add the
+scenario tokens (`causal`, `Is_local`, `dropout`), and launch-wrapper names
+omit `{warps}wave`. Every full-kernel TU has exactly four includes
+(`flash_parameter.h`, `flash_{fwd,fwd_split,bwd}_global.h`,
+`kernel_traits.h`, `<mctlass/numeric_types.h>`) followed by one or more
+`template __global__ void flash_*_kernel<...>` definitions (e.g.
+`tools/generator/full_kernels/xcore1000/fwd/flash_fwd_hdimqk128_hdimv128_m128n32_4wave_True_True_bf16_dropout_sm80.cpp:5-25`).
+Coverage must be read from the generated full-kernel set, not from the
+dedicated per-hdim headers:
 
 - xcore1000 fwd and split: D in {32, 64, 96, 128, 160, 192, 256, 512};
   fwd additionally wires qk=192/v=128. Split excludes the asymmetric pair.
@@ -348,6 +363,29 @@ The dedicated headers (`flash_fwd_kernel_hdim64.h`, `flash_fwd_kernel_k32.h`,
 ...) cover subsets of these tiles; a missing dedicated header does not mean the
 dimension is unsupported. The bwd path is a sequence of preprocess, dot-do-o,
 clear, main dq/dk/dv, and convert kernels.
+
+### Generated wrappers and dispatch coverage (`8f279843`)
+
+`tools/generator/run_flash_template` holds 148 launch-wrapper TUs (x1000 fwd
+42 / split 28 / bwd 26; x1500 20 / 16 / 16). Each wrapper TU sees only the
+kernel declarations in `flash_attn_global.h:5-12` and explicitly instantiates one
+`Xcore{1000,1500}::run_flash_{fwd,splitkv_fwd,bwd}_template<...>` (e.g.
+`run_flash_template/xcore1000/fwd/flash_fwd_hdimqk128_hdimv128_m128n64_fp16_True_True_sm80.cpp:12-21`);
+the kernel bodies come from the full-kernel TUs, so the two generated sets
+must match at link. The default dispatch in `flash_fwd_dispatch_template.h` /
+`flash_bwd_dispatch_template.h` references about 100 concrete specializations:
+38 dense fwd, 32 split and 30-32 bwd. The audit reports 100 live / 48
+unreferenced; a direct call-site re-count gives 102 / 46, because one x1500
+bwd tile counted as extra (two dtype TUs) is in fact referenced. The
+unreferenced wrappers are overwhelmingly x1000: representative extras are
+x1000 fwd 128/m128n64, 128/m128n32 and 96/m64n64; split 128/m64n32,
+256/m64n32 and 64/m16n16; bwd 128/32x128, 96/16x64 and 64/16x128. The
+`__USE_128_32x32` bwd arm
+(`flash_bwd_dispatch_template.h:172-179`) instantiates the 128/32x32 tile for
+both dtypes, but no generated wrapper or full-kernel TU exists for it and
+`setup.py:202` leaves the macro commented out, so enabling it fails at link;
+the x1000 kernel hub also has no 32x32 branch
+(`xcore1000/flash_bwd_kernel.h:759-763`).
 
 ### Kernel map (header-derived, `8f279843`)
 
@@ -365,6 +403,32 @@ vendored `csrc/mctlass` is a CuTe-era bundle (546 files, 475 mctlass + 71
 cute paths, the same 151-file addition set as the other consumer vendors),
 not public 2.20.2 and not SDK 3.8.2.6; it is wired via
 `CMakeLists.txt:152` and `setup.py:221`.
+
+**Vendored-tree identity and reachability (source-read, no runtime).** The
+audited `csrc/mctlass` at `8f279843` is an SDK-2.10-lineage fork with 475
+mctlass + 71 cute headers and no `version.h`; it is neither public 2.20.2 nor
+SDK 3.8.2.6. In the 69-file root/arch/detail/platform slice, 61/69 files are
+byte-identical to FlashMLA's `b246af1` copy; the 8 deltas are seven
+comment-only files plus one behavioral change at `numeric_conversion.h:471`,
+which enables `__builtin_mxc_cvt_f32tobf16_fast` for
+`__MACA_ARCH__ == 1500 || 1600` (FlashMLA enables it for 1500 only). In the
+55-file transform/reduction/thread/pipeline slice, 54/55 are identical to
+FlashMLA (only `thread/matrix.h` differs).
+
+Direct includes over `csrc/flash_attn` are five headers: `mctlass/mctlass.h`,
+`numeric_types.h`, `array.h`, `numeric_conversion.h`, `layout/layout.h`.
+`utils/utils.h:489-527`
+(`convert_type` / `CONVERT_TENSOR_TYPE`) drives float->half/bf16
+`NumericArrayConverter`; no `mctlass::arch::Mma`, barrier, tensor, matrix or
+`uint128_t` symbol is referenced from `csrc/flash_attn`, so those vendored
+defects are latent.
+
+CMake builds both `xcore1000` and `xcore1500` (`CMakeLists.txt:176-184`), and
+the converter guard is arch-dependent: xcore1000 uses software RNE
+(`static_cast<bfloat16_t>(s)` -> `bfloat16_t(float)`), while xcore1500 uses the
+fast builtin. Whether the two roundings agree (ties, NaN/Inf) is unverified;
+no device run was made. Do not carry public/SDK line numbers into these
+claims.
 
 Backward `run_mha_bwd_dispatch<D,arch>` fixes the traits; the arch kernel
 then maps D to one family:
@@ -386,7 +450,9 @@ then maps D to one family:
 | xcore1500 | 192/256 | 192/128:32,64,4; 192/192:64,64,8; 256:32,32,4 | `flash_bwd_kernel_k64_xcore1500.h` | `:75-79,123-131` |
 
 Generated-only tiles (compiled but not selected by `run_mha_bwd`) are
-64/16x128, 96/16x64 and 128/32x128. The forward hub routes by D at
+64/16x128, 96/16x64, 128/32x128, 192/128 32x32 4wave and 192/192 32x64 8wave
+(dispatch selects 32x64 8wave only for V=128 and 32x32 4wave for V=192). The
+forward hub routes by D at
 `xcore1000/flash_fwd_kernel.h:606-691`: 96 -> `k64_tail_32` (`:619-623`),
 hdim192 qk192/v128 -> `k64_opt` (`:631-637`), 512 -> `k256` (`:680-685`).
 The xcore1500 hubs are `xcore1500/flash_fwd_kernel.h:46-59` and
@@ -412,9 +478,12 @@ dim, page/dequant state and blockM in
 hdim128 with `seqlen_q <= 32`, which uses 16x32x1
 (`flash_fwd_dispatch_template.h:190-207`), and rejects hdim512 at dispatch
 (`:307-310`). The Python default uses
-blockM64 for hdim128, so the blockM128 dense/split files are reachable only
-through the generated tuning map
-(`tools/generator/kernel_impl_template.py:306-307,330-337`).
+blockM64 for hdim128, so the blockM128 dense/split files are nominally
+referenced only by the orphaned generated maps (dense entries
+`tools/generator/kernel_impl_template.py:266-271`; split entries
+`:306-307,316-317`; lines 330-337 are hdim256). The
+`tools/generator/out/{fwd,fwd_split,bwd}_map.cpp` files include an absent
+`kernel_scheduler.h` and are not referenced by any build or source glob.
 
 McFlashInfer compiles through JIT/AOT flags `-DUSE_MACA`,
 `-D__FAST_HALF_CVT__`, `-mllvm -metaxgpu-disable-bsm-offset=0`, and both
@@ -497,6 +566,21 @@ memory cap (FlashMLA traits) and narrower checked-in fwd/bwd sets.
 - Because no test was run, page-level `correctness_status` is `unverified`,
   with the McFlashInfer prefill variant marked `partial` for having a test
   source.
+- **Sink is counted once per row (source-verified).** Non-split softmax seeds
+  `row_max` with `sink/softmax_scale` and adds `exp(sink)` to the denominator
+  and LSE (`feature/softmax.h:185-193,494-500,544-550`); split main kernels
+  set `has_sink = !Split && s_aux_ptr != nullptr`
+  (`xcore1000/flash_fwd_split_kernel_k64.h:388,995`;
+  `flash_fwd_split_kernel_hdim64.h:423`), and the combine adds `exp(sink)`
+  once (`flash_fwd_split_combine_kernel.h:116-136`). The `exp`/`log` base and
+  the `sink * log2(e) / softmax_scale_log2` seeding put sink in the
+  natural-log scaled-logit domain, matching the split LSE. The unpadded-LSE/GQA
+  head-index formula (`:122-130`) remains unverified.
+- **Causal ALiBi is softmax-invariant in the omitted row term
+  (source-verified).** The causal path adds only `alibi_slope * col_idx`
+  (`feature/alibi.h:43-55`); the row-dependent part of the bias is constant
+  per row and cancels in softmax. The non-causal path uses
+  `abs(row + max_seqlen_k - max_seqlen_q - col_idx)` (`:56-70`).
 
 Boundary cases to cover before trusting either path: causal boundary tiles,
 local-window edges, varlen with zero-length sequences, paged last-page length,
@@ -543,7 +627,8 @@ passing correctness run and a benchmark run.
   installed wheel `2.6.3+metax` are three different labels.
 - **`kernel_traits_sm90.h` is dead NVIDIA code** for the xcore kernels: it
   includes `cutlass/cutlass.h`, which is not in the vendored tree.
-- **`sage_attn` submodule is absent**, although README/CMake reference it.
+- **`sage_attn` submodule is absent**; only `README_MX.md:70` references it
+  (no CMake reference).
 - **McFlashInfer tests and benchmarks are unwired** (no CMake in the fork), and
   the README says JIT is unstable; AOT is the supported path.
 - **McFlashInfer keeps NVIDIA SM80/SM90 paths** (`*_sm90*`, `mla_hopper.cuh`,
@@ -556,6 +641,53 @@ passing correctness run and a benchmark run.
   (`:307-310`), while the API accepts `head_size<=512`; `out`/`lse` stay
   uninitialized. Check the return path, not just the launch. See
   `pattern-silent-no-launch` and `pattern-arch-gated-kernel`.
+- **Split-KV `num_splits=0` is not a heuristic at `8f279843`**: `run_mha_fwd`
+  selects the split kernel for `params.num_splits > 1 || force_split_kernel`
+  (`flash_run/run_mha_fwd.cpp:10-14`), while the Python doc says 0 means
+  "heuristic" (`flash_attn/flash_attn_interface.py:1617-1619`). The dense
+  Python API passes 0 (`flash_api/flash_api_fwd.cpp:228,245`), and two
+  hardcoded dense shapes set `force_split_kernel` while `num_splits` stays 0
+  (`:228-234`). In the main `mha_fwd_kvcache` overload the caller's
+  `num_splits` is stored and split is forced for `k_`/`cache_batch_idx`/paged
+  KV (`flash_api/flash_api_fwd_kvcache.cpp:281-282`); the dequant overload
+  (`:303-324`) accepts `num_splits` but never stores it, so the memset default
+  0 reaches its forced-split launch (`:447,588`;
+  `flash_api/flash_parameter_utils.cpp:40`). Because `force_split_kernel`
+  overrides the `num_splits<=1` test, the split branch is selected, and
+  `flash_fwd_splitkv_compute_grid_dim` sets grid y to 0 for block_type 2
+  (`flash_run/flash_performance_mode.cpp:169-214`). MACA zero-grid semantics
+  are unverified, and whether production exercises this path is unknown.
+- **Split-KV `num_splits>1` has no accumulator allocation in the Python
+  path**: `malloc_accum_by_numsplits`, `compute_params_numsplits` and
+  `update_params_numsplits` have no call sites
+  (`flash_api/flash_splitkv.cpp:66,121,167`), and `set_params_splitkv` is
+  definition-only in the C API
+  (`capi/src/flash_parameter_utils.cpp:305`); `set_params_fprop` memsets the
+  params struct (`flash_api/flash_parameter_utils.cpp:40`). The Split kernel
+  therefore writes null `oaccum_ptr`/`softmax_lseaccum_ptr`
+  (`fwd_kernel/xcore1000/flash_fwd_split_kernel.h:90-93`;
+  `fwd_kernel/xcore1500/flash_fwd_split_kernel_k32_xcore1500.h:73-76` and
+  `..._k64_xcore1500.h:80-83`). Only a C-API kvcache path supplies caller
+  buffers (`capi/src/flash_set_fwd_kvcache_parameter.cpp:199-200`); the dense
+  C-API `set_params_splitkv` would reject `num_splits>1` if called
+  (`capi/src/flash_parameter_utils.cpp:317-327`). Source-read; runtime
+  consequence pending.
+- **xcore1500 split-KV append+rotary never loads Q**: with
+  `Append_KV && rotary_dim != 0`, the Q copy/rotary branch is commented out in
+  `fwd_kernel/xcore1500/flash_fwd_split_kernel_k64_xcore1500.h:338-369` and
+  its duplicate decode kernel (`:1008-1041`); the k32 file comments out K-new
+  rotary (`:300-318`) and the Q rotary copy (`:368-378`, branch at `:340`)
+  while still building cos/sin (`:345-367`). The API accepts rotary only with
+  `k_` and head_dim 64/128
+  (`flash_api/flash_api_fwd_kvcache.cpp:222-247`), and `k_` forces split, so
+  xcore1500 hdim64/128 append+rotary is reachable and runs with Q
+  uninitialized/unrotated (K is rotated correctly for hdim64/128 via the k64
+  file). The xcore1000 counterparts are active
+  (`fwd_kernel/xcore1000/flash_fwd_split_kernel_k32.h:285,293,351,356`;
+  `..._k64.h:286,294,351,356`; `..._hdim64.h:288,296,357,362`;
+  `..._hdim128_kBlockMsmall.h:286,294,355,360`); the map-only hdim128
+  kBlockM128 file has no rotary copy at all (`:275-326`). Source-verified;
+  runtime unverified.
 - **Single-project builds force the arch and ignore `params.arch`**:
   `-DXCORE1000`/`-DXCORE1500` select `ARCH_SWITCH_XCORE1000/1500`
   (`static_switch.h:285-290, 307-317`); there is no device-architecture check.
@@ -565,8 +697,9 @@ passing correctness run and a benchmark run.
   head_size_q` pairs are accepted by the API and dispatch a V tile of Q width.
 - **Several bwd variants are compiled but unreachable**: `hdim64_64x64_8waves.h`
   is included and never called (`xcore1000/flash_bwd_kernel.h:23`),
-  `hdim128_QdO_ldg4x4.h` has no include, and 128/32x128 plus 96/16x64 are
-  generated but not selected by `run_mha_bwd`. A 128/32x32 build selected with
+  `hdim128_QdO_ldg4x4.h` has no include, and 128/32x128, 96/16x64,
+  192/128 32x32 4wave plus 192/192 32x64 8wave are generated but not selected
+  by `run_mha_bwd`. A 128/32x32 build selected with
   `__USE_128_32x32` (`flash_bwd_dispatch_template.h:172-178`) falls through the
   xcore1000 128 branch with no kernel call (`xcore1000/flash_bwd_kernel.h:759-763`).
 - **hdim256 disables attn-mask merge by type error**:
@@ -579,10 +712,26 @@ passing correctness run and a benchmark run.
   `flash_bwd_launch_template.h:26-38` wraps them, but no host path launches
   either. `convert_dKV` also indexes dV with the Q head dim, so it is unsafe
   for the 192/128 asymmetric pair if re-enabled.
-- **dropout has dead/broken overloads**: `feature/dropout.h:68-70` uses an
-  uninitialized `uint32_t mask` in the 16-bit path while the only writing asm
-  is commented out. The `AtomLayoutNS==8` branch (`:237-243`) tests
-  `wave_col==4` in two arms and leaves `wave_col==2` unhandled.
+- **hdim512 dense-fwd dropout flips the sign of dropped P entries**: in
+  `fwd_kernel/xcore1000/flash_fwd_kernel_k256.h` the masking loop applies
+  dropout with `encode=false` (`:356`), but the non-masking loop applies
+  `encode=true` (`:495`) immediately before `gemm_rs` (`:498`); only the
+  `Return_softmax` copy at `:488` should sign-encode. Dropped entries become
+  `-p`, so hdim512 + dropout is wrong whenever the non-masking loop runs.
+  Other fwd families use `encode=false` (`flash_fwd_kernel_k64.h:346,438,520`;
+  `flash_fwd_kernel_hdim64.h:362`). Reachable: the API accepts head_dim<=512
+  (`flash_api/flash_api_fwd.cpp:65`) and the fwd hub routes D=512 to k256
+  (`xcore1000/flash_fwd_kernel.h:680-685`). High-confidence source bug; no
+  runtime test in-tree.
+- **dropout's `apply_dropout` is dead and the `AtomLayoutNS==8` arm is
+  latent**: `Dropout::apply_dropout` (`feature/dropout.h:25-90`) has no call
+  sites; its 16-bit fast path declares `uint32_t mask` (`:68`) and uses it
+  (`:70`) with the only writing asm commented out (`:69`). The malformed
+  `AtomLayoutNS==8` arm of `mc_apply_dropout` (`:225-249`, tests `wave_col==4`
+  twice and leaves `wave_col==2` unhandled) is not reachable from shipped
+  traits: the largest `AtomLayoutNS` is 4 (x1000 bwd 128/32x128, 8 warps /
+  AtomLayoutMSdP 2), and default-live tiles use 1-2. Neither is a live fwd
+  bug.
 - **local-window + attn_mask is accepted but ignored**: the API rejects
   causal+mask (`flash_api/flash_parameter_utils.cpp:339`) but not local+mask;
   both launch macros enable `Has_attn_mask` only for

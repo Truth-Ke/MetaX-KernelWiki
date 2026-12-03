@@ -11,7 +11,7 @@ dtypes: [int8, fp8, bf16, int4]
 languages: [mctlass-cpp, python]
 tags: [mctlass, mctlass-ex, grouped-gemm, masked-grouped-gemm, int8, fp8, kernel-selection, api-contract]
 confidence: verified
-evidence_basis: "Installed SDK 3.8.2.6 masked kernel/device headers and the prebuilt mctlassEx 0.1.1 pybind are the primary evidence. The wheel's kernel instantiations are binary-only, so header-verified behavior is not proof of the shipped dispatch. The mcoplib masked configuration is unbuilt at HEAD."
+evidence_basis: "Installed SDK 3.8.2.6 masked kernel/device headers and the prebuilt mctlassEx 0.1.1 pybind are the primary evidence. The wheel's kernel instantiations are binary-only, so header-verified behavior is not proof of the shipped dispatch. The mcoplib masked configuration is unbuilt at HEAD; SGLang is a live Python consumer of the masked API via MaskedGroupedGEMM, while SGLang's direct entrypoint branches are dead at the pin."
 reproducibility: snippet
 aliases: [MaskedGroupedGEMM, masked_group_gemm, MacaMaskedGroupedGemm]
 constraints:
@@ -23,9 +23,11 @@ constraints:
   - "The type_b/type_a == 'fp8' test in MaskedGroupedGEMM.py:102 is unreachable (dtype_to_string returns float8_e4m3fn for torch FP8), so mctlass_fp8_blockwise_masked_group_gemm is never called by this wrapper."
   - "avg_mask, num_blocks and signal have no member in the SDK MacaMaskedGroupedGemm::Arguments/Params; they exist only on the pybind/C-API surface."
   - "The SDK per-shape masked Mma fuses scale/bias/store itself; the kernel-level Epilogue object is constructed but never called (the epilogue call is commented out)."
+  - "Consumer reachability (SGLang `5e6ce8f9`): live direct call in `deep_gemm.py:496-616` (`_run_masked_int8_int4_gemm`: bf16 A bitcast to int8, w13/w2 `quint4x2`, `A_packed=True`, `scale_b` only, optional SBO). Dead at the pin: `entrypoint.py:168-213` clamp/overlap branches (their only caller, `_run_masked_gemm_mx`, is never dispatched; the clamp block is commented at `deep_gemm.py:1328-1330`) and `ep_moe_kernels.py:2841-2868` (imported, never called). `ep_moe_kernels.py:30-31` imports both masked/contiguous classes and mcoplib unconditionally at module load."
 related: [kernel-grouped-gemm, kernel-moe, api-mctlass-ex-contiguous-grouped-gemm, api-mctlass-ex-linear-combination-scale, technique-fine-grained-quantization]
-sources: [sdk-maca-3-8-2-6, doc-mcoplib-gemm-tn-configure, doc-mcoplib-code-structure, repo-vllm-metax-release-notes, repo-mctlass-readme-mx]
+sources: [sdk-maca-3-8-2-6, doc-mcoplib-gemm-tn-configure, doc-mcoplib-code-structure, repo-vllm-metax-release-notes, repo-mctlass-readme-mx, repo-sglang-mctlass]
 version_sensitive: vs-mctlassex-0.1.1
+notes: "C550 package-scope is family-inherited (same XCORE 1.0 / xcore1000); no C550 test exists, so do not present it as verified. C600/xcore1500 code is compiled but untested."
 contracts:
   - contract_id: masked-grouped-gemm-api
     operator: masked-grouped-gemm
@@ -225,8 +227,9 @@ The per-shape Mma does the epilogue itself (`:644-744`):
   (wave%2)*64` (`:693-698`), i.e. `scale_b` is `[n_group][N]` fp32.
 - `out[i] = output_op(accum_i, v_scale_b, frag_scale_a[i], v_bias, v_azp_adj,
   s_azp[i])` (`:725-732`). `v_bias` and `v_azp_adj` are declared but never
-  loaded (`:680-685`); `mctlass::Array` has a non-initializing default ctor
-  (`mctlass/array.h:354`), so the 6-argument
+  loaded (`:680-685`); `mctlass::Array` has no user-provided default ctor here
+  (the `Array(){}` at `mctlass/array.h:354` is inside `#if 0`), so
+  default-initialization leaves the fragment uninitialized, and the 6-argument
   `MacaLinearCombinationScale::operator()` (which always converts and adds
   `bias`, `epilogue/thread/maca_linear_combination_scale.h:142-193`) reads
   uninitialized values. This is a header-level defect.
@@ -265,10 +268,13 @@ the pybind from tensor shapes, which cannot be checked here.
 - Blockwise (`:90-114`): gated only on `type_c == "bfloat16"`. A blockwise call
   with a non-bf16 C falls out of the whole `if/elif` and returns `None`
   silently. Missing `scale_a`/`scale_b` keys raise `KeyError` before launch.
-- `type_b == "fp8" and type_a == "fp8"` (`:102`) is dead: `dtype_to_string`
-  (`:51-54`) returns `float8_e4m3fn` for torch FP8. Every fp8 blockwise call
-  therefore takes `mctlass_blockwise_masked_group_gemm` (`:109-113`), and
-  `mctlass_fp8_blockwise_masked_group_gemm` is unreachable from Python.
+- `type_b == "fp8" and type_a == "fp8"` (`:102`) is dead through
+  `MaskedGroupedGEMM.__call__`: `dtype_to_string` (`:51-54`) returns
+  `float8_e4m3fn` for torch FP8, not `fp8`. The pybind method itself is
+  exposed on `mctlassExInternalHandleWrapper`, but every fp8 blockwise call
+  through this wrapper takes `mctlass_blockwise_masked_group_gemm`
+  (`:109-113`), so `mctlass_fp8_blockwise_masked_group_gemm` is unreachable
+  from `__call__`.
 - Int8 (`:115-138`): requires A int8, B int8 **or quint4x2**, C bf16.
   `A_packed`/`B_packed` replace the corresponding scale with `None`;
   `single_batch_overlap` forwards `config["signal"]`, otherwise `None`;
@@ -364,9 +370,77 @@ the pybind from tensor shapes, which cannot be checked here.
   `MacaLinearCombinationScale<int32_t,4,float,bf16,ScaleAvBv>` config
   (`:20-23, :68-95`). `grep -rl gemm_tn_configure` over the repo returns
   nothing: **zero includers, dead**.
-- The masked Python API has no consumer anywhere in `mcoplib` or
-  `vLLM-metax` (grep for `MaskedGroupedGEMM` / `mctlass_masked_group_gemm`).
-  Its only live artifact is the prebuilt `mctlassEx` wheel.
+- The masked Python API has no direct consumer in `mcoplib` or `vLLM-metax`
+  at the cited pins. vLLM reaches it indirectly:
+  `vllm_metax/model_executor/layers/fused_moe/experts/batched_w4a8_deep_gemm_moe.py:15`
+  imports `m_grouped_gemm_int8_int4_bf16_nt_masked` from `deep_gemm` and calls
+  it with `backend="mctlassEx"` at `:119-126` and `:146-153`. The installed lab
+  deep_gemm (`0.2.0+maca0.4.10.4`) does not export that int8xint4 symbol; it
+  only exposes `m_grouped_gemm_int8_int8_bf16_nt_masked`, whose mctlassEx
+  backend calls `mctlassExHandleWrapper().mctlass_masked_group_gemm`
+  (`int8_gemm.py:36-91`). vLLM pins `deep_gemm==0.5.0+maca...`
+  (`requirements/maca_private.txt:38`), so the indirect reachability is
+  unverified. The live direct consumer is SGLang's Python call below; mcoplib
+  contributes only the unbuilt configuration above.
+
+## Consumer reachability (SGLang, pinned `5e6ce8f9`)
+
+SGLang is a Python consumer of `MaskedGroupedGEMM`; the earlier "no consumer"
+statement covered only mcoplib and vLLM-MetaX and is corrected here.
+
+**Live.**
+
+- `deep_gemm.py:496-616` `_run_masked_int8_int4_gemm`, reached from `run()` at
+  `:411-419` when `use_int4_w4a8` and the expert layout is masked. It requires
+  SiLU and MACA, hidden bf16, w13/w2 `quint4x2`, and both scales non-None. Up
+  GEMM: `gemm([max_tokens, gateup_width, w13.shape[-1]*2],
+  hidden.view(int8), w13, gateup_out, masked_m, A_packed=True,
+  scale_b=w13_scale)`. Down GEMM after `silu_and_mul_masked` (mcoplib,
+  `ep_moe_kernels.py:3384-3400`) uses the same shape rule:
+  `[max_tokens, output_width, w2.shape[-1]*2]` with
+  `down_input.view(int8), A_packed=True, scale_b=w2_scale` (`:577-585`); it
+  asserts `w2.shape[2]*2 == gateup_width//2` (`:553-557`). The optional SBO
+  variant (`:586-608`) adds `signal`, `single_batch_overlap=True` and
+  `num_blocks` (env `MX_MASKED_INT8_INT4_GEMM_NUM_BLOCKS`, else the SM count),
+  records `start_event`, and sets `meta_overlap_args` `block_m=128`,
+  `threshold=ceil(output_width/128)` (`:610-613`).
+- Scale_a is omitted on both live calls because bf16 A is bitcast to int8, and
+  the up GEMM asks for K = packed-weight bytes*2 while B's last dim is K/2; the
+  down GEMM does the same on the mcoplib padded bf16 buffer
+  (`deep_gemm.py:539-550,577-608`; `ep_moe_kernels.py:3384-3400`).
+
+**Dead at the pin.**
+
+- `entrypoint.py:168-187` (clamp branch) calls
+  `mctlassExHandleWrapper().mctlass_masked_group_gemm(lhs_data, rhs_data, out,
+  lhs_scales, rhs_scales, masked_m, stream)` (7 args, returns None), and
+  `:194-213` (overlap branch) calls `MaskedGroupedGEMM()` with
+  `A_packed=True, B_packed=False, scale_b=rhs[1], signal,
+  single_batch_overlap=True, num_blocks`. Their only caller family is
+  `_run_masked_gemm_mx` (`deep_gemm.py:1269-1348`), which no dispatch site
+  reaches: `run()` at `:403-441` calls `_run_masked_int8_gemm`,
+  `_run_masked_gemm_mx_fp4` or `_run_masked_gemm`. The clamp call is also
+  commented out at `deep_gemm.py:1328-1330`.
+- `ep_moe_kernels.py:2841-2868` `m_grouped_gemm_nt_masked` is imported by
+  `srt/layers/moe/ep_moe/layer.py:10` but has no in-repo call site. It
+  quantizes A, concatenates int8 values with packed fp32 scale bytes on K
+  (`:2855-2858`), and calls
+  `MaskedGroupedGEMM()([m,n,k], A_packed, b, c, masked_m,
+  scale_b=scale_b, A_packed=True, B_packed=False)`.
+
+**Two `A_packed=True` layouts.** (a) int8 values plus packed scale bytes
+concatenated on K (`ep_moe_kernels.py:2855-2858`). (b) a bf16 carrier bitcast
+to int8, or the mcoplib padded bf16 buffer bitcast to int8, with K =
+packed-weight bytes*2 (`deep_gemm.py:539-550,577-608`). The call shapes are
+verified; the exact byte interpretation is defined inside the pybind/C++ and
+remains an open question.
+
+**Import trap.** `ep_moe_kernels.py:30-31` imports `MaskedGroupedGEMM`,
+`ContinuousGroupedGEMM` and `mcoplib` unconditionally at module load, with no
+platform gate; module-scope importers include
+`srt/layers/moe/token_dispatcher/deepep.py:45`,
+`srt/layers/moe/ep_moe/layer.py:8` and
+`srt/layers/moe/cutlass_w4a8_moe.py:25`.
 
 ## Evidence locators
 
@@ -384,6 +458,9 @@ the pybind from tensor shapes, which cannot be checked here.
 - `/opt/maca/include/mctlass/epilogue/threadblock/maca_default_epilogue_tensor_op.h:149-181`
 - `/opt/maca/include/mctlass/epilogue/thread/maca_linear_combination_scale.h:45-57,140-193`
 - `/opt/conda/lib/python3.12/site-packages/mctlassEx/MaskedGroupedGEMM.py:5-138`
+- SGLang `5e6ce8f9`: `python/sglang/srt/layers/moe/moe_runner/deep_gemm.py:403-441,496-616,1269-1348,1328-1330`;
+  `python/sglang/srt/layers/deep_gemm_wrapper/entrypoint.py:168-213`;
+  `python/sglang/kernels/ops/moe/ep_moe_kernels.py:30-31,2841-2868,3384-3400`.
 - mcoplib dead config:
   `https://github.com/MetaX-MACA/mcoplib/blob/39511c53f37e309128284b5fd0097cbe3ee721de/op/sglang/include/gemm_tn_configure.h`
 
@@ -417,6 +494,9 @@ mask guard, the 640-row chunking, and the two pointer offsets:
 
 - `sdk-maca-3-8-2-6` — headers and Python package.
 - `doc-mcoplib-gemm-tn-configure` — template configuration and dead-code status.
+- `repo-sglang-mctlass` — live masked consumer `deep_gemm.py:496-616`;
+  dead `entrypoint.py`/`ep_moe_kernels.py` branches; unconditional
+  mctlassEx+mcoplib import at `ep_moe_kernels.py:30-31`.
 - `repo-vllm-metax-release-notes` — only 0.24.0/0.29.0 changes; no masked-GEMM
   feature map.
 

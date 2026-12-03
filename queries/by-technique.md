@@ -10,7 +10,7 @@ Technique → chips, confidence, reproducibility, source count.
 - path: `wiki/techniques/async-copy-maca.md`
 - chips: c500, c550, c600u
 - confidence: source-reported; reproducibility: snippet
-- sources: 7
+- sources: 8
 
 ## Measured dispatch and split-K cost models (`technique-dispatch-cost-model`)
 
@@ -152,7 +152,7 @@ Technique → chips, confidence, reproducibility, source count.
 - path: `wiki/techniques/swizzling.md`
 - chips: c500, c550, c600u
 - confidence: source-reported; reproducibility: snippet
-- sources: 7
+- sources: 8
 
 ## Tail-effect reduction (`technique-tail-effect`)
 

@@ -11,7 +11,7 @@ dtypes: [fp16, bf16, int8, fp8]
 languages: [mctlass-cpp]
 tags: [mctlass, mctlass-base, threadblock-mma, shared-memory-tiling, multistage, api-contract]
 confidence: verified
-evidence_basis: "Line read of the complete public mma_multistage.h (6121 lines), mma_base.h, mma_pipelined.h, mma_singlestage.h, default_mma.h, default_mma_core.h, default_mma_core_sm80.h (4375 lines) and default_mma_core_simt.h (1723 lines); full unified diff against installed SDK 3.8.2.6 (MCTLASS 2.10.0) mma_multistage.h/default_mma.h/default_mma_core_sm80.h plus line read of every SDK-only Maca* threadblock class. Header reading only; no runtime launch."
+evidence_basis: "Line read of the complete public mma_multistage.h (6121 lines), mma_base.h, mma_pipelined.h, mma_singlestage.h, default_mma.h, default_mma_core.h, default_mma_core_sm80.h (4375 lines) and default_mma_core_simt.h (1723 lines); full unified diff against installed SDK 3.8.2.6 (MCTLASS 2.10.0) mma_multistage.h/default_mma.h/default_mma_core_sm80.h plus line read of every SDK-only Maca* threadblock class. Vendored-tree section read from FlashMLA csrc/mctlass @ b246af19, flashattn csrc/mctlass @ 8f27984 and McFlashInfer 3rdparty/mcTlass @ 4d23f89, plus an include search for gemm/gemm.h; no vendor TU was compiled. Header reading only; no runtime launch."
 reproducibility: snippet
 constraints:
   - "Shared-memory footprint is Stages x (A tile + B tile) plus epilogue storage; C500 has 64 KiB/AP. The generic MmaBase SharedStorage is ShapeA=(M+padA.row) x (K*Stages+padA.col) and ShapeB=(K*Stages+padB.row) x (N+padB.col)."
@@ -22,7 +22,7 @@ constraints:
   - "S1 and S2 accept any Stages, including 2; S3-S8 are partial specializations with Stages fixed to the literal 2 and win by partial ordering for their layouts. S7's constructor takes only (shared_storage, thread_idx, warp_idx, lane_idx); the other specializations accept problem_size_k/ptr_A/ptr_B defaults."
   - "Only S8 uses problem_size_k/ptr_A/ptr_B (K-tail zero fill); the others ignore them. S3/S4 precompute shared-memory pointers in the constructor; S5/S6/S7/S8 stage global loads through v4i register arrays and then write shared memory."
 related: [api-mctlass-default-gemm, api-mctlass-warp-mma, api-mctlass-multistage, technique-shared-memory-tiling, technique-double-buffering]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, doc-metax-c500-architecture, doc-mcoplib-gemm-tn-configure]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme, doc-metax-c500-architecture, doc-mcoplib-gemm-tn-configure]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 ---
 
@@ -288,10 +288,12 @@ the trailing defaults in most cores:
   (`:113-114`, `:232-233`, `:350-351`, `:464-465`); the RM/CM core lacks the
   `WarpCount::kCount > 1` assert present in the other three.
 - Live sm80 Maca cores: `:3073, :3205, :3345, :3485, :3616` (generic Stages)
-  and `:3744, :3870, :4130, :4262` (2-stage). All force `Builtin` behavior;
-  `:3345/:3485/:3616` accept `CacheOp` parameters and ignore them, while the
-  four 2-stage heads have no `Stages`/`CacheOp` parameters and therefore match
-  only the defaults at Stages=2.
+  and `:3744, :3870, :4130, :4262` (2-stage). `:3073`, `:3205` and `:3485`
+  pass `CacheOpA/B` through to `kCacheOpA/B` (`:3087-3088`, `:3219-3220`,
+  `:3501-3502`); `:3345` and `:3616` force `Builtin` (`:3360-3362`,
+  `:3631-3633`), as do the four 2-stage heads (`:3759-3761`, `:3885-3887`,
+  `:4147-4149`, `:4279-4281`). The 2-stage heads have no `Stages`/`CacheOp`
+  parameters and therefore match only the defaults at Stages=2.
 - `DefaultMmaCoreWithAccessSize`
   (`default_mma_core_with_access_size.h:189-192`) matches only
   `InstructionShape=GemmShape<1,1,1>`, A CM, B RM, `OpClassSimt`, literal
@@ -835,6 +837,84 @@ for its MoE/grouped paths. It also ships a separate class hierarchy:
 C550: family-inherited from C500 (same XCORE 1.0, `xcore1000` target); 64 KiB
 shared memory and the wave-64 mapping are C500-verified, not C550-measured.
 
+## Vendored trees: FlashMLA @ b246af19, flashattn @ 8f27984, McFlashInfer @ 4d23f89
+
+Two further copies of this directory are vendored by kernel repos: FlashMLA
+`csrc/mctlass` at `b246af19465084b1a97d4de480c3ea0c1b356e4c` and flashattn
+`csrc/mctlass` at `8f279843ce18cb5c1c9e695267e28060d0b6273c`. The deep3 A3 pass
+reports the two copies code-identical across the 80
+`gemm/{thread,threadblock,warp}` files (comment-only deletions in 11 flashmla
+files), and flashattn code-identical to McFlashInfer 80/80; 79/80 are
+sha256-identical, the one difference (`warp/mma_tensor_op_tile_iterator.h`)
+being two author comments. Locators below are relative to
+`csrc/mctlass/include/mctlass/gemm/threadblock/` in the named tree; they never
+apply to public 3d125cdd or SDK 3.8.2.6.
+
+The vendored mainloop is a trimmed older fork, not either catalogued tree:
+`mma_multistage.h` is 745 lines with a single `MmaMultistage` class (`:91`) and
+none of the Maca-layout S1-S8 specializations; `default_mma.h` is 823 lines with
+10 `DefaultMma` specializations (float FastF16 core at `:298`) versus 14 public /
+15 SDK. Two general pipeline families plus a WMMA-only single-stage path remain
+selectable: `MmaPipelined` (synchronous,
+`MmaBase<Shape,Policy,2>` at `mma_pipelined.h:92`, `kStages==2` static_assert
+`:137`) for six entries (`default_mma.h:182, :253, :315, :383, :689, :750`),
+`MmaMultistage` for three (`:464, :557, :628`), and `MmaSingleStage` only for
+WMMA Stages=1 (`:810`). `MmaPipelined` warns that its main loop does not support
+`kWarpGemmIterations == 2` (`mma_pipelined.h:319`), while `MmaBase` still
+static_asserts the value is `> 1` and even (`mma_base.h:128-133`).
+
+MACA does not implement the PTX cp.async group primitives. The multistage header
+states it at `mma_multistage.h:535-543` (same lines in flashattn):
+`cp.async.commit_group`, `cp.async.wait_group` and `cp.async.wait_all` in
+`memory_sm80.h` are not implemented on MACA, the
+`SM80_Device_Her2k_cf32n...fast_f32` device test failed, and staged accumulation
+is disabled. `Detail::kStagedAccumulation` (`:160`) still runs the `tmp_accum_`
+MMA, but the per-iteration merge into `accum` is commented out (`:539-543`);
+`tmp_accum_` is cleared at `:647-648` and merged only once after the main loop
+(`:662-665`). The arch layer agrees: `arch/memory_sm80.h:45` defines
+`CUDA_CP_ASYNC_ACTIVATED 0`, so `cp_async`/`cp_async_zfill` are synchronous
+copies (`:134-140`) and `cp_async_fence`/`cp_async_wait` are empty (`:431-450`).
+The comment describes the missing PTX intrinsics, not a working async pipeline.
+
+`mma_with_reduction_multistage.h` does not parse at either vendor pin. The A copy
+has an orphaned `} else {` and an unterminated `cp_async<...>(` at `:237-241`;
+the B copy repeats it at `:270-274`. The enclosing
+`if (SharedMemoryClear == kZfill) {` and both argument lines are missing. The
+file is byte-identical between FlashMLA and flashattn (`cmp`), 539 lines; the
+public 2.20.2 copy is correct (547 lines, `if` and both argument lines present).
+The chain `gemm/device/gemm_with_k_reduction.h` ->
+`gemm/kernel/default_gemm_with_k_reduction.h` ->
+`default_mma_with_reduction.h` -> `default_mma_core_with_reduction.h` reaches
+it, but no non-mctlass TU in either repo includes
+`gemm/device/gemm_with_k_reduction.h`; adding that include is a hard parse
+error.
+
+Reachability: no non-mctlass source in either repo includes
+`mctlass/gemm/gemm.h` or any `gemm/threadblock/*` header (include search at both
+pins). FlashMLA's outside `<mctlass/...>` includes are limited to `mctlass.h`,
+`array.h`, `numeric_types.h`, `bfloat16.h`, `fast_math.h`,
+`numeric_conversion.h` and `layout/layout.h`; `mctlass/mctlass.h:37-38, :71-78`
+pulls only the runtime headers, `<iso646.h>` and `<assert.h>`. The vendored
+threadblock stack is dormant at these pins. Severity is inferred, not
+runtime-proven: a unity build or an out-of-`csrc` target could still include it,
+but none was found.
+
+### McFlashInfer `3rdparty/mcTlass` @ 4d23f89
+
+A third lineage, not a Maca threadblock port. On its 92-file `gemm/device` +
+`gemm/kernel` slice it is 21 files identical / 51 changed / 20 added versus both
+public 3d125cdd and SDK 3.8.2.6 (42,804 lines). Its `threadblock/mma_multistage.h`
+is the 745-line generic template with **0 lines containing `Maca`** (public:
+6,121 lines / 122 lines containing `Maca`, 130 occurrences),
+`threadblock/default_mma_core_sm80.h` has 0, and
+`kernel/gemm_universal.h` is 698 lines / 0 with none of public's Maca
+layout specialization (public: 1,378 lines). Only four Maca multiplicand layouts
+remain, at `layout/tensor_op_multiplicand_sm75.h:1161, :1266, :1373, :1474` (the
+file is under `include/mctlass/layout/`, not `gemm/`), referenced from
+`gemm/warp/mma_tensor_op_tile_iterator.h:8847, :9081, :9694, :9934`. All
+locators in this subsection are McFlashInfer `3rdparty/mcTlass` @ `4d23f89`
+(root `.../McFlashInfer/3rdparty/mcTlass/include/mctlass/`).
+
 ## Public 2.20.2 vs installed SDK 3.8.2.6
 
 Byte-identical between the two trees: `mma_base.h`, `mma_pipelined.h`,
@@ -885,6 +965,11 @@ tree.
 - SDK-only chain: `maca_mma_base.h:24-171`, `maca_mma_multistage.h:33-124`,
   `maca_default_mma.h:122-165`, `maca_default_mma_core.h:33-166`,
   `maca_mma_multistage/maca_mma_multistage_kernel.h:1-20`.
+- Vendored roots (section "Vendored trees"):
+  `/mnt2/kezengxiang/inference/kerenl/FlashMLA/csrc/mctlass/include/mctlass/gemm/threadblock/`
+  @ `b246af19`; `/mnt2/kezengxiang/inference/kerenl/flashattn/csrc/mctlass/include/mctlass/gemm/threadblock/`
+  @ `8f27984`; `/mnt2/kezengxiang/inference/kerenl/McFlashInfer/3rdparty/mcTlass/include/mctlass/gemm/threadblock/`
+  @ `4d23f89`.
 - Public snapshot:
   `https://github.com/MetaX-MACA/mcTlass/blob/3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d/include/mctlass/gemm/threadblock/mma_multistage.h`
 

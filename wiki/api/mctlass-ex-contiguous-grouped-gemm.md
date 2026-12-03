@@ -11,7 +11,7 @@ dtypes: [int8, fp8, bf16]
 languages: [mctlass-cpp, python]
 tags: [mctlass, mctlass-ex, grouped-gemm, contiguous-grouped-gemm, kernel-selection, api-contract]
 confidence: verified
-evidence_basis: "Installed SDK 3.8.2.6 frontend_op header, gemm kernel/device/threadblock headers and the prebuilt mctlassEx 0.1.1 pybind are the primary evidence. No C500/C550 numeric run for this API is recorded. Deep2 c06 re-read the only in-tree C++ consumer at mcoplib 39511c53: the .cu is 80 lines, fixes no CTA, and its extension target was removed; the historical target at 04c43a8 lacked $MACA_PATH/include and the mctlassEx link."
+evidence_basis: "Installed SDK 3.8.2.6 frontend_op header, gemm kernel/device/threadblock headers and the prebuilt mctlassEx 0.1.1 pybind are the primary evidence. No C500/C550 numeric run for this API is recorded. Deep2 c06 re-read the only in-tree C++ consumer at mcoplib 39511c53: the .cu is 80 lines, fixes no CTA, and its extension target was removed; the historical target at 04c43a8 lacked $MACA_PATH/include and the mctlassEx link. SGLang is a live Python consumer at pin 5e6ce8f9 via ContinuousGroupedGEMM; that path is source-read only."
 reproducibility: snippet
 aliases: [ContinuousGroupedGEMM, mctlass_contiguous_group_gemm, mctlassContiguousGroupedGemm]
 constraints:
@@ -25,11 +25,13 @@ constraints:
   - "NormalScale is dead in this SDK (declared '(not use now)' at :35); only FuseScale changes behavior."
   - "The 18-argument contiguousGroupedArguments constructor initializes weight_indices from seg_indptr (:153); use the 15-argument field-wise constructor."
   - "Python ContinuousGroupedGEMM builds self.config only inside get_blocksize_m; calling __call__ or compute_m_num_tiles_indptr first raises AttributeError."
-  - "Consumer (mcoplib `39511c53`): `grouped_gemm_mctlass_int8_cuda.cu:33-43` instantiates the i8 TNT config and launches at :78. The .cu fixes no CTA; `gemm_i8_tnt_kernel_selector` picks 16/32/64/128x128x256 at run time, with Stages=4 and AlignmentA/B=16."
+  - "Consumer (mcoplib `39511c53`): `grouped_gemm_mctlass_int8_cuda.cu:33-43` instantiates the i8 TNT config and launches at :78. The .cu fixes no CTA; `gemm_i8_tnt_kernel_selector` picks 16/32/64/128x128x256 at run time. The frontend passes `Stages=4` and AlignmentA/B=16 as template arguments; each per-shape threadblock shadows the stage count (2/2/2/4, w8a16 1)."
   - "The consumer exports `get_blocksize_m`, which returns -1 on an unsupported pair; pybind passes that through. The launcher never calls `can_implement` and discards the returned `Status`."
   - "Both mcoplib mctlass targets were removed in `f325795`. At `04c43a8` they were registered (`setup.py:632-636`, `CMakeLists.txt:608-666`) but added neither `$MACA_PATH/include` nor `mctlassEx`, unlike `sgl_kernel`."
+  - "Consumer reachability (SGLang `5e6ce8f9`): `ContinuousGroupedGEMM` is live in `ep_moe_kernels.grouped_gemm_triton`. The W4A8 branch (`ep_moe_kernels.py:3041-3073`) is not env-gated; the INT8 branch (`:3083-3097`) is gated by `ENABLE_MACA_SGLANG_GROUPED_GEMM_MCTLASS_INT8` (default 1). Both call `get_blocksize_m` -> `compute_m_num_tiles_indptr` -> `gemm([M,N,K], A, B, C, scale_a, scale_b, None, seg_indptr, weight_indices, m_num_tiles_indptr)`."
+  - "The SGLang W4A8 branch feeds a `quint4x2` B whose last dim is K/2 while the call names K as the activation K. This contradicts the SDK `get_gemm_compute_type` rule (static, type-only: bf16 x {int8,uint8}; no 4-bit flavor). Whether the deployed wheel frontend handles pack factor outside the SDK header is inferred/open."
 related: [kernel-grouped-gemm, kernel-moe, kernel-mctlass-integration, api-mctlass-ex-masked-grouped-gemm, api-mctlass-ex-scaled-gemm, technique-persistent-kernels]
-sources: [sdk-maca-3-8-2-6, doc-mcoplib-gemm-tn-configure, commit-mcoplib-f325795aac1e, repo-mctlass-readme-mx, repo-vllm-metax-release-notes]
+sources: [sdk-maca-3-8-2-6, doc-mcoplib-gemm-tn-configure, commit-mcoplib-f325795aac1e, repo-mctlass-readme-mx, repo-vllm-metax-release-notes, repo-sglang-mctlass]
 version_sensitive: vs-mctlassex-0.1.1
 notes: "C550 package-scope is family-inherited (same XCORE 1.0); no C550 test exists, so do not present it as verified."
 ---
@@ -132,7 +134,7 @@ Prefixes: `F` = `/opt/maca/include/mctlass/frontend_op/`,
 | epilogue i8 128 | `E/maca_contiguous_group_epilogue/maca_contiguous_group_epilogue_i8_tn_128x128x256.h:32-239` | per-row A + per-column B scale, direct store |
 | epilogue i8 16/32/64 | `.../maca_contiguous_group_epilogue_i8_tn_m16m32m64x128x256.h:32-233` | same, reduce-tag layout |
 | epilogue w8a16 | `.../maca_contiguous_group_epilogue_w8a16_tt_128x128x64.h:30-166` | bias add + f32->bf16 store |
-| dead mcoplib consumer | `mcoplib/op/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu:1-80` | only in-tree call site; unbuilt at HEAD |
+| dead mcoplib consumer | `mcoplib/op/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu:1-80` | only in-tree C++ call site; unbuilt at HEAD |
 
 ## Mechanism
 
@@ -154,10 +156,12 @@ Prefixes: `F` = `/opt/maca/include/mctlass/frontend_op/`,
 
 ### Exact specializations selected
 
-All five configs use `InstructionShape = GemmShape<16,16,16>`, `Stages=4`,
-`AlignmentA=16`, `AlignmentB=16`, and
+All five configs pass `Stages=4` as the `gemmContiguousGroupedConfig` template
+argument, use `InstructionShape = GemmShape<16,16,16>`, `AlignmentA=16`,
+`AlignmentB=16`, and
 `EpilogueOutputOp = MacaLinearCombinationScale<int32_t,4,float,bf16,kScale>`
-(W8A16: `float` accumulator).
+(W8A16: `float` accumulator). The per-shape threadblock classes shadow the
+stage count with 2/2/2/4 (w8a16 1), as listed below.
 
 | Frontend kernel | Config site | ThreadblockShape; WarpShape | Selected threadblock class | Selected epilogue |
 |---|---|---|---|---|
@@ -329,7 +333,10 @@ read the kernel selection.
 - **Status ignored**: `get_blocksize_m` can return `-1`; the mcoplib wrapper
   exports it as-is and `grouped_gemm_mctlass_kernel_int8` never consumes it
   (only the Python caller can), and the launcher discards the `Status`
-  returned by `mctlass_op(arguments, NULL, stream)`.
+  returned by `mctlass_op(arguments, NULL, stream)`. By contrast, the sibling
+  `moe_fused_w4a16_cuda.cu:41-46` query op converts a non-success
+  `gemm_kernel_mnk` status into `TORCH_CHECK` (commit `ef4153a`, 2026-07-10;
+  diff re-read; the root `04c43a8` had the printf guard).
 - **Constructor defect**: the 18-argument `contiguousGroupedArguments` ctor
   sets `weight_indices(seg_indptr)` (`:153`), silently selecting expert 0 for
   every segment. The mcoplib consumer uses the 15-argument ctor (`:160-171`),
@@ -365,6 +372,12 @@ read the kernel selection.
 
 ## Unbuilt/dead at pinned mcoplib HEAD
 
+- **Both mcoplib mcTlass extension targets were removed at HEAD.** Commit
+  history (source-reported, not re-opened here) says `f325795` (2026-10-08)
+  dropped `sgl_grouped_gemm_mctlass_int8` and `sgl_moe_fused_w4a16`. At
+  `39511c53` (2026-11-23, re-read) both sources remain but there is no target,
+  no `$MACA_PATH/include` and no `mctlassEx` link. The same omissions apply to
+  the `04c43a8` registration (historical locators source-reported).
 - `op/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu` (80 lines, not 97) is
   the only in-tree C++ consumer. It instantiates
   `mctlassContiguousGroupedGemm<int8_t,RowMajor,int8_t,ColumnMajor,
@@ -373,9 +386,10 @@ read the kernel selection.
   `get_blocksize_m`, and launches through `mctlass_op(arguments, NULL, stream)`
   at `:78` (stream at `:77`); pybind exports it at
   `grouped_gemm_mctlass_int8.cpp:4-10`. The `.cu` fixes no CTA: the frontend
-  selector chooses 16/32/64/128x128x256 at run time from M/batchsize, and every
-  branch uses Stages=4, AlignmentA=16, AlignmentB=16; the i8 kernels assume
-  K%256. Epilogue params are `{scale_a, scale_b}` (nullptr bias default). The
+  selector chooses 16/32/64/128x128x256 at run time from M/batchsize. Every
+  branch passes the frontend `Stages=4` argument and AlignmentA/B=16; the
+  per-shape stage counts are 2/2/2/4 (w8a16 1). The i8 kernels assume K%256.
+  Epilogue params are `{scale_a, scale_b}` (nullptr bias default). The
   caller's `lda/ldb/ldc/ldd` are overwritten with `K,K,N,N`.
 - **Build history.** At `04c43a8`, `setup.py:632-636` registered
   `mcoplib.sgl_grouped_gemm_mctlass_int8` and
@@ -397,6 +411,48 @@ read the kernel selection.
   exist only in the prebuilt `mctlassEx` wheel; their kernel bodies are not in
   the installed header set (`grep -ri blockwise /opt/maca/include/mctlass`
   hits only `epilogue/thread/scale_type.h`).
+
+## Consumer reachability (SGLang, pinned `5e6ce8f9`)
+
+SGLang is a live Python consumer of `ContinuousGroupedGEMM` from
+`ep_moe_kernels.grouped_gemm_triton`. This does not change the mcoplib
+reachability above: the in-tree C++ consumer is still unbuilt.
+
+**W4A8 branch (`ep_moe_kernels.py:3041-3073`), not env-gated.**
+
+- Guards: A is 2-D; B is 3-D; `scale_b` is `(batch,N,1)` fp32; C is bf16
+  `(M,N)`; `seg_indptr` and `weight_indices` are present; `M==0` returns early.
+  If `scale_a` is None, A is bf16 and is quantized in-call by
+  `scaled_int8_quant`; otherwise A is int8 with a `(M,1)` fp32 `scale_a`.
+- Sequence: `b_int4 = b.view(quint4x2)` -> `get_blocksize_m(a_quant_val,
+  b_int4, c, a_quant_scale, scale_b)` -> `compute_m_num_tiles_indptr(
+  a_quant_val, b_int4, c, seg_indptr, m_num_tiles_indptr, blocksize_m)` ->
+  `gemm([M,N,K], a_quant_val, b_int4, c, a_quant_scale, scale_b, None,
+  seg_indptr, weight_indices, m_num_tiles_indptr)` (`:3059-3073`).
+
+**INT8 branch (`ep_moe_kernels.py:3074-3124`), env-gated.**
+
+- Entered when B is int8. It asserts B 3-D and `scale_b` 3-D, quantizes A if
+  `scale_a` is None, then branches on
+  `enable_maca_sglang_grouped_gemm_mctlass_int8` (parsed at `:33-35`, default
+  1).
+- Inside the gate it casts `seg_indptr`, `weight_indices` and
+  `m_num_tiles_indptr` to int32 and runs the same
+  `get_blocksize_m` -> `compute_m_num_tiles_indptr` -> `gemm([M,N,K], A, B, C,
+  scale_a, scale_b, None, seg_indptr, weight_indices, m_num_tiles_indptr)`
+  sequence (`:3094-3097`). Outside the gate it launches the Triton kernel
+  (`:3098-3124`). The in-branch `scale_a`/`scale_b` None fallbacks
+  (`:3084-3087`) allocate CPU tensors and are dead in practice;
+  `scale_b.dim()` at `:3075` dereferences before them.
+
+**Contradiction with the "no int4 flavor" note (inferred/open).** The SDK
+frontend's `get_gemm_compute_type` is static and type-only: it accepts int8 or
+bf16 x {int8,uint8} and has no 4-bit branch (`:195-218`), which is why this
+page says contiguous has no int4 flavor (`:143-148`). SGLang nevertheless
+passes a `quint4x2` B with the activation K while B's last dim is K/2. Either
+the deployed wheel frontend consults pack factor/pybind state outside the SDK
+header, or the path is unproven. Do not claim contiguous int4 support from
+this source alone; no run record exists.
 
 ## MACA vs public/CUTLASS boundary
 
@@ -442,6 +498,8 @@ read the kernel selection.
 - `/opt/maca/include/mctlass/epilogue/threadblock/maca_default_epilogue_tensor_op.h:187-219`
 - `/opt/maca/include/mctlass/epilogue/thread/maca_linear_combination_scale.h:45-57,140-193,241-267`
 - `/opt/conda/lib/python3.12/site-packages/mctlassEx/ContinuousGroupedGEMM.py:5-131`
+- SGLang `5e6ce8f9`: `python/sglang/kernels/ops/moe/ep_moe_kernels.py:33-35,3041-3073,3074-3124`;
+  live caller `python/sglang/srt/layers/moe/ep_moe/layer.py:130`.
 - mcoplib consumer:
   `https://github.com/MetaX-MACA/mcoplib/blob/39511c53f37e309128284b5fd0097cbe3ee721de/op/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu`
 
@@ -480,6 +538,9 @@ the tile-to-segment walk and the three base offsets:
 
 - `sdk-maca-3-8-2-6` — headers and package.
 - `doc-mcoplib-gemm-tn-configure` — mcoplib template context.
+- `repo-sglang-mctlass` — live `ContinuousGroupedGEMM` consumer in
+  `ep_moe_kernels.grouped_gemm_triton` (W4A8 and gated INT8 branches); source
+  read only, no run.
 - `repo-vllm-metax-release-notes` — grouped/masked GEMM release timeline
   (0.24.0/0.29.0 only).
 

@@ -11,7 +11,7 @@ dtypes: [fp16, bf16, int8, fp8, fp32]
 languages: [mctlass-cpp]
 tags: [mctlass, mctlass-base, device-gemm, template-programming, threadblock-mma, api-contract]
 confidence: verified
-evidence_basis: "Every assigned configuration/default-kernel header was read line by line in the installed SDK 3.8.2.6 and in public 2.20.2 (byte-identical where shared). Selection statements are header-derived, not benchmarked."
+evidence_basis: "Every assigned configuration/default-kernel header was read line by line in the installed SDK 3.8.2.6 and in public 2.20.2 (byte-identical where shared). Vendor facts are from the McFlashInfer 3rdparty/mcTlass copy at 4d23f89, re-read at each cited line. Selection statements are header-derived, not benchmarked."
 reproducibility: snippet
 constraints:
   - "DefaultGemm is a type factory: it selects a GemmKernel from element/layout/alignment/ArchTag/OpClass plus compile-time feature flags."
@@ -21,7 +21,7 @@ constraints:
   - "The installed SDK uses DefaultMacaGemm, which adds a required bool IsGroupWiseQuant between Stages and SplitKSerial; it is not template-compatible with DefaultGemm."
   - "MACA default factories cover only OpClassTensorOp + arch::Sm80 in most cases; other ArchTag/OpClass combinations are incomplete types, not fallbacks."
 related: [api-mctlass-device-gemm, api-mctlass-threadblock-mma, api-mctlass-warp-mma, api-mctlass-arch-mma, lang-mctlass]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, doc-mcoplib-gemm-tn-configure]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, doc-mcoplib-gemm-tn-configure, commit-mcflashinfer-4d23f89fab84]
 aliases: [DefaultMacaGemm, MacaDefaultGemmUniversal, DefaultGroupGemm, DefaultMoeGemm, DefaultGemmSplitKParallel]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 ---
@@ -51,10 +51,15 @@ The public (2.20.2) and SDK (3.8.2.6) copies of `gemm/device/default_gemm_config
 trees. The SDK-only `maca_default_*` / `maca_gemm_*` files exist only in
 `/opt/maca/include/mctlass`.
 
+That equivalence covers only these two trees. The McFlashInfer vendored copy at `4d23f89`
+is a third lineage and is cited against its own tree root; see
+"Vendored McFlashInfer copy (@ 4d23f89)" below.
+
 ## Line-level map
 
 Paths are abbreviated: `D/` = `include/mctlass/gemm/device/`,
-`K/` = `include/mctlass/gemm/kernel/`. `both` = identical public and SDK copy.
+`K/` = `include/mctlass/gemm/kernel/`. `both` = identical public and SDK copy;
+it never includes the McFlashInfer vendored tree.
 
 ### Value trait: DefaultGemmConfiguration
 
@@ -172,6 +177,10 @@ the common configurations:
 entries derive `kAlignmentB` from `ElementA`, not `ElementB`; the dtype-specific entries
 correctly use their own operand types.
 
+This table is public/SDK only. The McFlashInfer vendored copy keeps the ElementA-derived
+`kAlignmentB`, changes the Sm80 double shapes, and adds Sm90 double/complex entries; see
+below.
+
 `device::Gemm` consumes these values as default template arguments
 (`D/gemm.h:189-224`), and `DefaultGemmGrouped` uses
 `device::DefaultGemmConfiguration<...>::Operator` as its default `Operator`
@@ -277,6 +286,9 @@ Real-valued (`K/default_gemm_grouped.h:126-249`):
 Complex-valued (`:257-376`) is the same shape but builds `DefaultGemmComplex` with
 `SplitKSerial=false` (`:346-366`) and then `kernel::GemmGrouped` with the same
 `kInternalTranspose`.
+
+These locators describe the public/SDK copy only. The vendored McFlashInfer copy has
+its own locators and an additional live consumer; see below.
 
 ### DefaultGemmSplitKParallel
 
@@ -513,9 +525,12 @@ All SDK-only factories are built on the same pattern but with a much narrower ma
   (`K/default_gemm_grouped.h:107`); the device `BaseGrouped` path only precomputes when
   the visitor's `kRequiresPrecomputation` is true. Choosing `kDeviceOnly` therefore
   produces zero workspace and no precompute, regardless of the group size.
-- In `MacaDefaultGemmGrouped` / `DefaultGroupGemm` the `SplitKSerial=true` argument at
-  `K/maca_default_gemm_grouped.h:196` / `K/maca_default_group_gemm.h:188` is likewise
-  discarded when the caller extracts `Mma`/`Epilogue`.
+- `MacaDefaultGemmGrouped` and `DefaultGroupGemm` differ here: the former passes a
+  literal `SplitKSerial=true` into `DefaultGroupGemm`
+  (`K/maca_default_gemm_grouped.h:196`), while `DefaultGroupGemm` forwards its own
+  `SplitKSerial` parameter to `kernel::MacaGemm`
+  (`K/maca_default_group_gemm.h:188`). Both are discarded when only `Mma`/`Epilogue` are
+  extracted.
 - `MacaDefaultGemmMoe`'s primary parameter is spelled `mStage` (`K/maca_default_gemm_moe.h:
   74`) while the specialization uses `mStages` (`:131`, `:159`). It is purely positional;
   code that documents parameter names from the primary is misleading.
@@ -551,10 +566,14 @@ All SDK-only factories are built on the same pattern but with a much narrower ma
 - `DefaultMoeGemm` adds **two** parameters, `mStages` and `IsTopkLog2`, between `Stages`
   and `SplitKSerial` (`K/maca_default_moe_gemm.h:91-92`). `MacaDefaultGemmMoe` mirrors
   them (`K/maca_default_gemm_moe.h:74-75`).
-- `MacaDefaultGemmUniversal` and `MacaDefaultGemmGrouped` forward `IsGroupWiseQuant` to
-  `DefaultMacaGemm` (`K/maca_default_gemm_universal.h:197`) but `MacaGemmGrouped`'s device
-  template never forwards its own `IsGroupWiseQuant` (`D/maca_gemm_grouped.h:92-111`), so
-  the grouped flag is dead at the device layer.
+- Only `MacaDefaultGemmUniversal` forwards `IsGroupWiseQuant` to `DefaultMacaGemm`
+  (`K/maca_default_gemm_universal.h:197`). `MacaDefaultGemmGrouped` has no
+  `IsGroupWiseQuant` parameter at all; it passes a literal `true` in the
+  `DefaultGroupGemm` SplitKSerial slot instead
+  (`K/maca_default_gemm_grouped.h:179-202`, literal at `:196`). `MacaGemmGrouped`'s device
+  template declares `IsGroupWiseQuant` (`D/maca_gemm_grouped.h:73`) but does not forward
+  it to `kernel::MacaDefaultGemmGrouped` (`:92-111`), so the grouped flag is dead at the
+  device layer.
 - `DefaultGroupGemm`'s Mma type name `DefaulMacaGroupMma` (missing `t`,
   `K/maca_default_group_gemm.h:173`) and `DefaulMacaContiguousGroupedMma` /
   `DefaulMacaMaskedGroupedMma` in the corresponding files are the actual spellings; do not
@@ -597,6 +616,67 @@ All SDK-only factories are built on the same pattern but with a much narrower ma
   Public 2.20.2 has only the five values `{kGemm, kGemmSplitKParallel, kBatched, kArray,
   kInvalid}` at public `include/mctlass/gemm/gemm.h:404-410`; the two extra names are
   SDK-only symbols.
+
+## Vendored McFlashInfer copy (@ 4d23f89)
+
+**Tree label.** Every locator in this section is the vendored tree
+`McFlashInfer/3rdparty/mcTlass/include/mctlass/gemm/` at McFlashInfer commit
+`4d23f89fab846c48f40dc096a90fcb2b3ea3e006`; `D/` and `K/` keep the abbreviations above.
+They are not public 2.20.2 or SDK 3.8.2.6 line numbers.
+
+**A third lineage.** On this `gemm/device` + `gemm/kernel` slice (92 files, re-checked at
+the pin), 72 files also exist in public and SDK and 20 are vendor-only. The vendor differs
+byte-wise from public on 51 of the 72 shared files; the 20 additions include the
+ell/StreamK/broadcast/k-reduction kernels, `params_universal_base.h`, and the sm70/sm90 3.x
+headers. Public 2.20.2 and SDK 3.8.2.6 remain semantically identical for this slice: all 72
+shared files are byte-identical except `K/gemm_grouped.h`, where `diff -w` is empty
+(whitespace only). The `both` tables above therefore describe only public/SDK.
+
+**Coincident locators.** `K/default_gemm_grouped.h` is one of the 21 files that are
+byte-identical across all three trees, so its vendor line numbers happen to equal the
+public/SDK ones. They are still cited against the vendor path here. The configuration
+header and the consumer are not identical to public/SDK.
+
+### DefaultGemmGrouped (vendor)
+
+| Fact | Vendor locators | Detail |
+|---|---|---|
+| Schedule default | `K/default_gemm_grouped.h:107` | `GroupScheduleMode_` defaults to `GroupScheduleMode::kDeviceOnly`. |
+| Internal transpose | `K/default_gemm_grouped.h:198` | `kInternalTranspose = platform::is_same<LayoutC, layout::ColumnMajor>::value`; `MapArguments` (`:200-211`) exchanges A/B when true. |
+| SplitKSerial is a dead slot | `K/default_gemm_grouped.h:214-239`; literal at `:232` | `kernel::DefaultGemm<...>` is instantiated with an unnamed `true` in the SplitKSerial position; no name is bound to it. The argument list starts at `:214`; the literal is at `:232`. |
+| Consumed subset | `K/default_gemm_grouped.h:242-248` | `GemmKernel = kernel::GemmGrouped<DefaultGemmKernel::Mma, DefaultGemmKernel::Epilogue, ThreadblockSwizzle, GroupScheduleMode_, kInternalTranspose>`; only `Mma` and `Epilogue` cross from `DefaultGemm`, so the split-K flag never reaches the grouped kernel. |
+
+Live consumer (source-instantiated, no runtime claim):
+`McFlashInfer/include/flashinfer/gemm/group_gemm.cuh:62-101` instantiates
+`DefaultGemmGrouped` with the argument list `DType, RowMajor, kNone, 8, DType,
+WEIGHT_LAYOUT, kNone, 8, DType, RowMajor, float, OpClassTensorOp, Sm80,
+GemmShape<128,128,32>, GemmShape<64,64,32>, GemmShape<16,8,16>,
+LinearCombination<DType,8,float,float>, GemmBatchedIdentityThreadblockSwizzle,
+NUM_STAGES` (`:62-82`). All `:` references in this paragraph are to that consumer file.
+`WEIGHT_LAYOUT` is ColumnMajor or RowMajor from the dispatch macros
+(`:30-37`), and `NUM_STAGES` is 4 when `smem_limit_per_sm >= 147968`, else 2 (`:39-46`).
+The `Arguments` set `threadblock_count = 4` (`:87-92`); the wrapper is initialized with a
+null host workspace (`initialize(args, nullptr, stream)`, `:95`) and run at `:101`. Because
+`LayoutC` is RowMajor, `kInternalTranspose` is false for this instantiation. The template's
+`GroupScheduleMode_` default is also consistent with the null workspace slot, but no
+runtime consequence is claimed here.
+
+### DefaultGemmConfiguration (vendor)
+
+All locators are `D/default_gemm_configuration.h` in the vendor tree.
+
+| Entry | Vendor locators | Vendor values |
+|---|---|---|
+| TensorOp, Sm75 generic | `:188-221`; `kAlignmentB` `:202` | 128x256x32 / 64x64x32 / 16x8x8, 2 stages; `kAlignmentB = 128 / sizeof_bits<ElementA>::value` |
+| TensorOp, Sm80 generic | `:459-482`; `kAlignmentB` `:465` | 128x256x64 / 64x64x64 / 16x8x16, 3 stages; `kAlignmentB = 128 / sizeof_bits<ElementA>::value` |
+| TensorOp, Sm80 double/double | `:485-503`; shapes `:493-495` | 128x128x16 / 32x64x16 / 8x8x4, align 1/1, 3 stages |
+| TensorOp, Sm90 double/double | `:768-784` | 128x256x64 / 64x64x64 / 16x8x4, align 1/1, 3 stages |
+| TensorOp, Sm90 complex<double> | `:786-809` | 64x64x16 / 32x32x16 / 16x8x4, align 1/1, 3 stages |
+
+The two generic `kAlignmentB` entries derive from `ElementA` rather than `ElementB`, the
+same behavior the public/SDK table records; the dtype-specific entries use their own
+operand types. The Sm80 double shapes differ from the public/SDK table above, and the Sm90
+double/complex pair (`:768-809`) has no public/SDK counterpart in this slice.
 
 ## Evidence locators
 

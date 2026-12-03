@@ -18,7 +18,7 @@ constraints:
   - "Version boundary: 32/39 public 2.20.2 core utility headers are byte-identical to SDK MCTLASS 2.10.0; the 7 differing headers are bfloat16.h, device_kernel.h, functional.h, half.h, numeric_conversion.h, numeric_types.h and uint128.h. Label every locator with its tree; never attach a public line to an SDK-only symbol."
   - "Matrix is not the tensor abstraction: 15 fixed specializations 1x2..4x4, no 1x1 and no dynamic shape; storage is public Array<Element,kCount> in row-major order; Layout = layout::RowMajor is an unused tag with no stride member and no resize/data()/begin() API."
   - "Public 2.20.2 matrix.h does not compile: set_slice3x3 at :7828, :7848, :14008, :14028 has no definition (only set_slice_3x3 at :7150, :8440, :11441, :12862). Lookup is non-dependent inside the current instantiation, so the error fires at first inclusion, not at call time."
-  - "Matrix::at(i,j) computes data[i*kRows+j] (column-major) while storage, constructors, slices and transpose use i*kColumns+j (row-major). at() is correct only for i==0 or square shapes; the `Coord<2>` overload of `operator[]` forwards to at(), while the `int` overload is a correct flat row-major index."
+  - "Matrix::at(i,j) computes data[i*kRows+j] (a kRows stride, neither row-major i*kColumns+j nor column-major i+j*kRows) while storage, constructors, slices and transpose use row-major. at() is correct only for i==0 or square shapes; the `Coord<2>` overload of `operator[]` forwards to at(), while the `int` overload is a correct flat row-major index."
   - "Matrix unary minus returns a zero matrix (it negates a freshly cleared destination). from_diagonal()/diagonal() use i*(kRows+1) instead of i*(kColumns+1), so every non-square shape is wrong and rows>cols also reads/writes out of bounds. cross() has a wrong y component in 1x3 and 3x1. inverse() has no singularity guard and 4x4 ignores its determinant argument."
   - "For half_t/bfloat16_t Matrix, non-const at() and the `Coord` overload of `operator[]` cannot bind Element& to the Array subbyte proxy reference; const access and data[] work. Matrix has no alignas: Matrix<float,4,4> is 4-byte aligned."
   - "Use sizeof_bits<T>, never sizeof(T)*8, for subbyte selection, and strip cv first: there is no cv-qualified sizeof_bits specialization, so sizeof_bits<const int4b_t> is 8 and a const subbyte TensorRef silently reads whole bytes."
@@ -34,6 +34,7 @@ constraints:
   - "Do not use Thread::Matrix (thread/matrix.h does not compile and is included by nothing), Array reverse iterators, PredicateVector::Iterator::operator-, or SubbyteReference::operator+/-; each fails on instantiation."
   - "Quaternion/complex helpers are unsafe: real(Quaternion const&) and imag(T&) return references to temporaries; quaternion *=, /= and q*=scalar do not deduce; complex/quaternion operator< is always true; norm(complex<T>) is double; proj is not std::proj; quaternion exp/log of real inputs produce NaNs."
   - "MCTLASS_NAMESPACE renames the mctlass token; do not mix TUs compiled with different definitions. The matrix/array/subbyte/tfloat32/bfloat16/semaphore/uint128 defects above are shared with SDK 2.10.0; public 2.20.2 is not a fixed newer core."
+  - "Vendored consumer trees (FlashMLA b246af1, flashattn 8f279843) are a third artifact: their matrix.h fixes public's four set_slice3x3 calls, their functional.h/array.h split differs, and no public/SDK line number addresses them. See 'Vendored consumer trees'."
 failure_modes:
   - "Including public 2.20.2 matrix.h, directly or through functional.h:42, quaternion.h:41, core_io.h:43, trace.h:48 or gemm/kernel/trmm_universal.h:45: parse error at matrix.h:7828 plus three other set_slice3x3 sites."
   - "Non-square Matrix at() and `Coord`-indexed `operator[]`: silent wrong element or OOB (Matrix<2,3>::at(1,0)=data[2] where row-major is data[3]; Matrix<4,2>::at(3,1)=data[13] on kCount=8)."
@@ -53,7 +54,7 @@ version_sensitive: vs-mctlass-2.20.2-xcore1
 aliases: [mctlass-core, mctlass-numeric-types, mctlass-subbyte, mctlass-tensor-ref, mctlass-matrix]
 code_locators:
   - "public 2.20.2 include/mctlass/matrix.h:54 primary template; :60-14092 the 15 specializations (4x4 starts at :12315); :7828,:7848,:14008,:14028 set_slice3x3; :7150 set_slice_3x3"
-  - "public 2.20.2 include/mctlass/matrix.h:150/156, :3443/3449, :10126/10132 at() column-major; :429/7514/13594 unary minus; :3394/:4271/:5920/:8056/:10069/:11122 from_diagonal"
+  - "public 2.20.2 include/mctlass/matrix.h:150/156, :3443/3449, :10126/10132 at() wrong kRows stride; :429/7514/13594 unary minus; :3394/:4271/:5920/:8056/:10069/:11122 from_diagonal"
   - "public 2.20.2 include/mctlass/array.h:45-49 RegisterSized; :259-271 reverse_iterator; :334-342 const_reverse_iterator; :566-578 AlignedArray"
   - "public 2.20.2 include/mctlass/array_subbyte.h:61-70 storage selection; :75-79 kStorageElements; :404-405 storage array"
   - "public 2.20.2 include/mctlass/numeric_types.h:43-47 sizeof_bits; :82 v4i typedef; :90-94 includes"
@@ -108,6 +109,29 @@ headers, cite the tree explicitly.
 | `numeric_conversion.h` | 1,723 / 1,815 | SDK adds `NumericArrayConverter<half_t,int8_t,N>` and `maca_bfloat16` 2/4-wide converters | SDK `numeric_conversion.h:1050-1075,1678-1745` |
 | `numeric_types.h` | 97 / 98 | `typedef __NATIVE_VECTOR__(4,int) v4i` vs `using v4i = ...`; SDK includes `float8.h` | SDK `numeric_types.h:82,95` |
 | `uint128.h` | 273 / 273 | public `printf` vs SDK commented `TLASS_PRINTF` | SDK `uint128.h:127` |
+
+### Vendored consumer trees (source-read, no runtime)
+
+The FlashMLA and flashattn bundles are a third artifact; none of the public/SDK
+locators above addresses them. Two identity facts scope the rest of this page:
+
+- **The public `matrix.h` parse blocker is public-only.** The FlashMLA vendor
+  (`b246af1`) and flashattn vendor (`8f279843`) `matrix.h` are 14,129 lines and
+  spell all four calls `set_slice_3x3` (vendor
+  `matrix.h:7828,7848,14008,14028`; definitions at
+  `:7150,8440,11441,12862`). The flashattn copy differs from SDK 2.10.0
+  `matrix.h` by one non-whitespace line and fixes public's four calls, so the
+  "first inclusion fails" constraint must not be carried into a vendor build.
+  The geometric `at()`/`operator-`/`from_diagonal`/`cross()` defects re-open
+  at the same lines in the vendor copies (diff-based; source-read).
+- **flashattn `csrc/mctlass` is an SDK-2.10-lineage fork, not public 2.20.2.**
+  It has 475 mctlass + 71 cute headers and no `version.h`; classify it as the
+  vendor artifact, not as branch 2.20.2 or SDK 3.8.2.6. The FlashMLA copy is a
+  near-identical sibling: 61/69 root/arch files are byte-identical between the
+  two vendors, with one behavioral conversion delta listed below.
+
+Vendor-tree line numbers below were re-opened at the named pin. They are not
+public/SDK locators even where the same relative path exists.
 
 ## Component census
 
@@ -171,15 +195,17 @@ kernels). Host probe: including public `functional.h` fails at
 `matrix.h:7828`. Patching the four spellings makes these headers parse, but
 does not fix the shared defects below.
 
-### `at()` is column-major
+### `at()` uses the wrong row stride
 
 Every specialization computes `at(i,j)` as `data[i * kRows + j]`, while
 storage, constructors, slices and transpose use row-major `i * kColumns + j`.
-Representative locators: 1x2 :150/:156 (`data[i*1+j]`), 2x3 :3443/:3449
-(`data[i*2+j]`), 2x1 :2015/:2021 (`data[i*2+j]`), 4x2 :10126/:10132
-(`data[i*4+j]`). `operator[]` with `Coord<2>` forwards to `at()`
-(e.g. :3478-3486), so it inherits the defect; `operator[]` with `int` is a flat
-row-major index and is correct.
+`i * kRows + j` is neither row-major nor column-major (`i + j * kRows`); it
+only coincides for square shapes or `i == 0`. Representative locators: 1x2
+:150/:156 (`data[i*1+j]`), 2x3 :3443/:3449 (`data[i*2+j]`), 2x1
+:2015/:2021 (`data[i*2+j]`), 4x2 :10126/:10132 (`data[i*4+j]`).
+`operator[]` with `Coord<2>` forwards to `at()` (e.g. :3478-3486), so it
+inherits the defect; `operator[]` with `int` is a flat row-major index and is
+correct.
 
 | Shape | Call | Computed | Row-major target | Result |
 |---|---|---|---|---|
@@ -270,6 +296,23 @@ Key consequences (host-probed where marked):
   `platform::numeric_limits` covers only int8/16/32 and uint8/16/32
   (`platform/platform.h:809-866`), restricting `NumericConverterClamp`.
 
+**Vendored-tree deltas (source-read).** FlashMLA defines `__FAST_HALF_CVT__`
+(`setup.py:395-425`), so `bfloat16_t(float)` takes the `bits += 0x8000` branch
+at FlashMLA `bfloat16.h:84-125`: round-half-up, with a comment stating the NaN
+check was removed (`:90-92`), so a signaling-NaN payload can become Inf. The
+2-wide bf16 `NumericArrayConverter` calls that scalar converter when
+`__FAST_BF16_CVT__` is undefined, which is the FlashMLA build
+(`numeric_conversion.h:1017-1052`). `-Xclang -menable-no-nans` is also in the
+build flags, so remaining NaN tests may be folded. The numerical impact is
+inferred, not measured.
+
+For flashattn, the same `__FAST_HALF_CVT__` branch exists, and there is no
+static `bfloat16_t::convert(float)` in its 514-line `bfloat16.h`; construction
+goes through `bfloat16_t(float)` at `bfloat16.h:75-125`. Its `abs(bfloat16_t)`
+masks the 16-bit raw with `0x7fffffff` (`bfloat16.h:218`), so the sign bit
+survives and `abs()` of a negative bf16 returns the negative value; a host
+probe would confirm.
+
 ## Packed subbyte contract
 
 `Array<T,N,false>` selects storage by total size bits
@@ -325,6 +368,13 @@ storage[kStorageElements]` (`:404-405`). Invariants:
     paths in `functional.h` and `numeric_conversion.h` assume 4-byte
     alignment and even N.
 
+**Vendored-tree delta (source-read).** In the FlashMLA and flashattn copies,
+mutable `SubbyteReference` defaults its storage type to `uint16_t` on MACA
+(`subbyte_reference.h:295-305`), while public/SDK default to `uint8_t`. That
+changes packing granularity and the atomic-CAS width for the same `Element`;
+the MACA `set()` CAS loop is at `:394-427`. Neither attention build reaches a
+subbyte tensor path.
+
 ## Conversion machinery
 
 `FloatRoundStyle` has seven modes (`numeric_conversion.h:54-62`). The primary
@@ -359,6 +409,26 @@ storage[kStorageElements]` (`:404-405`). Invariants:
 - SDK-only: `NumericArrayConverter<half_t,int8_t,N>` (`SDK
   numeric_conversion.h:1050-1075`) and arch-1000/1500/1600 `maca_bfloat16`
   packed converters (`SDK :1678-1745`) do not exist in public 2.20.2.
+
+**Vendored-tree deltas (source-read).** In FlashMLA, the packed int32->int8/
+uint8 array converters are guarded by `__MACA_ARCH__ && __CUDACC_VER_MAJOR__ >=
+10.2` at `numeric_conversion.h:1126-1128`; inside, the asm is `#if 0`, the
+functions print, and the 2-wide int8 path returns storage derived from an
+uninitialized `tmp` (`:1161-1179`); the 4-wide int8 and 2-/4-wide uint8
+variants have the same shape. Whether the block is compiled depends on MXCC
+defining `__CUDACC_VER_MAJOR__`, which is not established. Separately, MACA
+float->int8 `round_to_nearest` at `:184-213` does `__float2int_rn` then casts to
+`int8_t` with no clamp, so out-of-range values wrap; the host path at `:242-290`
+clamps. The shipped float->half/bf16 epilogue path does not use these int8
+converters.
+
+For flashattn, `NumericConverter<bfloat16_t,float,round_to_nearest>` selects
+`__builtin_mxc_cvt_f32tobf16_fast` only for `__MACA_ARCH__ == 1500 || 1600`
+(`numeric_conversion.h:471`), so an xcore1000 build uses software RNE through
+`static_cast<bfloat16_t>(s)`. The consumer call site is
+`csrc/flash_attn/utils/utils.h:489-527` (`convert_type` /
+`CONVERT_TENSOR_TYPE`). Numerical equivalence of the builtin is unverified; no
+device run was made.
 
 ## TensorRef and TensorView
 
@@ -442,6 +512,24 @@ lifetime trap.
   of a newline (`:171`). `trace.h` includes `core_io.h` only when
   `MCTLASS_DEBUG_TRACE_LEVEL != 0` (`trace.h:41-56`).
 
+**Vendored-tree deltas (source-read).** In both vendor copies:
+
+- `red<half2>` is a MACA no-op (`functional.h:471-489`), while
+  `BlockStripedReduce<...,half_t>` dispatches every reduction through it
+  (`block_striped.h:238-263`); a half reduction through this utility silently
+  drops all updates.
+- `mctlass::Barrier::ld_acquire` returns 0 and `red_release` is empty on MACA
+  (`barrier.h:62-96`), so `wait_lt`/`wait_eq` cannot observe an arrival and can
+  spin forever; `arrive_inc` never increments.
+- `Semaphore::fetch()` updates `state` only under `__MACA_ARCH__`
+  (`semaphore.h:72-84`). Outside that build, `state` stays at its initial
+  value, so a `wait(0)` on a semaphore whose lock never reaches 0 spins
+  forever; this is stronger than the "silent no-op" wording above.
+- flashattn's `functional.h` is the short 533-line CUTLASS-2.x variant and the
+  Array functors live in `array.h:566-2430`; this page's `functional.h` line
+  locators address public/SDK only. FlashMLA's copy has the same 533-line
+  layout and the same `red<half2>` no-op.
+
 ## Authoring invariants
 
 1. Decide the tree first. Compile against SDK 2.10.0; use public 2.20.2 for
@@ -506,6 +594,16 @@ lifetime trap.
 | `Thread::Matrix` | does not compile; no consumers | public thread/matrix.h:47-107 |
 | `uint128_t` mul/div | printf/abort stub on device/non-x86 | public uint128.h:121-232 |
 | `core_io` newline | prints literal backslash-n | public core_io.h:171 |
+
+### Vendored-tree inventory (source-read)
+
+| Item | Vendor symptom | Vendor locator |
+|---|---|---|
+| `arch/simd.h` / `arch/simd_sm60.h` | do not parse: `dot()` body uses undeclared `T`; `AArray` typo and undeclared `T,N`; zero includers (only `simd.h` includes the sm60/61 files) | FlashMLA `arch/simd.h:107`; `arch/simd_sm60.h:59,69` |
+| `arch/simd_sm61.h` | every `dot` returns `accum` unchanged | FlashMLA `arch/simd_sm61.h:47-141` |
+| `tensor_view_planar_complex.h` | same `reset`/`const_ref`/`operator-` defects as public; zero includers | FlashMLA vendor copy `:159-164`, `:198-202`, `:249-258` |
+| `uint128.h` non-native `operator+` | carry is wrong except when `result_lo == 0 && rhs_lo != 0` | FlashMLA `uint128.h:132-141` (`:138`) |
+| `Thread::Matrix` | same parse blockers, zero includers; FlashMLA's copy is the sole 55-file delta from flashattn (the `// Todo - construct from diagonal` comment is removed) | flashattn `thread/matrix.h:65,74,107` (comment line at `:137` present; absent in FlashMLA) |
 
 ## Evidence and verified locators
 

@@ -14,7 +14,7 @@ chips_evidence: ["csrc/flash_kernel/xcore1000/flash_fwd_mla_kernel_k64_16x16_4wa
 tags: ["maca", "porting"]
 classification: ["hardware-adaptation"]
 inclusion_reason: "kernel-related: hardware-adaptation"
-notes: "Same implementation as 557095a36499 (5-path tree difference). Introduces FP8 KV rejection and the xcore1500 dispatch; deletes the in-tree tests and benchmarks."
+notes: "Same implementation as 557095a36499 (5-path tree difference). Introduces FP8 KV rejection and the xcore1500 dispatch; deletes the in-tree tests and benchmarks. V1 vendor tree is 475 mctlass + 71 cute files (546 total); public mcTlass 3d125cd shares only 80 of 396 headers and the vendor tree has no version.h. setup.py monkeypatches _write_ninja_file for xcore1000/xcore1500; latent defects: #else defined(...) at flash_dense_mla_decode_kernel.h:71, dead plain 16x16 include at :19, unguarded int4 index refill at sparse_prefill...xcore1000.h:235."
 notes_source: "candidates/reviewed/flashmla.yaml"
 notes_mode: reviewed
 body_contract: derived
@@ -668,6 +668,22 @@ captured_at: '2026-11-30'
 - `flash_mla/flash_mla_interface.py`
 - `setup.py`
 - `tests/test_flash_mla.py`
+
+## mcTlass audit findings (C1)
+
+Read depth: P (full path map; 13,238-line non-vendor patch read for API/build/dispatch/combine/metadata/dense-header plus two arch kernels; remaining arch kernels characterized by a full-file scan of sync/MMA/LDS primitives; report §0). Confidence: verified for the locators below.
+
+| Finding | Evidence |
+|---|---|
+| V1 vendor-tree composition: 546 files = 475 `mctlass/` + 71 `cute/` (544 headers + 2 `.inl` builders) plus `.gitignore`; no LICENSE (added later by `82c9f1b`). | `git ls-tree -r d4d889 csrc/mctlass` |
+| Not the public mcTlass snapshot: public `3d125cd` ("init", 396 headers) shares 80 blobs with V1 and defines none of the `MACA_16x16x32_*` / `MACA_16x16x16_*` / `MACA_LDS_TRANS_4X16` atom names, while V1 defines them (`cute/arch/mma_sm80.hpp:147,174,269,295,528,555`; traits `cute/atom/mma_traits_sm80.hpp:123,142,185,204,247,266`; `cute/arch/copy_sm80.hpp:183`; `cute/atom/copy_traits_sm80.hpp:89`). V1 also has no `version.h`. | blob-SHA comparison; `git grep` on `mctlass@3d125cd`; V1 header lines |
+| `setup.py` monkeypatches `torch.utils.cpp_extension._write_ninja_file` so `*_xcore1000.cu` gets `--offload-arch=xcore1000` and `*_xcore1500.cu` gets `--offload-arch=xcore1500`; project selection is `FLASHATTN_BUILD_PROJECTS` (C500/C600), and `CUCC_TARGETS` is exported. | `setup.py:29-31,43,109-111,215,360,380` |
+| Latent defect: `#else defined(__MACA_ARCH__) && (__MACA_ARCH__ == 1000)` (extra tokens after `#else`) at `csrc/flash_kernel/flash_dense_mla_decode_kernel.h:71`; the xcore1000 branch is selected for any non-1500 arch. | file line |
+| Dead code: `flash_dense_mla_decode_kernel.h:18` includes the `_stage1` header while the plain 16x16 header is commented out at `:19`; per report §3 both define the same function name. | file lines |
+| Unguarded sparse-prefill refill: `csrc/flash_kernel/xcore1000/sparse_prefill_kernel_64x16_8waves_xcore1000.h:235` reloads `int4` indices with `__ldg` without the tail check used at `:194-202`, so the final refill can over-read when `topk % 4 != 0`. | file lines |
+| The xcore1500 64x32 kernel (336 lines, read in full) depends on V1-only primitives: `TiledMmaS_16x16x32_4x2` (`:200`), `LDSB64Trans4x16Atom` (`:233`), `get_swizzle_offset<8,3,3,3>` (`:185`), `barrier_gvm<0>()` (`:257,285`) and DCP mask args (`:279`). Substituting V2/V3 cannot compile this commit. | `csrc/flash_kernel/xcore1500/flash_fwd_mla_kernel_k64_64x32_8waves_xcore1500.h` |
+| FP8 rejection and the existing page notes (5-path difference vs `557095a`; xcore1500 dispatch; deleted tests/bench) are accurate. | `csrc/flash_api/flash_api.cpp:70,85,122`; report §3 |
+| Topology: mainline. Merge `3d36250` has parents `d67000b` + `d4d889`; the commit is an ancestor of HEAD `b246af1`. | `git log -1 3d36250` |
 
 ## Evidence use
 

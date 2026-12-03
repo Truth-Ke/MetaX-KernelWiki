@@ -372,6 +372,33 @@ an mcTlass GEMM runtime API. At `b246af19`:
   157-171`); `-DXCORE1000`/`-DXCORE1500` appear only in single-arch builds
   (`:373,:377`); `CUCC_TARGETS` covers common sources (`:379-381`).
 
+**Vendored-tree delta and reachability (source-read, no runtime).** The bundle
+at `b246af1` was audited as a third artifact:
+
+- Its root/arch/detail/platform slice is 69 files / 45,606 lines and its
+  transform/reduction/thread/pipeline/collective slice is 55 files / 30,938
+  lines; all were read to EOF. In the 69-file slice, 69/69 files `cmp`-differ
+  from public 2.20.2 (`3d125cd`); the SDK copy is also a different file set.
+  Representative widths are vendor `array.h` 2,461 lines vs SDK 585, vendor
+  `numeric_conversion.h` 2,649 vs SDK 1,815, and vendor `mma_sm80.h` 2,339 vs
+  SDK 3,066. No public/SDK line number applies to these files.
+- Direct consumer includes are the seven headers listed above. The transitive
+  closure of the 55-file slice reaches exactly two files: `gemm/gemm.h` (via
+  `csrc/utils/utils.h:25-28` -> `mctlass/array.h` -> `functional.h` ->
+  `arch/mma.h` -> `gemm/gemm.h`) and `transform/thread/unary_op.h` (via
+  `numeric_conversion.h`). No FlashMLA TU reaches `gemm/device/*`,
+  `gemm/kernel/*`, the collective/pipeline layer, or `reduction/*`.
+- Build-visible conversion facts: `setup.py:395-425` defines
+  `__FAST_HALF_CVT__`, adds `--use_fast_math`, `-Xclang -menable-no-nans` and
+  `-fno-strict-aliasing`, and does **not** define `__FAST_BF16_CVT__`.
+  Consequently float->bf16 uses the round-half-up/no-NaN-check constructor at
+  FlashMLA-vendor `bfloat16.h:84-125` via `numeric_conversion.h:1017-1052`;
+  the float->int8/uint8 packed converters are uninitialized-return stubs
+  guarded by `__CUDACC_VER_MAJOR__` (`numeric_conversion.h:1126-1128`, int8
+  2-wide at `:1161-1179`). Numerical impact is inferred; no kernel was
+  compiled or run for these claims. The converter call site is the
+  `utils.h:237-251` path already listed above.
+
 ## Optimization Techniques
 
 - **Matrix absorption**: removes per-head K/V materialization; the kernel reads
