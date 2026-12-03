@@ -1,0 +1,51 @@
+# SDK version registry. Local environment is the primary evidence for what
+# actually compiles on this host; public releases are recorded separately.
+# NEVER collapse SDK version, repo branch, package version and chip into one field.
+
+local:
+  sdk_version: "3.8.2.6"
+  kmd_version: "2.15.9"
+  bios_version: "1.25.1.0"
+  maca_path: /opt/maca
+  maca_install_dir: /opt/maca-3.8.2
+  compiler: mxcc
+  compiler_version: "1.0.0 (890c70f3aa)"
+  compiler_install_dir: /opt/maca-3.8.2/mxgpu_llvm/bin
+  torch_version: "2.10.0+metax3.8.2.2"
+  tilelang_version: "0.1.9+maca"
+  triton_version: "3.6.0+metax3.8.2.2"
+  mctlass_header_root: /opt/maca-3.8.2/include/mctlass
+  mctlassex_header_root: /opt/maca-3.8.2/include/mctlassEx
+  mctlassex_package_version: "0.1.1+metax3.8.2.2torch2.10"
+  mctlassex_package_path: /opt/conda/lib/python3.12/site-packages/mctlassEx
+  header_manifest: sources/sdk/3.8.2.6/header-manifest.sha256
+  environment_page: sources/sdk/3.8.2.6/environment.md
+  captured_at: "2026-11-30"
+  evidence_source: sdk-maca-3-8-2-6
+
+public_releases:
+  - sdk_version: "3.10.2.6"
+    pytorch_version: "3.10.2.6"
+    tilelang_version: "3.10.2.0"
+    mctriton_guide_version: "3.10.1"
+    mctriton_guide_updated: "2026-11-16"
+    evidence_source: doc-metax-public-release-notes
+    status: source-reported
+    notes: "Public release documentation listed in the v2 research plan; not installed on this host."
+  - sdk_version: "3.8.2"
+    status: local-minor
+    evidence_source: sdk-maca-3-8-2-6
+
+version_axes:
+  sdk: MXMACA SDK installation (3.8.2.6 local)
+  driver: KMD / user driver (2.15.9 local)
+  compiler: mxcc version (1.0.0 local)
+  framework: torch-metax (2.10.0+metax3.8.2.2 local)
+  dsl: TileLang / Triton wheel version
+  repo_branch: git branch or tag, not a semantic version
+  package: mctlassEx Python wheel version
+  header: SDK header manifest SHA256
+
+notes:
+  - "The public MetaX-MACA/mcTlass repository is a historical Base snapshot (branch 2.20.2, README says 2.10). The installed SDK headers are the compile-time truth."
+  - "A branch name such as flashattn 2.25.2 or mcTlass 2.20.2 is a repo label, not the SDK version."

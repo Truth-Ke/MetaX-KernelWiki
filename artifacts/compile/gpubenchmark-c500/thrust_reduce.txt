@@ -1,0 +1,3 @@
+=========== Data type is int32_t ==========
+Average reduce algorithm performance: 1363.498293 GB/s
+Thrust reduce PASS

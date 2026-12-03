@@ -1,0 +1,6 @@
+cumsum last: 65536.0 torch: 65536.0
+cumsum-single last: 8192.0 torch: 8192.0
+2026-12-01 21:05:27  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:133): TileLang begins to compile kernel `main` with `out_idx=[1]`
+2026-12-01 21:05:27  [TileLang:tilelang:WARNING] (phase.py:273): Should support PDL for maca target
+2026-12-01 21:05:29  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:141): TileLang completes to compile kernel `main`
+cumprod [0,8190]: 3594.961669921875 torch: 3594.86865234375

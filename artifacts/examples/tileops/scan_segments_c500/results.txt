@@ -1,0 +1,22 @@
+TileOPs segmented cumsum/cumprod differential (numeric summary transcribed
+from the 2026-12-01 differential run; the original raw console log was not
+preserved. A later rerun of the same pins preserved raw stdout/stderr/exit
+codes in run-child-73995db7.* and run-parent-2c3d069a.*).
+
+Environment: C500, MACA 3.8.2.6, mxcc 1.0.0 (890c70f3aa), torch
+2.10.0+metax3.8.2.2, KMD 2.15.9, tilelang 0.1.9+maca.
+
+Child 73995db72b31d13ef871e34c321573471c6a86a8:
+  CumsumFwdOp(dim=-1)(ones(2, 65536))          -> last = 1,065,353,728.0  (torch 65,536.0)
+  CumprodFwdOp(dim=-1)(full((2,16384),1.001))  -> y[0,8190] = inf         (torch 3,594.8687)
+  CumsumFwdOp(dim=-1)(ones(2, 8192))           -> last = 8,192.0          (correct)
+  CumprodFwdOp(dim=-1)(full((2,8192),1.001))   -> prior transcript: correct (not rerun)
+
+Parent 2c3d069ab0c8b9d2c0ccea4fb268003c4905e81b, same host:
+  CumsumFwdOp(dim=-1)(ones(2, 65536))          -> last = 65,536.0 (exact)
+  CumprodFwdOp(dim=-1)(full((2,16384),1.001))  -> y[0,8190] = 3,594.9617 (torch 3,594.8687)
+
+Interpretation: first segment correct, later segments wrong; the defect is in
+the new segment-total fold, not the scan arithmetic. The parent is not bitwise
+equal for cumprod after 8,190 multiplications.
+

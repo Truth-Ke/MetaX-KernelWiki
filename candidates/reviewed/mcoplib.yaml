@@ -1,0 +1,3899 @@
+repo: mcoplib
+snapshot_sha: 39511c53f37e309128284b5fd0097cbe3ee721de
+reviewed_at: '2026-11-30'
+total_commits: 117
+included: 23
+excluded: 68
+deferred: 26
+commits:
+- sha: 39511c53f37e309128284b5fd0097cbe3ee721de
+  title: update code
+  date: '2026-11-23T15:52:09+08:00'
+  decision: include
+  reason: 'kernel-related: bulk update with public gptq_gemm schema break'
+  classification:
+  - hardware-adaptation
+  files:
+  - .gitattributes
+  - CMakeLists.txt
+  - README.md
+  - benchmark/README.md
+  - benchmark/config/apply_candidate_mask.json
+  - benchmark/config/apply_repetition_penalties.json
+  - benchmark/config/apply_rope_pos_ids_cos_sin_cache.json
+  - benchmark/config/apply_shuffle_mul_sum.json
+  - benchmark/config/awq_dequantize.json
+  - benchmark/config/awq_gemm.json
+  - benchmark/config/awq_to_gptq_4bit.json
+  - benchmark/config/batched_moe_align_block_size.json
+  - benchmark/config/batched_rotary_embedding.json
+  - benchmark/config/build_tree_kernel_efficient.json
+  - benchmark/config/causal_conv1d_fwd.json
+  - benchmark/config/concat_and_cache_mla.json
+  - benchmark/config/concat_and_cache_mla_grouped.json
+  - benchmark/config/concat_mla_absorb_q.json
+  - benchmark/config/concat_mla_k.json
+  - benchmark/config/concat_mla_q.json
+  - benchmark/config/convert_fp8.json
+  - benchmark/config/convert_vertical_slash_indexes.json
+  - benchmark/config/convert_vertical_slash_indexes_mergehead.json
+  - benchmark/config/copy_blocks.json
+  - benchmark/config/copy_blocks_mla.json
+  - benchmark/config/copy_to_gpu_no_ce.json
+  - benchmark/config/cp_gather_and_upconvert_fp8_kv_cache.json
+  - benchmark/config/cp_gather_cache.json
+  - benchmark/config/cp_gather_indexer_k_cache.json
+  - benchmark/config/cp_gather_indexer_k_quant_cache.json
+  - benchmark/config/cutlass_group_gemm_supported.json
+  - benchmark/config/cutlass_scaled_mm.json
+  - benchmark/config/cutlass_scaled_mm_azp.json
+  - benchmark/config/cutlass_scaled_mm_supports_block_fp8.json
+  - benchmark/config/cutlass_scaled_mm_supports_fp4.json
+  - benchmark/config/cutlass_scaled_mm_supports_fp8.json
+  - benchmark/config/dsv3_fused_a_gemm.json
+  - benchmark/config/dsv3_router_gemm.json
+  - benchmark/config/dsv4_fused_q_indexer_rope_hadamard_quant.json
+  - benchmark/config/dsv4_fused_q_norm_rope.json
+  - benchmark/config/dynamic_per_token_scaled_fp8_quant.json
+  - benchmark/config/dynamic_scaled_int8_quant.json
+  - benchmark/config/fast_topk.json
+  - benchmark/config/fast_topk_transform_fused.json
+  - benchmark/config/fast_topk_transform_ragged_fused.json
+  - benchmark/config/fatrelu_and_mul.json
+  - benchmark/config/fp32_router_gemm.json
+  - benchmark/config/fused_add_rms_norm.json
+  - benchmark/config/fused_add_rms_norm_static_fp8_quant.json
+  - benchmark/config/fused_add_rmsnorm.json
+  - benchmark/config/fused_bias_dropout.json
+  - benchmark/config/fused_deepseek_v4_kv_rope_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_fp8_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_int8_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_out.json
+  - benchmark/config/fused_gdn_decode_post_conv_mtp.json
+  - benchmark/config/fused_kda_decode.json
+  - benchmark/config/fused_kimi_k3_mla_decode_q_concat_ds_mla_insert.json
+  - benchmark/config/fused_kimi_k3_mla_decode_q_concat_kv_cache_fp8_insert.json
+  - benchmark/config/fused_kimi_k3_mla_decode_q_concat_kv_cache_insert.json
+  - benchmark/config/fused_kimi_k3_mla_key_concat_ds_mla_insert.json
+  - benchmark/config/fused_kimi_k3_mla_key_concat_kv_cache_insert.json
+  - benchmark/config/fused_kimi_k3_mla_kv_concat.json
+  - benchmark/config/fused_kimi_k3_mla_kv_concat_quant_fp8.json
+  - benchmark/config/fused_kimi_k3_mla_qkv_quant_kv_cache_fp8_insert.json
+  - benchmark/config/fused_minimax_m3_qknorm_rope_kv_insert.json
+  - benchmark/config/fused_mla_RMS_rotary_emb.json
+  - benchmark/config/fused_mla_absorb_rotary_emb.json
+  - benchmark/config/fused_mla_normal_kv_element_wise.json
+  - benchmark/config/fused_moe_gate_deepseek.json
+  - benchmark/config/fused_moe_gate_opt.json
+  - benchmark/config/fused_rope_fwd.json
+  - benchmark/config/fused_sigmoid_gating_delta_rule_update.json
+  - benchmark/config/fused_silu_mul_dq_mask_quant.json
+  - benchmark/config/fused_silu_mul_dq_quant_interface.json
+  - benchmark/config/fused_silu_mul_per_group_quant_fp8.json
+  - benchmark/config/fused_silu_mul_per_group_quant_int8.json
+  - benchmark/config/fused_unpack.json
+  - benchmark/config/gather_and_maybe_dequant_cache.json
+  - benchmark/config/gelu_and_mul.json
+  - benchmark/config/gelu_fast.json
+  - benchmark/config/gelu_new.json
+  - benchmark/config/gelu_quick.json
+  - benchmark/config/gelu_tanh_and_mul.json
+  - benchmark/config/get_cuda_view_from_cpu_tensor.json
+  - benchmark/config/gptq_gemm.json
+  - benchmark/config/gptq_marlin_gemm.json
+  - benchmark/config/gptq_shuffle.json
+  - benchmark/config/grouped_topk.json
+  - benchmark/config/hisparse_gather_compact.json
+  - benchmark/config/hisparse_gather_plan.json
+  - benchmark/config/hisparse_invalidate_written_slots.json
+  - benchmark/config/hisparse_resolve_residency.json
+  - benchmark/config/indexer_k_cache.json
+  - benchmark/config/indexer_norm_rope.json
+  - benchmark/config/init_custom_ar.json
+  - benchmark/config/kimi_k3_attn_res.json
+  - benchmark/config/masked_moe_activation.json
+  - benchmark/config/masked_situ_and_mul.json
+  - benchmark/config/mctlass_fused_moe_kernel_w4a16.json
+  - benchmark/config/mctlass_moe_w4a16_gemm_kernel_mnk.json
+  - benchmark/config/merge_attn_states.json
+  - benchmark/config/merge_state.json
+  - benchmark/config/merge_state_v2.json
+  - benchmark/config/meta_size.json
+  - benchmark/config/mhc_post.json
+  - benchmark/config/mhc_pre.json
+  - benchmark/config/mhc_pre_big_fuse_kernel.json
+  - benchmark/config/moe_align_block_size.json
+  - benchmark/config/moe_fused_gate.json
+  - benchmark/config/moe_lora_align_block_size.json
+  - benchmark/config/moe_permute.json
+  - benchmark/config/moe_prepare_scatter.json
+  - benchmark/config/moe_sum.json
+  - benchmark/config/moe_sum_reduce.json
+  - benchmark/config/moe_unpermute.json
+  - benchmark/config/mul_and_silu.json
+  - benchmark/config/mx_awq_dequantize.json
+  - benchmark/config/ngram_compute_n_gram_ids.json
+  - benchmark/config/paged_attention_v1.json
+  - benchmark/config/paged_attention_v2.json
+  - benchmark/config/per_token_cast_to_fp8.json
+  - benchmark/config/per_token_group_fp8_quant.json
+  - benchmark/config/persistent_masked_m_silu_mul_quant.json
+  - benchmark/config/persistent_masked_m_silu_mul_quant_cu.json
+  - benchmark/config/persistent_masked_m_swiglu_mul_quant.json
+  - benchmark/config/persistent_masked_m_swiglu_mul_quant_cu.json
+  - benchmark/config/persistent_topk.json
+  - benchmark/config/prepare_moe_input.json
+  - benchmark/config/qk_rms_norm.json
+  - benchmark/config/quantize_k_cache.json
+  - benchmark/config/reconstruct_indices_from_tree_mask.json
+  - benchmark/config/region_topk_ids.json
+  - benchmark/config/relu_squared.json
+  - benchmark/config/reshape_and_cache.json
+  - benchmark/config/reshape_and_cache_flash.json
+  - benchmark/config/rms_norm.json
+  - benchmark/config/rms_norm_dynamic_per_group_quant.json
+  - benchmark/config/rms_norm_dynamic_per_group_quant_fp8.json
+  - benchmark/config/rms_norm_dynamic_per_group_quant_int8.json
+  - benchmark/config/rms_norm_dynamic_per_token_quant.json
+  - benchmark/config/rms_norm_per_block_quant.json
+  - benchmark/config/rms_norm_static_fp8_quant.json
+  - benchmark/config/rotary_embedding.json
+  - benchmark/config/segment_packbits.json
+  - benchmark/config/select_candidate_blocks.json
+  - benchmark/config/selective_scan_fwd.json
+  - benchmark/config/sgl_rotary_embedding.json
+  - benchmark/config/sgl_topk_softmax.json
+  - benchmark/config/silu_and_mul.json
+  - benchmark/config/silu_and_mul_quant.json
+  - benchmark/config/silu_and_mul_with_clamp.json
+  - benchmark/config/silu_mul_quant_varlen.json
+  - benchmark/config/situ_and_mul.json
+  - benchmark/config/situ_and_mul_quant.json
+  - benchmark/config/stable_topk_gathered.json
+  - benchmark/config/static_scaled_fp8_quant.json
+  - benchmark/config/static_scaled_int8_quant.json
+  - benchmark/config/swap_blocks.json
+  - benchmark/config/swigluoai_and_mul.json
+  - benchmark/config/top_k_per_row.json
+  - benchmark/config/top_k_per_row_decode.json
+  - benchmark/config/topk_sigmoid.json
+  - benchmark/config/topk_softmax.json
+  - benchmark/config/topk_softplus_sqrt.json
+  - benchmark/config/transfer_kv_all_layer.json
+  - benchmark/config/transfer_kv_all_layer_direct_lf_pf.json
+  - benchmark/config/transfer_kv_all_layer_lf_pf.json
+  - benchmark/config/transfer_kv_all_layer_lf_ph.json
+  - benchmark/config/transfer_kv_all_layer_mla.json
+  - benchmark/config/transfer_kv_all_layer_mla_lf_pf.json
+  - benchmark/config/transfer_kv_direct.json
+  - benchmark/config/transfer_kv_per_layer.json
+  - benchmark/config/transfer_kv_per_layer_direct_pf_lf.json
+  - benchmark/config/transfer_kv_per_layer_mla.json
+  - benchmark/config/transfer_kv_per_layer_mla_pf_lf.json
+  - benchmark/config/transfer_kv_per_layer_pf_lf.json
+  - benchmark/config/transfer_kv_per_layer_ph_lf.json
+  - benchmark/config/tree_speculative_sampling_target_only.json
+  - benchmark/config/triton_sglang_chunk_delta_h.json
+  - benchmark/config/triton_sglang_per_token_quant_int8.json
+  - benchmark/config/triton_situ_and_mul.json
+  - benchmark/config/verify_tree_greedy.json
+  - benchmark/config/vllm_rotary_embedding.json
+  - benchmark/config/vllm_topk_softmax.json
+  - benchmark/config/vocab_parallel_embedding.json
+  - benchmark/mcoplib_mxbenchmark_ops.py
+  - benchmark/runners/mcoplib_mxbenchmark_concat_and_cache_mla_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_convert_fp8_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_copy_blocks_mla_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_copy_blocks_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_copy_to_gpu_no_ce_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_cp_gather_and_upconvert_fp8_kv_cache_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_kv_rope_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_out_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kimi_k3_mla_key_concat_ds_mla_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_minimax_m3_qknorm_rope_kv_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_mla_RMS_rotary_emb_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_mla_normal_kv_element_wise_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_unpack_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_gptq_gemm_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_gptq_marlin_gemm_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_hisparse_gather_compact_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_hisparse_gather_plan_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_hisparse_invalidate_written_slots_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_hisparse_resolve_residency_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_kimi_k3_attn_res_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_masked_moe_activation_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_merge_state_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_merge_state_v2_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_meta_size_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_align_block_size_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_fused_gate_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_prepare_scatter_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_situ_and_mul_quant_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_stable_topk_gathered_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_swap_blocks_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_top_k_per_row_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_topk_softmax_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_topk_softplus_sqrt_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_verify_tree_greedy_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_vocab_parallel_embedding_runners.py
+  - benchmark/statistics/mcoplib_ops_performance_C500.csv
+  - benchmark/statistics/mcoplib_ops_performance_C600u.csv
+  - benchmark/testall.py
+  - common/mcoplib_ops_params_dump.hpp
+  - common/mcoplib_ops_params_info.hpp
+  - docs/mcoplib Operator Manual (Web Version)/index.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/001-fused_bias_dropout.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/002-fused_rope_fwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/003-fused_rope_bwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/004-fused_bias_swiglu_fwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/005-fused_bias_swiglu_bwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/006-fused_repeat_kv_fwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/007-fused_repeat_kv_bwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/008-fused_gelu_fwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/009-fused_gelu_bwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/010-moe_swiglu_dynamic_quantize.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/011-moe_softmax_topk.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/012-rms_norm_dynamic_per_token_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/013-head_rms_norm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/014-rms_norm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/015-all_reduce_max.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/016-all_reduce_sum.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/017-moe_gather.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/018-concat_and_cache_mla_grouped.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/019-store_kv_cache_cuda_interface.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/020-moe_scatter_dynamic_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/021-scale_dynamic_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/022-rotary_pos_emb_forward.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/023-rotary_pos_emb_backward.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/024-fused_add_rms_norm_dynamic_per_token_quant_padding_output.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/025-rms_norm_dynamic_per_token_quant_custom.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/026-recv_from_attention_node_post_process.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/027-send_to_attention_node_pre_process.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/028-fused_silu_mul_dq_mask_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/029-fused_silu_mul_dq_reorder_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/030-gptq_marlin_gemm_legacy.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/031-gptq_marlin_gemm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/032-fused_moe_gate_deepseek.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/033-get_cuda_view_from_cpu_tensor.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/034-paged_attention_v1.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/035-paged_attention_v2.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/036-merge_attn_states.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/037-convert_vertical_slash_indexes.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/038-convert_vertical_slash_indexes_mergehead.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/039-silu_and_mul.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/040-silu_and_mul_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/041-mul_and_silu.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/042-gelu_and_mul.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/043-gelu_tanh_and_mul.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/044-fatrelu_and_mul.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/045-swigluoai_and_mul.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/046-gelu_new.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/047-gelu_fast.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/048-gelu_quick.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/049-fused_add_rms_norm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/050-apply_repetition_penalties_.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/051-rms_norm_static_fp8_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/052-fused_add_rms_norm_static_fp8_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/053-batched_rotary_embedding.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/054-awq_gemm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/055-awq_dequantize.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/056-awq_to_gptq_4bit.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/057-custom_all_gather.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/058-custom_reduce_scatter.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/059-dsv3_fused_a_gemm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/060-dsv3_router_gemm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/061-fp32_router_gemm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/062-fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/063-fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_fp8_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/064-fused_deepseek_v4_qnorm_rope_kv_rope_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/065-fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/066-gptq_gemm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/067-gptq_shuffle.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/068-static_scaled_fp8_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/069-dynamic_scaled_fp8_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/070-dynamic_per_token_scaled_fp8_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/071-static_scaled_int8_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/072-dynamic_scaled_int8_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/073-selective_scan_fwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/074-swap_blocks.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/075-copy_blocks.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/076-fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_out.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/077-reshape_and_cache.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/078-reshape_and_cache_flash.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/079-concat_and_cache_mla.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/080-convert_fp8.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/081-gather_and_maybe_dequant_cache.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/082-cp_gather_cache.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/083-indexer_k_cache.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/084-fused_kda_decode.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/085-top_k_per_row_decode.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/086-cp_gather_indexer_k_cache.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/087-cp_gather_indexer_k_quant_cache.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/088-topk_softmax.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/089-moe_sum.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/090-moe_align_block_size.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/091-fused_kimi_k3_mla_decode_q_concat_ds_mla_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/092-batched_moe_align_block_size.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/093-moe_lora_align_block_size.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/094-reshape_and_cache_new.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/095-fast_hadamard_transform.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/096-fast_hadamard_transform_12N.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/097-fast_hadamard_transform_20N.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/098-fast_hadamard_transform_28N.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/099-fast_hadamard_transform_40N.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/100-mctlass_moe_w4a16_gemm_kernel_mnk.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/101-lightning_attention_decode.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/102-meta_size.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/103-init_custom_ar.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/104-all_reduce.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/105-lightning_attention_decode.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/106-merge_state.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/107-merge_state_v2.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/108-fused_add_rmsnorm.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/109-apply_rope_pos_ids_cos_sin_cache.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/110-fused_mla_absorb_rotary_emb.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/111-copy_to_gpu_no_ce.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/112-concat_mla_k.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/113-concat_mla_absorb_q.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/114-fast_topk.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/115-fast_topk_transform_fused.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/116-fast_topk_transform_ragged_fused.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/117-moe_sum_reduce.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/118-moe_fused_gate.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/119-prepare_moe_input.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/120-apply_shuffle_mul_sum.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/121-fused_moe_gate_opt.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/122-fused_silu_mul_dq_quant_interface.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/123-mx_awq_dequantize.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/124-tree_speculative_sampling_target_only.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/125-verify_tree_greedy.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/126-reconstruct_indices_from_tree_mask.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/127-build_tree_kernel_efficient.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/128-segment_packbits.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/129-transfer_kv_per_layer.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/130-transfer_kv_per_layer_pf_lf.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/131-transfer_kv_per_layer_ph_lf.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/132-transfer_kv_all_layer.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/133-transfer_kv_all_layer_lf_pf.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/134-transfer_kv_all_layer_lf_ph.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/135-transfer_kv_per_layer_mla.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/136-transfer_kv_per_layer_mla_pf_lf.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/137-transfer_kv_all_layer_mla.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/138-transfer_kv_all_layer_mla_lf_pf.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/139-transfer_kv_direct.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/140-transfer_kv_per_layer_direct_pf_lf.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/141-transfer_kv_all_layer_direct_lf_pf.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/142-store_kv_cache.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/143-apply_token_bitmask_inplace_cuda.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/144-causal_conv1d_update.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/145-causal_conv1d_fwd.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/146-fused_mla_RMS_rotary_emb.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/147-fused_mla_normal_kv_element_wise.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/148-per_token_cast_to_fp8.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/149-topk_sigmoid.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/150-kimi_k2_moe_fused_gate.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/151-fused_qk_norm_rope.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/152-weak_ref_tensor.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/153-CalSumOp.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/154-CountNoZeroOp.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/155-MeanStdevOp.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/156-fused_postprocess_yuv420.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/157-fused_postprocess_nv12.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/158-fused_preprocess_yuv420.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/159-fused_preprocess_nv12.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/160-fused_kimi_k3_mla_decode_q_concat_kv_cache_fp8_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/161-fused_kimi_k3_mla_decode_q_concat_kv_cache_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/162-fused_kimi_k3_mla_key_concat_kv_cache_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/163-fused_kimi_k3_mla_key_concat_ds_mla_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/164-fused_kimi_k3_mla_qkv_quant_kv_cache_fp8_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/165-fused_minimax_m3_qknorm_rope_kv_insert.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/166-fused_unpack.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/167-ggml_moe_a8.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/168-grouped_topk.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/169-minimax_allreduce_rms.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/170-minimax_allreduce_rms_qk.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/171-mnnvl_lamport_all_gather.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/172-mnnvl_lamport_reduce_scatter.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/173-per_token_group_quant_8bit_packed.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/174-per_token_group_quant_fp8.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/175-per_token_group_quant_int8.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/176-permute_cols.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/177-persistent_masked_m_swiglu_mul_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/178-persistent_masked_m_silu_mul_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/179-persistent_topk.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/180-register_buffer.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/181-relu_squared.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/182-rms_norm_per_block_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/183-shuffle_rows.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/184-silu_and_mul_per_block_quant.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/185-silu_and_mul_with_clamp.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/186-situ_and_mul.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/187-stable_topk_gathered.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/188-topk_softplus_sqrt.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/189-get_graph_buffer_ipc_meta.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/190-allocate_shared_buffer_and_handle.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/191-free_shared_buffer.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/192-open_mem_handle.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/193-dispose.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/194-ggml_mul_mat_a8.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/195-ggml_mul_mat_vec_a8.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/196-ggml_dequantize.html
+  - docs/mcoplib Operator Manual (Web Version)/operators/197-ngram_compute_n_gram_ids.html
+  - docs/mcoplib算子说明书.md
+  - include/fused_sigmoid_gating_delta_rule_update.h
+  - include/int8_quant_kernel.h
+  - include/mhc_pre_big_fuse.h
+  - include/moe_finalize_routing.h
+  - include/moe_gather.h
+  - include/moe_init_routing_v4.h
+  - mcoplib/mhc.py
+  - mcoplib/tilelang_mhc_pre.py
+  - mcoplib/tilelang_sparse_attention.py
+  - mcoplib/triton_causal_conv1d_fwd.py
+  - mcoplib/triton_chunk_kda_fwd_kernel_inter_solve_fused.py
+  - mcoplib/triton_dequantize_k_cache.py
+  - mcoplib/triton_dequantize_k_cache_c600u.py
+  - mcoplib/triton_dequantize_k_cache_gluon.py
+  - mcoplib/triton_fused_sigmoid_gating_delta_rule_update.py
+  - mcoplib/triton_fused_sigmoid_gating_delta_rule_update_xcore1000.py
+  - mcoplib/triton_gumbel_sample.py
+  - mcoplib/triton_kda.py
+  - mcoplib/triton_pack_dcp_topk_candidates.py
+  - mcoplib/triton_quantize_k_cache.py
+  - mcoplib/triton_quantize_k_cache_c600u.py
+  - mcoplib/triton_quantize_k_cache_gluon.py
+  - mcoplib/triton_sglang_chunk_delta_h.py
+  - mcoplib/triton_sglang_moe_fused_gate.py
+  - mcoplib/triton_unified_attention.py
+  - mxbench/all_reduce.cc
+  - op/all_reduce.cu
+  - op/chunk_gated_delta_rule_fwd_h_native.cu
+  - op/fused_masked_situ_quant_int8_pack.cu
+  - op/fused_sigmoid_gating_delta_rule_update_native.cu
+  - op/indexer_norm_rope.cu
+  - op/int8_quant_kernels.cu
+  - op/mhc_post_cuda.cu
+  - op/mhc_pre_big_fuse.cu
+  - op/mhc_pre_big_fuse_kernel.cuh
+  - op/moe_finalize_routing.cu
+  - op/moe_gather.cu
+  - op/moe_init_routing_v4.cu
+  - op/moe_init_routing_v4_mx4.cu
+  - op/moe_init_routing_v4_mx4.h
+  - op/moe_step4_weighted_topk_gather.cu
+  - op/per_token_quant_int8.cu
+  - op/pybind.cpp
+  - op/router_bias_topk.cu
+  - op/sglang/csrc/allreduce/custom_all_reduce.cu
+  - op/sglang/csrc/allreduce/mscclpp_allreduce.cu
+  - op/sglang/csrc/allreduce/quick_all_reduce.cu
+  - op/sglang/csrc/attention/chunk_kda_fwd_intra_token_parallel.cu
+  - op/sglang/csrc/attention/fused_mla.cu
+  - op/sglang/csrc/attention/lightning_attention_decode_kernel.cu
+  - op/sglang/csrc/attention/merge_attn_states.cu
+  - op/sglang/csrc/attention/sparse_attention.cu
+  - op/sglang/csrc/attention/vertical_slash_index.cu
+  - op/sglang/csrc/common_extension.cc
+  - op/sglang/csrc/elementwise/activation.cu
+  - op/sglang/csrc/elementwise/cast.cu
+  - op/sglang/csrc/elementwise/concat_mla.cu
+  - op/sglang/csrc/elementwise/copy.cu
+  - op/sglang/csrc/elementwise/dsv4_norm_rope.cu
+  - op/sglang/csrc/elementwise/fused_add_rms_norm_kernel.cu
+  - op/sglang/csrc/elementwise/fused_hc_head.cu
+  - op/sglang/csrc/elementwise/fused_hc_head_h5120.cuh
+  - op/sglang/csrc/elementwise/fused_hc_head_h5120_splitk.cuh
+  - op/sglang/csrc/elementwise/fused_layernorm_dynamic_per_group_quant.cu
+  - op/sglang/csrc/elementwise/fused_layernorm_dynamic_per_token_quant_custom.cu
+  - op/sglang/csrc/elementwise/fused_rotary_emb.cu
+  - op/sglang/csrc/elementwise/pos_enc.cu
+  - op/sglang/csrc/elementwise/rope.cu
+  - op/sglang/csrc/elementwise/topk.cu
+  - op/sglang/csrc/elementwise/topk_decode.cu
+  - op/sglang/csrc/gemm/awq_kernel.cu
+  - op/sglang/csrc/gemm/dsv3_fused_a_gemm.cu
+  - op/sglang/csrc/gemm/dsv3_router_gemm_entry.cu
+  - op/sglang/csrc/gemm/gptq/gptq_kernel.cu
+  - op/sglang/csrc/gemm/marlin/awq_marlin_repack.cu
+  - op/sglang/csrc/gemm/marlin/gptq_marlin.cu
+  - op/sglang/csrc/gemm/marlin/gptq_marlin_repack.cu
+  - op/sglang/csrc/gemm/per_tensor_quant_fp8.cu
+  - op/sglang/csrc/gemm/per_token_group_quant_8bit.cu
+  - op/sglang/csrc/gemm/per_token_group_quant_8bit_v2.cu
+  - op/sglang/csrc/gemm/per_token_quant_fp8.cu
+  - op/sglang/csrc/gemm/qserve_w4a8_per_chn_gemm.cu
+  - op/sglang/csrc/gemm/qserve_w4a8_per_group_gemm.cu
+  - op/sglang/csrc/grammar/apply_token_bitmask_inplace_cuda.cu
+  - op/sglang/csrc/kvcacheio/transfer.cu
+  - op/sglang/csrc/mamba/causal_conv1d.cu
+  - op/sglang/csrc/memory/store.cu
+  - op/sglang/csrc/memory/weak_ref_tensor.cpp
+  - op/sglang/csrc/moe/fp8_blockwise_moe_kernel.cu
+  - op/sglang/csrc/moe/fused_qknorm_rope_kernel.cu
+  - op/sglang/csrc/moe/grouped_gemm_cuda.cu
+  - op/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu
+  - op/sglang/csrc/moe/kimi_k2_moe_fused_gate.cu
+  - op/sglang/csrc/moe/marlin_moe_wna16/ops.cu
+  - op/sglang/csrc/moe/moe_fused_gate.cu
+  - op/sglang/csrc/moe/moe_fused_gate_opt.cu
+  - op/sglang/csrc/moe/moe_fused_w4a16_cuda.cu
+  - op/sglang/csrc/moe/moe_sum.cu
+  - op/sglang/csrc/moe/moe_sum_reduce.cu
+  - op/sglang/csrc/moe/moe_topk_sigmoid_kernels.cu
+  - op/sglang/csrc/moe/moe_topk_softmax_kernels.cu
+  - op/sglang/csrc/moe/nvfp4_blockwise_moe.cu
+  - op/sglang/csrc/moe/prepare_moe_input.cu
+  - op/sglang/csrc/quantization/fp8_quantize_kernel.cu
+  - op/sglang/csrc/quantization/fused_silu_mul_per_group_quant.cu
+  - op/sglang/csrc/quantization/gguf/gguf_kernel.cu
+  - op/sglang/csrc/quantization/int8_quant_kernels.cu
+  - op/sglang/csrc/quantization/quantize_kernel.cu
+  - op/sglang/csrc/quantization/silu_mul_quant_varlen.cu
+  - op/sglang/csrc/sgl_diffusion/elementwise/timestep_embedding.cu
+  - op/sglang/csrc/spatial/greenctx_stream.cu
+  - op/sglang/csrc/speculative/eagle_utils.cu
+  - op/sglang/csrc/speculative/ngram_utils.cu
+  - op/sglang/csrc/speculative/packbit.cu
+  - op/sglang/csrc/speculative/speculative_sampling.cu
+  - op/sglang/include/fused_mla_impl.cuh
+  - op/sglang/include/rotary_emb.cuh
+  - op/sglang/include/sgl_kernel_ops.h
+  - op/sglang/jit_kernels/fused_gemma_qknorm_rope.cu
+  - op/sglang/jit_kernels/kpool_topk_transform.cu
+  - op/sglang/jit_kernels/silu_and_mul_masked_post_quant.cu
+  - op/sglang/jit_kernels/topk_v1.cu
+  - op/sglang/jit_kernels/topk_v1_histogram_4096.cuh
+  - op/silu_mul_clamp_dsv4.cu
+  - op/vllm/activation_kernels.cu
+  - op/vllm/attention/dcp_stable_topk.cu
+  - op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu
+  - op/vllm/attention/dcp_utils/dcp_direct_kv_gather.cu
+  - op/vllm/attention/dcp_utils/dcp_direct_q_gather.cu
+  - op/vllm/attention/dtype_fp8.cuh
+  - op/vllm/attention/merge_attn_states.cu
+  - op/vllm/attention/paged_attention_v1.cu
+  - op/vllm/attention/paged_attention_v2.cu
+  - op/vllm/beam/allreduce_norm.cu
+  - op/vllm/cache.h
+  - op/vllm/cache_kernels.cu
+  - op/vllm/cache_kernels_fused.cu
+  - op/vllm/candidate_blocks.cu
+  - op/vllm/core/utils.hpp
+  - op/vllm/cuda_utils_kernels.cu
+  - op/vllm/cuda_view.cu
+  - op/vllm/cumem_allocator.cpp
+  - op/vllm/cumem_allocator_compat.h
+  - op/vllm/custom_all_gather_reduce_scatter.cu
+  - op/vllm/custom_all_gather_reduce_scatter.cuh
+  - op/vllm/custom_all_gather_reduce_scatter_ops.cpp
+  - op/vllm/custom_all_reduce.cu
+  - op/vllm/custom_all_reduce.cuh
+  - op/vllm/custom_collective_common.cuh
+  - op/vllm/dsv3_fused_a_gemm.cu
+  - op/vllm/fp32_router_gemm.cu
+  - op/vllm/fp32_router_gemm_entry.cu
+  - op/vllm/fused_add_rms_norm_extended.cuh
+  - op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu
+  - op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel_bf16.cu
+  - op/vllm/fused_kimi_k3_mla_key_concat_kv_cache_kernel.cu
+  - op/vllm/fused_minimax_m3_qknorm_rope_kv_insert_kernel.cu
+  - op/vllm/fused_qknorm_rope_kernel.cu
+  - op/vllm/fused_unpack.cu
+  - op/vllm/gdn/fused_gdn_decode_kernel.cu
+  - op/vllm/hisparse_kernels.cu
+  - op/vllm/kimi_k3/attn_res_kernel.cu
+  - op/vllm/kimi_k3/fused_kda_decode_kernel.cu
+  - op/vllm/layernorm_kernels.cu
+  - op/vllm/layernorm_quant_kernels.cu
+  - op/vllm/mamba/mamba_ssm/selective_scan_fwd.cu
+  - op/vllm/minimax_reduce_rms_kernel.cu
+  - op/vllm/mnnvl_lamport.cuh
+  - op/vllm/moe/dsv3_router_gemm_entry.cu
+  - op/vllm/moe/fused_globalize_align_block_size.cu
+  - op/vllm/moe/grouped_topk_kernels.cu
+  - op/vllm/moe/moe_align_sum_kernels.cu
+  - op/vllm/moe/moe_lora_align_sum_kernels.cu
+  - op/vllm/moe/moe_ops.h
+  - op/vllm/moe/moe_permute_unpermute_op.cu
+  - op/vllm/moe/permute_unpermute_kernels/moe_permute_unpermute_kernel.cu
+  - op/vllm/moe/permute_unpermute_kernels/moe_permute_unpermute_kernel.h
+  - op/vllm/moe/topk_softmax_kernels.cu
+  - op/vllm/moe/topk_softplus_sqrt_kernels.cu
+  - op/vllm/moe/torch_bindings.cpp
+  - op/vllm/ngram_embedding_kernels.cu
+  - op/vllm/ops.h
+  - op/vllm/permute_cols.cu
+  - op/vllm/persistent_topk.cuh
+  - op/vllm/pos_encoding_kernels.cu
+  - op/vllm/prepare_topk_scores.cu
+  - op/vllm/quantization/activation_kernels.cu
+  - op/vllm/quantization/awq/gemm_kernels.cu
+  - op/vllm/quantization/compressed_tensors/int8_quant_kernels.cu
+  - op/vllm/quantization/fused_kernels/fused_layernorm_dynamic_per_token_quant.cu
+  - op/vllm/quantization/fused_kernels/fused_silu_mul_block_quant.cu
+  - op/vllm/quantization/fused_kernels/layernorm_utils.cuh
+  - op/vllm/quantization/gguf/gguf_kernel.cu
+  - op/vllm/quantization/gptq/hgemm_gptq.h
+  - op/vllm/quantization/gptq/hgemm_gptq_format_awq_legacy.cu
+  - op/vllm/quantization/gptq/hgemm_gptq_format_exllama_v1.cu
+  - op/vllm/quantization/gptq/hgemm_gptq_format_exllama_v2.cu
+  - op/vllm/quantization/gptq/hgemm_gptq_format_instances.cuh
+  - op/vllm/quantization/gptq/hgemm_gptq_format_plain_v1.cu
+  - op/vllm/quantization/gptq/hgemm_gptq_format_plain_v2.cu
+  - op/vllm/quantization/gptq/q_gemm.cu
+  - op/vllm/quantization/hadamard_transform_cuda.cu
+  - op/vllm/quantization/utils.cuh
+  - op/vllm/quantization/w8a8/fp8/common.cu
+  - op/vllm/quantization/w8a8/fp8/metax/quant_utils.cuh
+  - op/vllm/quantization/w8a8/fp8/per_token_group_quant.cu
+  - op/vllm/quantization/w8a8/int8/per_token_group_quant.cu
+  - op/vllm/qutlass_registration.cpp
+  - op/vllm/region_topk_ids.cu
+  - op/vllm/sampled_topk.cuh
+  - op/vllm/sampler.cu
+  - op/vllm/topk.cu
+  - op/vllm/torch_bindings.cpp
+  - op/vllm/vocab_parallel_embedding_kernels.cu
+  - setup.py
+  - unit_test/cpp/test_process.cpp
+  - unit_test/test_beam_numerics.py
+  - unit_test/test_concat_and_cache_mla.py
+  - unit_test/test_concat_and_cache_mla_rope_fused.py
+  - unit_test/test_concat_mla_absorb_q.py
+  - unit_test/test_concat_mla_k.py
+  - unit_test/test_convert_fp8.py
+  - unit_test/test_deepseek_qk_rope.py
+  - unit_test/test_fp32_router_gemm.py
+  - unit_test/test_fused_deepseek_v4_kv_rope_insert.py
+  - unit_test/test_fused_deepseek_v4_qnorm_rope_kv_insert.py
+  - unit_test/test_fused_globalize_align_block_size.py
+  - unit_test/test_fused_kimi_k3_mla_key_concat_ds_mla_insert.py
+  - unit_test/test_fused_masked_situ_quant_int8_pack.py
+  - unit_test/test_fused_minimax_m3_qknorm_rope_kv_insert.py
+  - unit_test/test_fused_moe_gate_opt.py
+  - unit_test/test_fused_moe_gate_opt_acc.py
+  - unit_test/test_fused_sigmoid_gating_delta_rule_update_target_shapes.py
+  - unit_test/test_fused_sigmoid_gating_delta_rule_update_xcore1000.py
+  - unit_test/test_fused_silu_mul_per_group_quant.py
+  - unit_test/test_hadacore_transform.py
+  - unit_test/test_hc_head_kernel.py
+  - unit_test/test_hisparse_resolve_residency.py
+  - unit_test/test_indexer_k_quant_and_cache.py
+  - unit_test/test_mhc_pre_quant_reference.py
+  - unit_test/test_mnnvl_multimem_reduce_scatter.py
+  - unit_test/test_moe_align_block_size.py
+  - unit_test/test_moe_finalize_routing.py
+  - unit_test/test_moe_prepare_scatter.py
+  - unit_test/test_moe_step4_weighted_topk_gather.py
+  - unit_test/test_op_fused_silu_mul_dq_quant_interface.py
+  - unit_test/test_op_moe_gather.py
+  - unit_test/test_op_moe_init_routing_v4.py
+  - unit_test/test_op_sglang_per_token_cast_to_fp8.py
+  - unit_test/test_op_topk_transform_decode_kernel.py
+  - unit_test/test_op_vllm_gptq_gemm.py
+  - unit_test/test_op_vllm_reshape_and_cache.py
+  - unit_test/test_op_vllm_rms_norm.py
+  - unit_test/test_op_vllm_silu_and_mul_clamp_kernel.py
+  - unit_test/test_op_vllm_swiglu_step_and_mul_per_block_quant.py
+  - unit_test/test_pack_dcp_topk_candidates.py
+  - unit_test/test_prepare_topk_scores.py
+  - unit_test/test_reshape_and_cache_flash.py
+  - unit_test/test_rms_norm_fp32_weight.py
+  - unit_test/test_rms_norm_optional_weight.py
+  - unit_test/test_sgl_topk_transform_512.py
+  - unit_test/test_sgl_topk_transform_512_all.py
+  - unit_test/test_sglang_topk_transformer_prefill_kernel.py
+  - unit_test/test_silu_and_mul_quant.py
+  - unit_test/test_stable_topk_from_gathered_candidates.py
+  - unit_test/test_tilelang_mhc_pre.py
+  - unit_test/test_tilelang_sparse_attention.py
+  - unit_test/test_topk_softmax.py
+  - unit_test/test_topk_softmax_decode256.py
+  - unit_test/test_triton_causal_conv1d_fwd.py
+  - unit_test/test_triton_chunk_kda_fwd_kernel_inter_solve_fused.py
+  - unit_test/test_triton_dequantize_k_cache.py
+  - unit_test/test_triton_gumbel_sample.py
+  - unit_test/test_triton_kda.py
+  - unit_test/test_triton_moe_router_kernel.py
+  - unit_test/test_triton_quantize_k_cache.py
+  - unit_test/test_triton_quantize_k_cache_c600u.py
+  - unit_test/test_triton_unified_attention.py
+  - unit_test/test_vllm_gptq_gemm.py
+  - unit_test/topk_sigmoid.py
+  file_count: 709
+  notes: 'Bulk update with several breaking surfaces: (1) gptq_gemm 11-arg -> 7-arg
+    schema (removed b_g_idx/group_size/perm_space/temp_space/dtype_bf16, added
+    use_v2_format); the new kernel hardcodes g_idx=nullptr and HAS_ACT_ORDER=false,
+    so desc_act is unusable. (2) fp32_router_gemm moves to the stable _C fragment
+    (same schema; new shapes (E,H)=(256,5120),(352,4096),(256,8192), M<=48).
+    (3) hisparse max_union_rows is now a required positional argument. (4) topk
+    padding sentinel changes from num_experts to -1/0. (5) indexer requires
+    quant_block_size==128 and mxfp8. (6) MACA minimum moves 3.7.0 -> 3.8.2.
+    Same-commit docs still describe the 11-arg gptq_gemm (manual page 066), and
+    the new sampled_topk launches 40 KiB dynamic smem while Storage needs >=73 KiB
+    (gated off on C500, untested elsewhere). Check call sites before upgrading.'
+- sha: e80a8a19ca1d4fdf0de86cc8d897048ec4f44473
+  title: fix(moe):improve prefix synchronization in moe_align_kernel, avoiding unexpectable expert_ids to be passed to moe gemm kernel
+  date: '2026-11-20T14:44:25+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - op/sglang/csrc/moe/moe_align_kernel.cu
+  file_count: 1
+- sha: 734ebbb3b38213a6c33bac080233fcf64c1d6533
+  title: update code for latest
+  date: '2026-10-20T16:47:52+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - .gitignore
+  - CLAUDE.md
+  - CMakeLists.txt
+  - MANIFEST.in
+  - README.md
+  - benchmark/README.md
+  - benchmark/config/apply_candidate_mask.json
+  - benchmark/config/apply_rope_pos_ids_cos_sin_cache.json
+  - benchmark/config/concat_mla_absorb_q.json
+  - benchmark/config/dsv3_router_gemm.json
+  - benchmark/config/dsv4_fused_q_norm_rope.json
+  - benchmark/config/dynamic_scaled_int8_quant.json
+  file_count: 293
+- sha: 11140d533a8bfd9937520a1d8e4ed632741fa8b2
+  title: update the newest v0.4.12 mcoplib
+  date: '2026-10-08T18:46:07+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - CLAUDE.md
+  - CMakeLists.txt
+  - MANIFEST.in
+  - README.md
+  - benchmark/config/apply_rope_pos_ids_cos_sin_cache.json
+  - benchmark/config/concat_mla_absorb_q.json
+  - benchmark/config/dsv3_router_gemm.json
+  - benchmark/config/dsv4_fused_q_norm_rope.json
+  - benchmark/config/dynamic_scaled_int8_quant.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert.json
+  - benchmark/config/fused_kimi_k3_mla_decode_q_concat_ds_mla_insert.json
+  file_count: 139
+- sha: f325795aac1ee71cd51111b065f6dd175246961d
+  title: update the newest mcoplib code
+  date: '2026-10-08T18:07:13+08:00'
+  decision: include
+  reason: 'kernel-related: hardware-adaptation; CUTLASS and 11 op targets removed'
+  classification:
+  - hardware-adaptation
+  files:
+  - CLAUDE.md
+  - CMakeLists.txt
+  - MANIFEST.in
+  - README.md
+  - Skills/mxbench_op_test/references/mcoplib_ops.md
+  - Skills/optimized-cuda-kernels/references/c500-optimization-guide.md
+  - Skills/optimized-cuda-kernels/references/c600-optimization-guide.md
+  - Skills/optimized-cuda-kernels/references/c600u_triton_kernel_optimize.md
+  - benchmark/config/apply_repetition_penalties.json
+  - benchmark/config/apply_rope_pos_ids_cos_sin_cache.json
+  - benchmark/config/apply_shuffle_mul_sum.json
+  - benchmark/config/awq_dequantize.json
+  - benchmark/config/awq_gemm.json
+  - benchmark/config/awq_to_gptq_4bit.json
+  - benchmark/config/batched_moe_align_block_size.json
+  - benchmark/config/batched_rotary_embedding.json
+  - benchmark/config/build_tree_kernel_efficient.json
+  - benchmark/config/causal_conv1d_fwd.json
+  - benchmark/config/concat_and_cache_mla.json
+  - benchmark/config/concat_and_cache_mla_grouped.json
+  - benchmark/config/concat_mla_absorb_q.json
+  - benchmark/config/concat_mla_k.json
+  - benchmark/config/concat_mla_q.json
+  - benchmark/config/convert_fp8.json
+  - benchmark/config/convert_vertical_slash_indexes.json
+  - benchmark/config/convert_vertical_slash_indexes_mergehead.json
+  - benchmark/config/copy_blocks.json
+  - benchmark/config/copy_blocks_mla.json
+  - benchmark/config/copy_to_gpu_no_ce.json
+  - benchmark/config/cp_gather_and_upconvert_fp8_kv_cache.json
+  - benchmark/config/cp_gather_cache.json
+  - benchmark/config/cp_gather_indexer_k_cache.json
+  - benchmark/config/cp_gather_indexer_k_quant_cache.json
+  - benchmark/config/cutlass_group_gemm_supported.json
+  - benchmark/config/cutlass_scaled_mm.json
+  - benchmark/config/cutlass_scaled_mm_azp.json
+  - benchmark/config/cutlass_scaled_mm_supports_block_fp8.json
+  - benchmark/config/cutlass_scaled_mm_supports_fp4.json
+  - benchmark/config/cutlass_scaled_mm_supports_fp8.json
+  - benchmark/config/dsv3_fused_a_gemm.json
+  - benchmark/config/dsv3_router_gemm.json
+  - benchmark/config/dsv4_fused_q_indexer_rope_hadamard_quant.json
+  - benchmark/config/dsv4_fused_q_norm_rope.json
+  - benchmark/config/dynamic_per_token_scaled_fp8_quant.json
+  - benchmark/config/dynamic_scaled_int8_quant.json
+  - benchmark/config/fast_topk.json
+  - benchmark/config/fast_topk_transform_fused.json
+  - benchmark/config/fast_topk_transform_ragged_fused.json
+  - benchmark/config/fatrelu_and_mul.json
+  - benchmark/config/fp32_router_gemm.json
+  - benchmark/config/fused_add_rms_norm.json
+  - benchmark/config/fused_add_rms_norm_static_fp8_quant.json
+  - benchmark/config/fused_add_rmsnorm.json
+  - benchmark/config/fused_bias_dropout.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_fp8_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_int8_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_out.json
+  - benchmark/config/fused_gdn_decode_post_conv_mtp.json
+  - benchmark/config/fused_kda_decode.json
+  - benchmark/config/fused_kimi_k3_mla_decode_q_concat_ds_mla_insert.json
+  - benchmark/config/fused_kimi_k3_mla_decode_q_concat_kv_cache_fp8_insert.json
+  - benchmark/config/fused_kimi_k3_mla_decode_q_concat_kv_cache_insert.json
+  - benchmark/config/fused_kimi_k3_mla_key_concat_ds_mla_insert.json
+  - benchmark/config/fused_kimi_k3_mla_key_concat_kv_cache_insert.json
+  - benchmark/config/fused_kimi_k3_mla_kv_concat.json
+  - benchmark/config/fused_kimi_k3_mla_kv_concat_quant_fp8.json
+  - benchmark/config/fused_kimi_k3_mla_qkv_quant_kv_cache_fp8_insert.json
+  - benchmark/config/fused_minimax_m3_qknorm_rope_kv_insert.json
+  - benchmark/config/fused_mla_absorb_rotary_emb.json
+  - benchmark/config/fused_moe_gate_deepseek.json
+  - benchmark/config/fused_moe_gate_opt.json
+  - benchmark/config/fused_rope_fwd.json
+  - benchmark/config/fused_sigmoid_gating_delta_rule_update.json
+  - benchmark/config/fused_silu_mul_dq_mask_quant.json
+  - benchmark/config/fused_silu_mul_dq_quant_interface.json
+  - benchmark/config/fused_silu_mul_per_group_quant_fp8.json
+  - benchmark/config/fused_silu_mul_per_group_quant_int8.json
+  - benchmark/config/fused_unpack.json
+  - benchmark/config/gather_and_maybe_dequant_cache.json
+  - benchmark/config/gelu_and_mul.json
+  - benchmark/config/gelu_fast.json
+  - benchmark/config/gelu_new.json
+  - benchmark/config/gelu_quick.json
+  - benchmark/config/gelu_tanh_and_mul.json
+  - benchmark/config/get_cuda_view_from_cpu_tensor.json
+  - benchmark/config/gptq_gemm.json
+  - benchmark/config/gptq_marlin_gemm.json
+  - benchmark/config/gptq_shuffle.json
+  - benchmark/config/grouped_topk.json
+  - benchmark/config/indexer_k_cache.json
+  - benchmark/config/indexer_norm_rope.json
+  - benchmark/config/init_custom_ar.json
+  - benchmark/config/kimi_k3_attn_res.json
+  - benchmark/config/masked_situ_and_mul.json
+  - benchmark/config/mctlass_fused_moe_kernel_w4a16.json
+  - benchmark/config/mctlass_moe_w4a16_gemm_kernel_mnk.json
+  - benchmark/config/merge_attn_states.json
+  - benchmark/config/merge_state.json
+  - benchmark/config/merge_state_v2.json
+  - benchmark/config/meta_size.json
+  - benchmark/config/mhc_post.json
+  - benchmark/config/mhc_pre.json
+  - benchmark/config/mhc_pre_big_fuse_kernel.json
+  - benchmark/config/moe_align_block_size.json
+  - benchmark/config/moe_fused_gate.json
+  - benchmark/config/moe_lora_align_block_size.json
+  - benchmark/config/moe_permute.json
+  - benchmark/config/moe_sum.json
+  - benchmark/config/moe_sum_reduce.json
+  - benchmark/config/moe_unpermute.json
+  - benchmark/config/mul_and_silu.json
+  - benchmark/config/mx_awq_dequantize.json
+  - benchmark/config/ngram_compute_n_gram_ids.json
+  - benchmark/config/paged_attention_v1.json
+  - benchmark/config/paged_attention_v2.json
+  - benchmark/config/per_token_cast_to_fp8.json
+  - benchmark/config/per_token_group_fp8_quant.json
+  - benchmark/config/persistent_masked_m_silu_mul_quant.json
+  - benchmark/config/persistent_masked_m_silu_mul_quant_cu.json
+  - benchmark/config/persistent_masked_m_swiglu_mul_quant.json
+  - benchmark/config/persistent_masked_m_swiglu_mul_quant_cu.json
+  - benchmark/config/persistent_topk.json
+  - benchmark/config/prepare_moe_input.json
+  - benchmark/config/qk_rms_norm.json
+  - benchmark/config/quantize_k_cache.json
+  - benchmark/config/reconstruct_indices_from_tree_mask.json
+  - benchmark/config/region_topk_ids.json
+  - benchmark/config/relu_squared.json
+  - benchmark/config/reshape_and_cache.json
+  - benchmark/config/reshape_and_cache_flash.json
+  - benchmark/config/rms_norm.json
+  - benchmark/config/rms_norm_dynamic_per_group_quant.json
+  - benchmark/config/rms_norm_dynamic_per_group_quant_fp8.json
+  - benchmark/config/rms_norm_dynamic_per_group_quant_int8.json
+  - benchmark/config/rms_norm_dynamic_per_token_quant.json
+  - benchmark/config/rms_norm_per_block_quant.json
+  - benchmark/config/rms_norm_static_fp8_quant.json
+  - benchmark/config/rotary_embedding.json
+  - benchmark/config/segment_packbits.json
+  - benchmark/config/selective_scan_fwd.json
+  - benchmark/config/sgl_rotary_embedding.json
+  - benchmark/config/sgl_topk_softmax.json
+  - benchmark/config/silu_and_mul.json
+  - benchmark/config/silu_and_mul_quant.json
+  - benchmark/config/silu_and_mul_with_clamp.json
+  - benchmark/config/silu_mul_quant_varlen.json
+  - benchmark/config/situ_and_mul.json
+  - benchmark/config/stable_topk_gathered.json
+  - benchmark/config/static_scaled_fp8_quant.json
+  - benchmark/config/static_scaled_int8_quant.json
+  - benchmark/config/swap_blocks.json
+  - benchmark/config/swigluoai_and_mul.json
+  - benchmark/config/top_k_per_row.json
+  - benchmark/config/top_k_per_row_decode.json
+  - benchmark/config/topk_sigmoid.json
+  - benchmark/config/topk_softmax.json
+  - benchmark/config/topk_softplus_sqrt.json
+  - benchmark/config/transfer_kv_all_layer.json
+  - benchmark/config/transfer_kv_all_layer_direct_lf_pf.json
+  - benchmark/config/transfer_kv_all_layer_lf_pf.json
+  - benchmark/config/transfer_kv_all_layer_lf_ph.json
+  - benchmark/config/transfer_kv_all_layer_mla.json
+  - benchmark/config/transfer_kv_all_layer_mla_lf_pf.json
+  - benchmark/config/transfer_kv_direct.json
+  - benchmark/config/transfer_kv_per_layer.json
+  - benchmark/config/transfer_kv_per_layer_direct_pf_lf.json
+  - benchmark/config/transfer_kv_per_layer_mla.json
+  - benchmark/config/transfer_kv_per_layer_mla_pf_lf.json
+  - benchmark/config/transfer_kv_per_layer_pf_lf.json
+  - benchmark/config/transfer_kv_per_layer_ph_lf.json
+  - benchmark/config/tree_speculative_sampling_target_only.json
+  - benchmark/config/triton_sglang_chunk_delta_h.json
+  - benchmark/config/triton_sglang_per_token_quant_int8.json
+  - benchmark/config/triton_situ_and_mul.json
+  - benchmark/config/verify_tree_greedy.json
+  - benchmark/config/vllm_rotary_embedding.json
+  - benchmark/config/vllm_topk_softmax.json
+  - benchmark/mcoplib_mxbenchmark_ops.py
+  - benchmark/runners/mcoplib_mxbenchmark_apply_rope_pos_ids_cos_sin_cache_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_apply_shuffle_mul_sum_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_awq_dequantize_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_causal_conv1d_fwd_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_concat_and_cache_mla_grouped_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_concat_mla_absorb_q_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_convert_vertical_slash_indexes_mergehead_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_copy_to_gpu_no_ce_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_cp_gather_and_upconvert_fp8_kv_cache_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_dsv3_fused_a_gemm_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_dsv3_router_gemm_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_dsv4_fused_q_indexer_rope_hadamard_quant_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_dsv4_fused_q_norm_rope_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fast_topk_transform_fused_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_int8_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_out_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_gdn_decode_post_conv_mtp_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kda_decode_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kimi_k3_mla_decode_q_concat_ds_mla_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kimi_k3_mla_decode_q_concat_kv_cache_fp8_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kimi_k3_mla_decode_q_concat_kv_cache_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kimi_k3_mla_key_concat_ds_mla_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kimi_k3_mla_key_concat_kv_cache_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kimi_k3_mla_kv_concat_quant_fp8_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kimi_k3_mla_kv_concat_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_kimi_k3_mla_qkv_quant_kv_cache_fp8_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_minimax_m3_qknorm_rope_kv_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_sigmoid_gating_delta_rule_update_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_silu_mul_dq_mask_quant_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_gelu_new_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_gptq_gemm_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_grouped_topk_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_indexer_norm_rope_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_kimi_k3_attn_res_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_masked_situ_and_mul_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_mhc_post_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_mhc_pre_big_fuse_kernel_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_mhc_pre_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_lora_align_block_size_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_permute_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_unpermute_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_ngram_compute_n_gram_ids_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_per_token_group_fp8_quant_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_persistent_masked_m_silu_mul_quant_cu_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_persistent_masked_m_silu_mul_quant_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_persistent_masked_m_swiglu_mul_quant_cu_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_persistent_masked_m_swiglu_mul_quant_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_qk_rms_norm_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_quantize_k_cache_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_region_topk_ids_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_relu_squared_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_rms_norm_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_rotary_embedding_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_silu_mul_quant_varlen_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_situ_and_mul_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_stable_topk_gathered_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_swigluoai_and_mul_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_topk_sigmoid_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_topk_softmax_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_topk_softplus_sqrt_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_transfer_kv_all_layer_direct_lf_pf_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_transfer_kv_direct_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_tree_speculative_sampling_target_only_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_triton_sglang_chunk_delta_h_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_triton_sglang_per_token_quant_int8_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_triton_situ_and_mul_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_verify_tree_greedy_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_vllm_topk_softmax_runners.py
+  - benchmark/statistics/mcoplib_ops_performance_C500.csv
+  - benchmark/statistics/mcoplib_ops_performance_C600u.csv
+  - benchmark/statistics/mcoplib_ops_performance_C600ul.csv
+  - benchmark/testall.py
+  - cmake/utils.cmake
+  - common/mcoplib_ops_params_dump.hpp
+  - common/mcoplib_ops_params_info.hpp
+  - docs/ai_sort.md
+  - docs/fp32_router_gemm_analysis.md
+  - docs/fused_add_rmsnorm_analysis.md
+  - docs/hgemm_gptq_analysis.md
+  - docs/minimax_allreduce_rms_qk_analysis.md
+  - docs/topk_softmax_sigmoid_analysis.md
+  - docs/topk_transform_analysis.md
+  - include/chunk_gated_delta_rule_fwd_h.h
+  - include/fp8_quant_kernel.h
+  - include/fused_rmsnorm_rope_quant_reshape_and_cache.h
+  - include/indexer_norm_rope.h
+  - include/int8_quant_kernel.h
+  - include/mhc_post_cuda.h
+  - include/mhc_pre_big_fuse.h
+  - include/moe_gather.h
+  - include/moe_step4_weighted_topk_gather.h
+  - include/qk_rms_norm.h
+  - include/rotary_embedding.h
+  - include/router_bias_topk.h
+  - include/silu_mul_clamp_dsv4.h
+  - kernel/moe_softmax_topk.cuh
+  - mcoplib/__init__.py
+  - mcoplib/custom_ops.py
+  - mcoplib/fused_mla.py
+  - mcoplib/tilelang_fp8_paged_mqa_logits_kernel.py
+  - mcoplib/tilelang_mhc_post.py
+  - mcoplib/tilelang_mhc_pre.py
+  - mcoplib/tilelang_sparse_attention.py
+  - mcoplib/triton_causal_conv1d_fwd.py
+  - mcoplib/triton_chunk_kda_fwd_kernel_inter_solve_fused.py
+  - mcoplib/triton_dequantize_and_gather_k_cache.py
+  - mcoplib/triton_dsv4_dequantize_k_cache_paged.py
+  - mcoplib/triton_flash_attn_fwd_with_block_score.py
+  - mcoplib/triton_fused_recurrent_gated_delta_rule.py
+  - mcoplib/triton_fused_sigmoid_gating_delta_rule_update.py
+  - mcoplib/triton_indexer_k_norm_rope_quant_store_kernel.py
+  - mcoplib/triton_moe_quant_group_gemm_combine.py
+  - mcoplib/triton_quant_group_gemm_reduce_sum.py
+  - mcoplib/triton_quantize_k_cache.py
+  - mcoplib/triton_rope_quant_insert_kernel.py
+  - mcoplib/triton_sglang_chunk_delta_h.py
+  - mcoplib/triton_sglang_chunk_intra_token_parallel.py
+  - mcoplib/triton_sglang_mhc.py
+  - mcoplib/triton_sglang_moe_fused_gate.py
+  - mcoplib/triton_sglang_per_token_quant_int8.py
+  - mcoplib/triton_sglang_score_kernel.py
+  - mcoplib/triton_silu_mul_fp8_quant_deep_gemm.py
+  - mcoplib/triton_situ_and_mul.py
+  - mxbench/python/setup.py
+  - op/all_reduce.cu
+  - op/chunk_gated_delta_rule_fwd_h_native.cu
+  - op/fused_add_gemma_rmsnorm_per_token_quant_padding_output.cu
+  - op/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op/fused_bias_dropout.cu
+  - op/fused_bias_gelu.cu
+  - op/fused_bias_swiglu.cu
+  - op/fused_deepseekv4_qkv_rms_norm_rope.cu
+  - op/fused_masked_situ_quant_int8_pack.cu
+  - op/fused_repeat_kv.cu
+  - op/fused_rms_norm_dq.cu
+  - op/fused_rmsnorm_rope_quant_reshape_and_cache.cu
+  - op/fused_rope.cu
+  - op/fused_softplus_sqrt.cu
+  - op/fused_split_qkv_gemma_rmsnorm_rope.cu
+  - op/fused_split_qkv_gemma_rmsnorm_rope_no_pack.cu
+  - op/glm_attention_prepare.cu
+  - op/gptq_marlin.cu
+  - op/indexer_norm_rope.cu
+  - op/int8_quant_kernels.cu
+  - op/mhc_post_cuda.cu
+  - op/mhc_pre_big_fuse.cu
+  - op/mhc_pre_big_fuse_kernel.cuh
+  - op/moe_fused_gate_opt.cu
+  - op/moe_gather.cu
+  - op/moe_scatter_dynamic_quant.cu
+  - op/moe_softmax_topk.cu
+  - op/moe_step4_weighted_topk_gather.cu
+  - op/moe_swiglu_dq.cu
+  - op/per_token_quant_int8.cu
+  - op/pybind.cpp
+  - op/qk_rms_norm.cu
+  - op/recv_from_attention_node_post_process.cu
+  - op/rms_norm_dynamic_per_token_quant.cu
+  - op/rope_train.cu
+  - op/rotary_embedding.cu
+  - op/router_bias_topk.cu
+  - op/scale_dynamic_quant.cu
+  - op/send_to_attention_node_pre_process.cu
+  - op/sglang/csrc/attention/chunk_kda_fwd_intra_token_parallel.cu
+  - op/sglang/csrc/attention/sparse_attention.cu
+  - op/sglang/csrc/attention/sparse_attention_generated.cuh
+  - op/sglang/csrc/common_extension.cc
+  - op/sglang/csrc/elementwise/activation.cu
+  - op/sglang/csrc/elementwise/dsv4_norm_rope.cu
+  - op/sglang/csrc/elementwise/fused_add_rms_norm_kernel.cu
+  - op/sglang/csrc/elementwise/fused_hc_head.cu
+  - op/sglang/csrc/elementwise/fused_layernorm_dynamic_per_group_quant.cu
+  - op/sglang/csrc/elementwise/pos_enc.cuh
+  - op/sglang/csrc/elementwise/rope.cu
+  - op/sglang/csrc/elementwise/topk.cu
+  - op/sglang/csrc/elementwise/topk_decode.cu
+  - op/sglang/csrc/gemm/marlin/awq_marlin_repack.cu
+  - op/sglang/csrc/gemm/marlin/dequant.h
+  - op/sglang/csrc/gemm/marlin/gptq_marlin_repack.cu
+  - op/sglang/csrc/gemm/per_tensor_quant_fp8.cu
+  - op/sglang/csrc/gemm/per_token_group_quant_8bit.cu
+  - op/sglang/csrc/gemm/per_token_group_quant_8bit_v2.cu
+  - op/sglang/csrc/gemm/per_token_quant_fp8.cu
+  - op/sglang/csrc/moe/fused_qknorm_rope_kernel.cu
+  - op/sglang/csrc/moe/grouped_gemm_cuda.cu
+  - op/sglang/csrc/moe/moe_align_kernel.cu
+  - op/sglang/csrc/moe/moe_fused_gate.cu
+  - op/sglang/csrc/moe/moe_fused_gate_opt.cu
+  - op/sglang/csrc/moe/moe_sum_reduce.cu
+  - op/sglang/csrc/moe/moe_topk_sigmoid_kernels.cu
+  - op/sglang/csrc/moe/moe_topk_softmax_kernels.cu
+  - op/sglang/csrc/moe/prepare_moe_input.cu
+  - op/sglang/csrc/quantization/fp8_quantize_kernel.cu
+  - op/sglang/csrc/quantization/fused_silu_mul_per_group_quant.cu
+  - op/sglang/csrc/quantization/int8_quant_kernels.cu
+  - op/sglang/csrc/quantization/silu_mul_quant_varlen.cu
+  - op/sglang/csrc/speculative/packbit.cu
+  - op/sglang/csrc/speculative/speculative_sampling.cu
+  - op/sglang/csrc/speculative/speculative_sampling.cuh
+  - op/sglang/include/chunk_kda_fwd_intra_token_parallel.h
+  - op/sglang/include/cuda_vec_utils.cuh
+  - op/sglang/include/dispatch_utils.h
+  - op/sglang/include/fused_moe_gate.cuh
+  - op/sglang/include/mcoplib_quantization.cuh
+  - op/sglang/include/mcoplib_sgl_common.cuh
+  - op/sglang/include/norm.cuh
+  - op/sglang/include/pytorch_extension_utils.h
+  - op/sglang/include/sgl_kernel_ops.h
+  - op/sglang/include/utils.h
+  - op/sglang/include/vec_dtypes.cuh
+  - op/sglang/jit_kernels/fused_gemma_qknorm_rope.cu
+  - op/sglang/jit_kernels/kpool_topk_transform.cu
+  - op/sglang/jit_kernels/topk_v1.cu
+  - op/sglang/jit_kernels/topk_v1_histogram_4096.cuh
+  - op/silu_mul_clamp_dsv4.cu
+  - op/silu_mul_quant_fp8_nopack.cu
+  - op/store_kv.cu
+  - op/vllm/activation_kernels.cu
+  - op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu
+  - op/vllm/attention/dcp_utils/dcp_direct_common.cuh
+  - op/vllm/attention/dcp_utils/dcp_direct_kv_gather.cu
+  - op/vllm/attention/dcp_utils/dcp_direct_q_gather.cu
+  - op/vllm/attention/dtype_fp8.cuh
+  - op/vllm/attention/merge_attn_states.cu
+  - op/vllm/cache.h
+  - op/vllm/cache_kernels.cu
+  - op/vllm/core/scalar_type.hpp
+  - op/vllm/custom_all_gather_reduce_scatter.cu
+  - op/vllm/custom_all_gather_reduce_scatter.cuh
+  - op/vllm/custom_all_gather_reduce_scatter_ops.cpp
+  - op/vllm/custom_all_reduce.cu
+  - op/vllm/custom_all_reduce.cuh
+  - op/vllm/custom_collective_common.cuh
+  - op/vllm/dispatch_utils.h
+  - op/vllm/dsv3_fused_a_gemm.cu
+  - op/vllm/fp32_router_gemm.cu
+  - op/vllm/fp32_router_gemm_entry.cu
+  - op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu
+  - op/vllm/fused_kimi_k3_mla_key_concat_kv_cache_kernel.cu
+  - op/vllm/fused_minimax_m3_qknorm_rope_kv_insert_kernel.cu
+  - op/vllm/fused_qknorm_rope_kernel.cu
+  - op/vllm/gdn/fused_gdn_decode_kernel.cu
+  - op/vllm/kimi_k3/attn_res_kernel.cu
+  - op/vllm/kimi_k3/fused_kda_decode_kernel.cu
+  - op/vllm/layernorm_kernels.cu
+  - op/vllm/layernorm_quant_kernels.cu
+  - op/vllm/minimax_reduce_rms_kernel.cu
+  - op/vllm/moe/dsv3_router_gemm_bf16_out.cu
+  - op/vllm/moe/dsv3_router_gemm_entry.cu
+  - op/vllm/moe/dsv3_router_gemm_float_out.cu
+  - op/vllm/moe/grouped_topk_kernels.cu
+  - op/vllm/moe/moeTopKFuncs.cuh
+  - op/vllm/moe/moe_align_sum_kernels.cu
+  - op/vllm/moe/moe_ops.h
+  - op/vllm/moe/moe_permute_unpermute_op.cu
+  - op/vllm/moe/permute_unpermute_kernels/dispatch.h
+  - op/vllm/moe/permute_unpermute_kernels/moe_permute_unpermute_kernel.cu
+  - op/vllm/moe/permute_unpermute_kernels/moe_permute_unpermute_kernel.h
+  - op/vllm/moe/permute_unpermute_kernels/moe_permute_unpermute_kernel.inl
+  - op/vllm/moe/topk_softmax_kernels.cu
+  - op/vllm/moe/topk_softplus_sqrt_kernels.cu
+  - op/vllm/moe/torch_bindings.cpp
+  - op/vllm/ngram_embedding_kernels.cu
+  - op/vllm/ops.h
+  - op/vllm/persistent_topk.cuh
+  - op/vllm/quantization/activation_kernels.cu
+  - op/vllm/quantization/awq/dequantize.cuh
+  - op/vllm/quantization/fused_kernels/fused_layernorm_dynamic_per_token_quant.cu
+  - op/vllm/quantization/fused_kernels/fused_silu_mul_block_quant.cu
+  - op/vllm/quantization/w8a8/fp8/metax/quant_utils.cuh
+  - op/vllm/quantization/w8a8/fp8/per_token_group_quant.cu
+  - op/vllm/quantization/w8a8/int8/per_token_group_quant.cu
+  - op/vllm/quantization/w8a8/per_token_group_quant_8bit.h
+  - op/vllm/region_topk_ids.cu
+  - op/vllm/sampler.cu
+  - op/vllm/spinloop.cpp
+  - op/vllm/topk.cu
+  - op/vllm/topk_histogram_4096.cuh
+  - op/vllm/torch_bindings.cpp
+  - op/vllm/torch_utils.h
+  - pyproject.toml
+  - requirements/packages.txt
+  - setup.py
+  - unit_test/run_ops.py
+  - unit_test/test_attn_res.py
+  - unit_test/test_chunk_delta_rule_cuda_vs_triton.py
+  - unit_test/test_chunk_kda_fwd_intra_token_parallel.py
+  - unit_test/test_chunk_kda_fwd_kernel_intra_token_parallel.py
+  - unit_test/test_chunk_kda_intra_token_parallel.py
+  - unit_test/test_concat_and_cache_mla_grouped.py
+  - unit_test/test_cp_gather_and_upconvert_fp8_kv_cache.py
+  - unit_test/test_cp_gather_cache.py
+  - unit_test/test_cp_gather_indexer_k_cache.py
+  - unit_test/test_dq_profile.py
+  - unit_test/test_dsv3_fused_a_gemm.py
+  - unit_test/test_dsv3_router_gemm.py
+  - unit_test/test_dsv41_sglang_hc_mix_stats.py
+  - unit_test/test_fp8_silu_mul.py
+  - unit_test/test_fused_add_rms_norm_static_fp8_quant.py
+  - unit_test/test_fused_deepseek_v4_qnorm_rope_kv_insert.py
+  - unit_test/test_fused_deepseek_v4_qnorm_rope_kv_rope_int8_insert.py
+  - unit_test/test_fused_gdn_decode_post_conv_mtp.py
+  - unit_test/test_fused_kda_decode.py
+  - unit_test/test_fused_kimi_k3_mla_kv_concat.py
+  - unit_test/test_fused_kimi_k3_mla_kv_concat_quant_fp8.py
+  - unit_test/test_fused_minimax_m3_qknorm_rope_kv_insert.py
+  - unit_test/test_fused_moe_gate_opt.py
+  - unit_test/test_fused_recurrent_gated_delta_rule.py
+  - unit_test/test_fused_sigmoid_gating_delta_rule_update.py
+  - unit_test/test_fused_sigmoid_gating_delta_rule_update_target_shapes.py
+  - unit_test/test_fused_silu_mul_dq_nomask_quant_nopack.py
+  - unit_test/test_fused_silu_mul_dq_reorder_quant.py
+  - unit_test/test_fused_silu_mul_per_group_quant.py
+  - unit_test/test_gather_and_maybe_dequant_cache.py
+  - unit_test/test_glm_attention_prepare.py
+  - unit_test/test_grouped_topk.py
+  - unit_test/test_indexer_norm_rope.py
+  - unit_test/test_kimi_k3_mla_fused_epilogue.py
+  - unit_test/test_kpool_topk_transform.py
+  - unit_test/test_merge_attn_states.py
+  - unit_test/test_mhc_post_cuda.py
+  - unit_test/test_minimax_allreduce_rms_multigpu.py
+  - unit_test/test_moe_lora_align_block_size.py
+  - unit_test/test_moe_permute_unpermute.py
+  - unit_test/test_moe_sum.py
+  - unit_test/test_moe_swiglu_dynamic_quant_fp8.py
+  - unit_test/test_ngram_compute_n_gram_ids.py
+  - unit_test/test_op_fused_silu_mul_dq_quant_interface.py
+  - unit_test/test_op_fused_silu_mul_dq_quant_reordered_topk_interface.py
+  - unit_test/test_op_moe_gather.py
+  - unit_test/test_op_moe_quant_group_gemm_combine.py
+  - unit_test/test_op_moe_scatter_dynamic_quant.py
+  - unit_test/test_op_moe_softmax_topk.py
+  - unit_test/test_op_moe_swiglu_dynamic_quantize.py
+  - unit_test/test_op_qk_rms_norm_inplace_cuda.py
+  - unit_test/test_op_quant_group_gemm_reduce_sum.py
+  - unit_test/test_op_rms_norm_dynamic_per_token_quant.py
+  - unit_test/test_op_rotary_embedding.py
+  - unit_test/test_op_scale_dynamic_quant.py
+  - unit_test/test_op_sgl_fused_add_rmsnorm.py
+  - unit_test/test_op_sglang_activation_gate.py
+  - unit_test/test_op_sglang_apply_rope_strip.py
+  - unit_test/test_op_sglang_fused_add_rmsnorm_strip.py
+  - unit_test/test_op_sglang_fused_gemma_qknorm_rope.py
+  - unit_test/test_op_sglang_moe_sum_reduce.py
+  - unit_test/test_op_sglang_per_token_cast_to_fp8.py
+  - unit_test/test_op_sglang_sparse_attention.py
+  - unit_test/test_op_sglang_tree_spec_sampling.py
+  - unit_test/test_op_sglang_triton_combine_kernel.py
+  - unit_test/test_op_sglang_triton_score_kernel.py
+  - unit_test/test_op_store_kv_cache_cuda_interface.py
+  - unit_test/test_op_topk_transform_decode_kernel.py
+  - unit_test/test_op_topk_transform_prefill_kernel.py
+  - unit_test/test_op_vllm_reshape_and_cache.py
+  - unit_test/test_op_vllm_rms_norm.py
+  - unit_test/test_op_vllm_silu_and_mul.py
+  - unit_test/test_op_vllm_silu_and_mul_clamp_kernel.py
+  - unit_test/test_op_vllm_step5_fused_qk_norm_rope.py
+  - unit_test/test_op_vllm_swiglu_step_and_mul_per_block_quant.py
+  - unit_test/test_op_vllm_topk_softmax.py
+  - unit_test/test_per_token_cast_to_fp8.py
+  - unit_test/test_per_token_group_fp8.py
+  - unit_test/test_per_token_group_quant.py
+  - unit_test/test_per_token_quant_pack.py
+  - unit_test/test_peristent_masked_m_silu_mul_quant.py
+  - unit_test/test_peristent_masked_m_swiglustep_mul_quant.py
+  - unit_test/test_persistent_topk.py
+  - unit_test/test_qk_rms_norm.py
+  - unit_test/test_recv_from_attention_node_post_process.py
+  - unit_test/test_region_topk_ids.py
+  - unit_test/test_relu_squared.py
+  - unit_test/test_reshape_and_cache_flash.py
+  - unit_test/test_rms_norm_optional_weight.py
+  - unit_test/test_rms_norm_per_block_quant.py
+  - unit_test/test_rms_norm_static_fp8_quant.py
+  - unit_test/test_router_bias_topk.py
+  - unit_test/test_send_to_attention_node_pre_process.py
+  - unit_test/test_sgl_moe_align_block_size.py
+  - unit_test/test_sgl_moe_topk_softmax.py
+  - unit_test/test_sgl_topk_transform_512.py
+  - unit_test/test_sgl_topk_transform_512_all.py
+  - unit_test/test_sglang_topk_transformer_prefill_kernel.py
+  - unit_test/test_silu_mul_clamp_dsv4.py
+  - unit_test/test_silu_mul_dq_mask.py
+  - unit_test/test_silu_mul_dq_mask_gpt_oss.py
+  - unit_test/test_silu_mul_mask_v4.py
+  - unit_test/test_silu_mul_quant_fp8_nopack.py
+  - unit_test/test_silu_mul_quant_varlen.py
+  - unit_test/test_situ_and_mul.py
+  - unit_test/test_situ_mul_dq_mask.py
+  - unit_test/test_tilelang_fp8_paged_mqa_logits.py
+  - unit_test/test_tilelang_mhc_post.py
+  - unit_test/test_tilelang_mhc_pre.py
+  - unit_test/test_tilelang_sparse_attention.py
+  - unit_test/test_topk.py
+  - unit_test/test_topk_softmax.py
+  - unit_test/test_topk_softplus_sqrt.py
+  - unit_test/test_triton_causal_conv1d_fwd.py
+  - unit_test/test_triton_chunk_kda_fwd_kernel_inter_solve_fused.py
+  - unit_test/test_triton_dequantize_and_gather_k_cache.py
+  - unit_test/test_triton_dsv4_dequantize_kcache_paged_kernel.py
+  - unit_test/test_triton_flash_attn_fwd_with_block_score.py
+  - unit_test/test_triton_indexer_k_norm_rope_quant_store_kernel.py
+  - unit_test/test_triton_moe_router_kernel.py
+  - unit_test/test_triton_quantize_k_cache.py
+  - unit_test/test_triton_rope_quant_insert_kernel.py
+  - unit_test/test_triton_sglang_chunk_delta_h.py
+  - unit_test/test_triton_sglang_per_token_quant_int8.py
+  - unit_test/test_triton_silu_mul_fp8_quant_deep_gemm.py
+  - unit_test/test_triton_situ_and_mul.py
+  - unit_test/test_vllm_fused_deepseek_v41_qnorm_rope_kv_rope_quant_int8_insert.py
+  - unit_test/test_vllm_step5_fused_qknorm_rope.py
+  - unit_test/test_vllm_topk_softplus_sqrt.py
+  - unit_test/test_weighted_topk_gather.py
+  - unit_test/topk_sigmoid.py
+  file_count: 597
+  notes: Removes all CUTLASS build support and 11 registered ops in addition to the two SGLang targets; the source files remain but are unbuilt.
+- sha: 08cc4ef31f1a5f1b9d12af743cfbd39b44552a5c
+  title: update dev code
+  date: '2026-08-18T18:22:54+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - CMakeLists.txt
+  - README.md
+  - Skills/optimized-cuda-kernels/manifest.txt
+  - Skills/optimized-cuda-kernels/references/c500-optimization-guide.md
+  - benchmark/config/dsv3_router_gemm.json
+  - benchmark/config/moe_permute.json
+  - benchmark/config/moe_unpermute.json
+  - benchmark/mcoplib_mxbenchmark_ops.py
+  - benchmark/runners/mcoplib_mxbenchmark_dsv3_router_gemm_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_permute_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_unpermute_runners.py
+  - benchmark/statistics/mcoplib_ops_performance_C500.csv
+  file_count: 49
+- sha: 93afb19b1ea555fb164baa0c4ce8a19b8c53a0a1
+  title: update code for mcoplib main
+  date: '2026-07-29T15:05:46+08:00'
+  decision: include
+  reason: 'kernel-related: adds dsv3 router GEMM, permute/unpermute kernels and 4 op defs; also deletes prebuilt nvbench and CLAUDE.md'
+  classification:
+  - hardware-adaptation
+  - new-kernel
+  files:
+  - .gitignore
+  - CLAUDE.md
+  - CMakeLists.txt
+  - README.md
+  - benchmark/build_env_local.sh
+  - benchmark/config/awq_gemm.json
+  - benchmark/config/dsv3_router_gemm.json
+  - benchmark/config/fast_topk.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_fp8_insert.json
+  - benchmark/config/fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert.json
+  - benchmark/config/fused_minimax_m3_qknorm_rope_kv_insert.json
+  - benchmark/config/indexer_k_cache.json
+  - benchmark/config/moe_align_block_size.json
+  - benchmark/config/moe_permute.json
+  - benchmark/config/moe_sum_reduce.json
+  - benchmark/config/moe_unpermute.json
+  - benchmark/config/rms_norm.json
+  - benchmark/config/rotary_embedding.json
+  - benchmark/config/rotary_embeding.json
+  - benchmark/config/silu_and_mul.json
+  - benchmark/config/silu_and_mul_with_clamp.json
+  - benchmark/mcoplib_mxbenchmark_ops.py
+  - benchmark/mxbench_acc/fused_bias_dropout.py
+  - benchmark/mxbench_acc/silu_and_mul.py
+  - benchmark/runners/mcoplib_mxbenchmark_dsv3_router_gemm_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_fp8_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_fused_minimax_m3_qknorm_rope_kv_insert_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_indexer_k_cache_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_align_block_size_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_permute_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_sum_reduce_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_moe_unpermute_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_rotary_embeding_runners.py
+  - benchmark/runners/mcoplib_mxbenchmark_silu_and_mul_with_clamp_runners.py
+  - benchmark/statistics/mcoplib_ops_performance_C500.csv
+  - benchmark/statistics/mcoplib_ops_performance_C500.csv_bak
+  - docs/build_flowchart_ppt.md
+  - docs/build_summary.md
+  - docs/code_structure.md
+  - docs/op_kernel_classification.md
+  - env.sh
+  - include/int8_quant_kernel.h
+  - mcoplib/triton_silu_mul_fp8_quant_deep_gemm.py
+  - mxbench/CMakeLists.txt
+  - mxbench/install/include/nvbench/axes_metadata.cuh
+  - mxbench/install/include/nvbench/axis_base.cuh
+  - mxbench/install/include/nvbench/benchmark.cuh
+  - mxbench/install/include/nvbench/benchmark_base.cuh
+  - mxbench/install/include/nvbench/benchmark_manager.cuh
+  - mxbench/install/include/nvbench/blocking_kernel.cuh
+  - mxbench/install/include/nvbench/callable.cuh
+  - mxbench/install/include/nvbench/config.cuh
+  - mxbench/install/include/nvbench/cpu_timer.cuh
+  - mxbench/install/include/nvbench/create.cuh
+  - mxbench/install/include/nvbench/criterion_manager.cuh
+  - mxbench/install/include/nvbench/csv_printer.cuh
+  - mxbench/install/include/nvbench/cuda_call.cuh
+  - mxbench/install/include/nvbench/cuda_stream.cuh
+  - mxbench/install/include/nvbench/cuda_timer.cuh
+  - mxbench/install/include/nvbench/cupti_profiler.cuh
+  - mxbench/install/include/nvbench/detail/device_scope.cuh
+  - mxbench/install/include/nvbench/detail/entropy_criterion.cuh
+  - mxbench/install/include/nvbench/detail/git_revision.cuh
+  - mxbench/install/include/nvbench/detail/gpu_frequency.cuh
+  - mxbench/install/include/nvbench/detail/kernel_launcher_timer_wrapper.cuh
+  - mxbench/install/include/nvbench/detail/l2flush.cuh
+  - mxbench/install/include/nvbench/detail/measure_cold.cuh
+  - mxbench/install/include/nvbench/detail/measure_cpu_only.cuh
+  - mxbench/install/include/nvbench/detail/measure_cupti.cuh
+  - mxbench/install/include/nvbench/detail/measure_hot.cuh
+  - mxbench/install/include/nvbench/detail/ring_buffer.cuh
+  - mxbench/install/include/nvbench/detail/state_exec.cuh
+  - mxbench/install/include/nvbench/detail/state_generator.cuh
+  - mxbench/install/include/nvbench/detail/statistics.cuh
+  - mxbench/install/include/nvbench/detail/stdrel_criterion.cuh
+  - mxbench/install/include/nvbench/detail/throw.cuh
+  - mxbench/install/include/nvbench/detail/timestamps_kernel.cuh
+  - mxbench/install/include/nvbench/detail/transform_reduce.cuh
+  - mxbench/install/include/nvbench/detail/type_list_impl.cuh
+  - mxbench/install/include/nvbench/detail/version.cuh
+  - mxbench/install/include/nvbench/device_info.cuh
+  - mxbench/install/include/nvbench/device_manager.cuh
+  - mxbench/install/include/nvbench/enum_type_list.cuh
+  - mxbench/install/include/nvbench/exec_tag.cuh
+  - mxbench/install/include/nvbench/flags.cuh
+  - mxbench/install/include/nvbench/float64_axis.cuh
+  - mxbench/install/include/nvbench/git_revision.cuh
+  - mxbench/install/include/nvbench/int64_axis.cuh
+  - mxbench/install/include/nvbench/json_printer.cuh
+  - mxbench/install/include/nvbench/launch.cuh
+  - mxbench/install/include/nvbench/main.cuh
+  - mxbench/install/include/nvbench/markdown_printer.cuh
+  - mxbench/install/include/nvbench/named_values.cuh
+  - mxbench/install/include/nvbench/nvbench.cuh
+  - mxbench/install/include/nvbench/option_parser.cuh
+  - mxbench/install/include/nvbench/printer_base.cuh
+  - mxbench/install/include/nvbench/printer_multiplex.cuh
+  - mxbench/install/include/nvbench/range.cuh
+  - mxbench/install/include/nvbench/runner.cuh
+  - mxbench/install/include/nvbench/state.cuh
+  - mxbench/install/include/nvbench/stopping_criterion.cuh
+  - mxbench/install/include/nvbench/string_axis.cuh
+  - mxbench/install/include/nvbench/summary.cuh
+  - mxbench/install/include/nvbench/test_kernels.cuh
+  - mxbench/install/include/nvbench/type_axis.cuh
+  - mxbench/install/include/nvbench/type_list.cuh
+  - mxbench/install/include/nvbench/type_strings.cuh
+  - mxbench/install/include/nvbench/types.cuh
+  - mxbench/install/include/nvbench/version.cuh
+  - mxbench/install/lib/cmake/nvbench/nvbench-CUDA-language.cmake
+  - mxbench/install/lib/cmake/nvbench/nvbench-CXX-language.cmake
+  - mxbench/install/lib/cmake/nvbench/nvbench-config-version.cmake
+  - mxbench/install/lib/cmake/nvbench/nvbench-config.cmake
+  - mxbench/install/lib/cmake/nvbench/nvbench-dependencies.cmake
+  - mxbench/install/lib/cmake/nvbench/nvbench-targets-release.cmake
+  - mxbench/install/lib/cmake/nvbench/nvbench-targets.cmake
+  - mxbench/install/lib/libnvbench.so
+  - mxbench/install/lib/objects-Release/nvbench.main/main.cu.o
+  - mxbench/python/examples/requirements.txt
+  - op/int8_quant_kernels.cu
+  - op/pybind.cpp
+  - op/sglang/csrc/common_extension.cc
+  - op/sglang/csrc/moe/moe_sum_reduce.cu
+  - op/sglang/csrc/quantization/fp8_quantize_kernel.cu
+  - op/sglang/csrc/quantization/fused_silu_mul_per_group_quant.cu
+  - op/vllm/cache_kernels.cu
+  - op/vllm/dispatch_utils.h
+  - op/vllm/dsv3_fused_a_gemm.cu
+  - op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu
+  - op/vllm/fused_minimax_m3_qknorm_rope_kv_insert_kernel.cu
+  - op/vllm/layernorm_kernels.cu
+  - op/vllm/moe/dsv3_router_gemm_bf16_out.cu
+  - op/vllm/moe/dsv3_router_gemm_entry.cu
+  - op/vllm/moe/dsv3_router_gemm_float_out.cu
+  - op/vllm/moe/grouped_topk_kernels.cu
+  - op/vllm/moe/moe_align_sum_kernels.cu
+  - op/vllm/moe/moe_ops.h
+  - op/vllm/moe/moe_permute_unpermute_op.cu
+  - op/vllm/moe/permute_unpermute_kernels/dispatch.h
+  - op/vllm/moe/permute_unpermute_kernels/moe_permute_unpermute_kernel.cu
+  - op/vllm/moe/permute_unpermute_kernels/moe_permute_unpermute_kernel.h
+  - op/vllm/moe/permute_unpermute_kernels/moe_permute_unpermute_kernel.inl
+  - op/vllm/moe/torch_bindings.cpp
+  - op/vllm/ops.h
+  - op/vllm/persistent_topk.cuh
+  - op/vllm/quantization/activation_kernels.cu
+  - op/vllm/quantization/w8a8/fp8/metax/quant_utils.cuh
+  - op/vllm/quantization/w8a8/fp8/per_token_group_quant.cu
+  - op/vllm/sampler.cu
+  - op/vllm/topk.cu
+  - op/vllm/topk_histogram_4096.cuh
+  - op/vllm/torch_bindings.cpp
+  - op/vllm/torch_utils.h
+  - requirements/packages.txt
+  - setup.py
+  - unit_test/test_dsv3_router_gemm.py
+  - unit_test/test_fused_add_rms_norm.py
+  - unit_test/test_fused_deepseek_v4_qnorm_rope_kv_insert.py
+  - unit_test/test_fused_minimax_m3_qknorm_rope_kv_insert.py
+  - unit_test/test_fused_mla_absorb_rope_glm.py
+  - unit_test/test_fused_silu_mul_dq_mask_fp8_quant.py
+  - unit_test/test_fused_silu_mul_per_group_quant.py
+  - unit_test/test_indexer_k_cacher_kernel.py
+  - unit_test/test_moe_align_block_size.py
+  - unit_test/test_moe_permute_unpermute.py
+  - unit_test/test_moe_sum.py
+  - unit_test/test_moe_sum_reduce.py
+  - unit_test/test_per_token_cast_to_fp8.py
+  - unit_test/test_peristent_masked_m_silu_mul_quant.py
+  - unit_test/test_peristent_masked_m_swiglustep_mul_quant.py
+  - unit_test/test_persistent_topk.py
+  - unit_test/test_rms_norm_optional_weight.py
+  - unit_test/test_silu_and_mul_clamp.py
+  - unit_test/test_silu_mul_mask_v4.py
+  - unit_test/test_triton_silu_mul_fp8_quant_deep_gemm.py
+  file_count: 178
+  notes: Adds dsv3_router_gemm (3 files), permute/unpermute kernels and 4 op defs; also removes 74 prebuilt nvbench files and CLAUDE.md.
+- sha: ef4153a2997f62523a8774820082127e899f81c3
+  title: update code
+  date: '2026-07-10T17:05:19+08:00'
+  decision: defer
+  reason: 'kernel source changed but only classified as: build-compiler; retained in ledger'
+  classification:
+  - build-compiler
+  files:
+  - CMakeLists.txt
+  - Skills/mxbench_op_test/references/mcoplib_ops.md
+  - Skills/mxbench_op_test/skill.md
+  - Skills/optimized-cuda-kernels/references/c500-optimization-guide.md
+  - benchmark/README.md
+  - benchmark/build_env_local.sh
+  - benchmark/config/fused_silu_mul_per_group_quant_fp8.json
+  - benchmark/config/fused_silu_mul_per_group_quant_int8.json
+  - benchmark/config/rms_norm_dynamic_per_group_quant_fp8.json
+  - benchmark/config/rms_norm_dynamic_per_group_quant_int8.json
+  - benchmark/config/transfer_kv_all_layer.json
+  - benchmark/config/transfer_kv_all_layer_direct_lf_pf.json
+  file_count: 76
+- sha: 2205956f0ae189fea444691904ec366cb2e9f965
+  title: fixfor undefined sysmbol
+  date: '2026-07-02T23:37:35+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - op/sglang/csrc/common_extension.cc
+  - op/sglang/include/sgl_kernel_ops.h
+  file_count: 2
+- sha: 7b6cd3bc48152cfb4b2aeec28304c2d940c3cca3
+  title: delete op# dir
+  date: '2026-07-02T17:59:17+08:00'
+  decision: include
+  reason: 'cleanup: removed stale op# duplicate; no hardware change'
+  classification:
+  - refactor
+  files:
+  - Skills/mxbench_op_test/references/mcoplib_ops.md
+  - Skills/mxbench_op_test/skill.md
+  - op#/all_reduce.cu
+  - op#/cv/csrc/arithm.cu
+  - op#/cv/csrc/calsum.cu
+  - op#/cv/csrc/countNozero.cu
+  - op#/cv/csrc/meanstdev.cu
+  - op#/cv/csrc/postprocess.cu
+  - op#/cv/csrc/preprocess.cu
+  - op#/cv/csrc/split.cu
+  - op#/cv/include/arithm.h
+  - op#/cv/include/calsum.h
+  - op#/cv/include/count_nozero.h
+  - op#/cv/include/meanstdev.h
+  - op#/cv/include/process_interface.h
+  - op#/cv/include/split.h
+  - op#/cv/include/utils.h
+  - op#/fused_add_gemma_rmsnorm_per_token_quant_padding_output.cu
+  - op#/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op#/fused_bias_dropout.cu
+  - op#/fused_bias_gelu.cu
+  - op#/fused_bias_swiglu.cu
+  - op#/fused_deepseekv4_qkv_rms_norm_rope.cu
+  - op#/fused_moe_gate_deepseek.cu
+  - op#/fused_repeat_kv.cu
+  - op#/fused_rms_norm_dq.cu
+  - op#/fused_rope.cu
+  - op#/fused_softplus_sqrt.cu
+  - op#/fused_split_qkv_gemma_rmsnorm_rope.cu
+  - op#/glm_attention_prepare.cu
+  - op#/gptq_marlin.cu
+  - op#/int8_quant_kernels.cu
+  - op#/lmdeploy/ops/attention/attention_kernels.cu
+  - op#/lmdeploy/ops/cache.h
+  - op#/lmdeploy/ops/cache_kernels.cu
+  - op#/lmdeploy/ops/cuda_compat.h
+  - op#/lmdeploy/ops/dispatch_utils.h
+  - op#/lmdeploy/ops/lm_ops.h
+  - op#/lmdeploy/ops/pos_encoding_kernels.cu
+  - op#/lmdeploy/ops/pybind.cpp
+  - op#/lmdeploy/ops/reduction_utils.cuh
+  - op#/moe_fused_gate_opt.cu
+  - op#/moe_gather.cu
+  - op#/moe_scatter_dynamic_quant.cu
+  - op#/moe_softmax_topk.cu
+  - op#/moe_swiglu_dq.cu
+  - op#/pybind.cpp
+  - op#/recv_from_attention_node_post_process.cu
+  - op#/rms_norm_dynamic_per_token_quant.cu
+  - op#/rope_train.cu
+  - op#/rotary_embedding.cu
+  - op#/scale_dynamic_quant.cu
+  - op#/send_to_attention_node_pre_process.cu
+  - op#/sglang/csrc/allreduce/custom_all_reduce.cu
+  - op#/sglang/csrc/allreduce/custom_all_reduce.cuh
+  - op#/sglang/csrc/allreduce/custom_all_reduce.hip
+  - op#/sglang/csrc/allreduce/custom_all_reduce_hip.cuh
+  - op#/sglang/csrc/allreduce/mscclpp_allreduce.cu
+  - op#/sglang/csrc/allreduce/mscclpp_allreduce.cuh
+  - op#/sglang/csrc/allreduce/quick_all_reduce.cu
+  - op#/sglang/csrc/allreduce/quick_all_reduce.cuh
+  - op#/sglang/csrc/allreduce/quick_all_reduce.h
+  - op#/sglang/csrc/allreduce/quick_all_reduce_base.h
+  - op#/sglang/csrc/allreduce/test_mscclpp_allreduce.cu
+  - op#/sglang/csrc/attention/cascade.cu
+  - op#/sglang/csrc/attention/cutlass_mla_kernel.cu
+  - op#/sglang/csrc/attention/cutlass_sm100_mla/device/sm100_mla.hpp
+  - op#/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_fmha_mla_reduction.hpp
+  - op#/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_fmha_mla_tma_warpspecialized.hpp
+  - op#/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_mla_tile_scheduler.hpp
+  - op#/sglang/csrc/attention/fused_mla.cu
+  - op#/sglang/csrc/attention/lightning_attention_decode_kernel.cu
+  - op#/sglang/csrc/attention/merge_attn_states.cu
+  - op#/sglang/csrc/attention/vertical_slash_index.cu
+  - op#/sglang/csrc/common_extension.cc
+  - op#/sglang/csrc/cutlass_extensions/common.hpp
+  - op#/sglang/csrc/cutlass_extensions/detail/collective/mixed_input_utils.hpp
+  - op#/sglang/csrc/cutlass_extensions/epilogue/epilogue_per_row_per_col_scale.h
+  - op#/sglang/csrc/cutlass_extensions/gemm/collective/builders/sm90_gmma_builder_mixed_input.inl
+  - op#/sglang/csrc/cutlass_extensions/gemm/collective/collective_builder_mixed_input.hpp
+  - op#/sglang/csrc/cutlass_extensions/gemm/collective/collective_mma_array_mixed_input.hpp
+  - op#/sglang/csrc/cutlass_extensions/gemm/collective/sm90_mma_array_tma_gmma_rs_warpspecialized_mixed_input_.hpp
+  - op#/sglang/csrc/cutlass_extensions/gemm/cutlass_gemm_caller.cuh
+  - op#/sglang/csrc/cutlass_extensions/gemm/dispatch_policy.hpp
+  - op#/sglang/csrc/cutlass_extensions/gemm/fp8_blockwise_gemm_sm90_dispatch.cuh
+  - op#/sglang/csrc/cutlass_extensions/gemm/gemm_universal_base_compat.h
+  - op#/sglang/csrc/cutlass_extensions/gemm/gemm_with_epilogue_visitor.h
+  - op#/sglang/csrc/cutlass_w8a8/Epilogues.md
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x.cu
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm75_dispatch.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm80_dispatch.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm89_fp8_dispatch.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm89_int8_dispatch.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm100.cu
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm120.cu
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm90.cu
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_entry.cu
+  - op#/sglang/csrc/dispatch_utils.h
+  - op#/sglang/csrc/elementwise/activation.cu
+  - op#/sglang/csrc/elementwise/cast.cu
+  - op#/sglang/csrc/elementwise/concat_mla.cu
+  - op#/sglang/csrc/elementwise/copy.cu
+  - op#/sglang/csrc/elementwise/fused_add_rms_norm_kernel.cu
+  - op#/sglang/csrc/elementwise/fused_layernorm_dynamic_per_token_quant_custom.cu
+  - op#/sglang/csrc/elementwise/fused_rotary_emb.cu
+  - op#/sglang/csrc/elementwise/pos_enc.cu
+  - op#/sglang/csrc/elementwise/pos_enc.cuh
+  - op#/sglang/csrc/elementwise/rope.cu
+  - op#/sglang/csrc/elementwise/topk.cu
+  - op#/sglang/csrc/elementwise/utils.cuh
+  - op#/sglang/csrc/flash_extension.cc
+  - op#/sglang/csrc/flashmla_extension.cc
+  - op#/sglang/csrc/gemm/awq_kernel.cu
+  - op#/sglang/csrc/gemm/bmm_fp8.cu
+  - op#/sglang/csrc/gemm/dsv3_fused_a_gemm.cu
+  - op#/sglang/csrc/gemm/dsv3_router_gemm_bf16_out.cu
+  - op#/sglang/csrc/gemm/dsv3_router_gemm_entry.cu
+  - op#/sglang/csrc/gemm/dsv3_router_gemm_float_out.cu
+  - op#/sglang/csrc/gemm/fp8_blockwise_gemm_kernel.cu
+  - op#/sglang/csrc/gemm/fp8_gemm_kernel.cu
+  - op#/sglang/csrc/gemm/gptq/compat.cuh
+  - op#/sglang/csrc/gemm/gptq/gptq_kernel.cu
+  - op#/sglang/csrc/gemm/gptq/matrix_view.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_2.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_3.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_4.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_8.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_util.cuh
+  - op#/sglang/csrc/gemm/int8_gemm_kernel.cu
+  - op#/sglang/csrc/gemm/marlin/awq_marlin_repack.cu
+  - op#/sglang/csrc/gemm/marlin/dequant.h
+  - op#/sglang/csrc/gemm/marlin/gptq_marlin.cu
+  - op#/sglang/csrc/gemm/marlin/gptq_marlin_repack.cu
+  - op#/sglang/csrc/gemm/marlin/kernel.h
+  - op#/sglang/csrc/gemm/marlin/marlin.cuh
+  - op#/sglang/csrc/gemm/marlin/marlin_dtypes.cuh
+  - op#/sglang/csrc/gemm/marlin/marlin_template.h
+  - op#/sglang/csrc/gemm/math.hpp
+  - op#/sglang/csrc/gemm/nvfp4_expert_quant.cu
+  - op#/sglang/csrc/gemm/nvfp4_quant.cuh
+  - op#/sglang/csrc/gemm/nvfp4_quant_entry.cu
+  - op#/sglang/csrc/gemm/nvfp4_quant_kernels.cu
+  - op#/sglang/csrc/gemm/nvfp4_scaled_mm_entry.cu
+  - op#/sglang/csrc/gemm/nvfp4_scaled_mm_kernels.cu
+  - op#/sglang/csrc/gemm/per_tensor_quant_fp8.cu
+  - op#/sglang/csrc/gemm/per_token_group_quant_8bit.cu
+  - op#/sglang/csrc/gemm/per_token_group_quant_8bit_v2.cu
+  - op#/sglang/csrc/gemm/per_token_quant_fp8.cu
+  - op#/sglang/csrc/gemm/qserve_w4a8_per_chn_gemm.cu
+  - op#/sglang/csrc/gemm/qserve_w4a8_per_group_gemm.cu
+  - op#/sglang/csrc/grammar/apply_token_bitmask_inplace_cuda.cu
+  - op#/sglang/csrc/kvcacheio/transfer.cu
+  - op#/sglang/csrc/mamba/causal_conv1d.cu
+  - op#/sglang/csrc/mamba/causal_conv1d.h
+  - op#/sglang/csrc/memory/store.cu
+  - op#/sglang/csrc/memory/weak_ref_tensor.cpp
+  - op#/sglang/csrc/moe/cutlass_moe/scaled_mm_c2x.cu
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/scaled_mm_entry.cu
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_get_group_starts.cuh
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_grouped_mm_c3x.cu
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_grouped_mm_c3x.cuh
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_moe_data.cu
+  - op#/sglang/csrc/moe/cutlass_moe_helper.cu
+  - op#/sglang/csrc/moe/fp8_blockwise_moe_kernel.cu
+  - op#/sglang/csrc/moe/fused_qknorm_rope_kernel.cu
+  - op#/sglang/csrc/moe/grouped_gemm.cpp
+  - op#/sglang/csrc/moe/grouped_gemm_cuda.cu
+  - op#/sglang/csrc/moe/grouped_gemm_mctlass_int8.cpp
+  - op#/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu
+  - op#/sglang/csrc/moe/kimi_k2_moe_fused_gate.cu
+  - op#/sglang/csrc/moe/marlin_moe_wna16/generate_kernels.py
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel.h
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku4.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku4b8.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku8b128.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku4.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku4b8.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku8b128.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_marlin.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/marlin_template.h
+  - op#/sglang/csrc/moe/marlin_moe_wna16/ops.cu
+  - op#/sglang/csrc/moe/moe_align_kernel.cu
+  - op#/sglang/csrc/moe/moe_fused_gate.cu
+  - op#/sglang/csrc/moe/moe_fused_gate_opt.cu
+  - op#/sglang/csrc/moe/moe_fused_w4a16.cpp
+  - op#/sglang/csrc/moe/moe_fused_w4a16_cuda.cu
+  - op#/sglang/csrc/moe/moe_sum.cu
+  - op#/sglang/csrc/moe/moe_sum_reduce.cu
+  - op#/sglang/csrc/moe/moe_topk_sigmoid_kernels.cu
+  - op#/sglang/csrc/moe/moe_topk_softmax_kernels.cu
+  - op#/sglang/csrc/moe/nvfp4_blockwise_moe.cu
+  - op#/sglang/csrc/moe/prepare_moe_input.cu
+  - op#/sglang/csrc/quantization/fp8_quantize_kernel.cu
+  - op#/sglang/csrc/quantization/gguf/dequantize.cuh
+  - op#/sglang/csrc/quantization/gguf/ggml-common.h
+  - op#/sglang/csrc/quantization/gguf/gguf_kernel.cu
+  - op#/sglang/csrc/quantization/gguf/mmq.cuh
+  - op#/sglang/csrc/quantization/gguf/mmvq.cuh
+  - op#/sglang/csrc/quantization/gguf/moe.cuh
+  - op#/sglang/csrc/quantization/gguf/moe_vec.cuh
+  - op#/sglang/csrc/quantization/gguf/vecdotq.cuh
+  - op#/sglang/csrc/quantization/int8_quant_kernels.cu
+  - op#/sglang/csrc/quantization/quantize_kernel.cu
+  - op#/sglang/csrc/sgl_diffusion/elementwise/timestep_embedding.cu
+  - op#/sglang/csrc/spatial/cuda_utils.h
+  - op#/sglang/csrc/spatial/greenctx_stream.cu
+  - op#/sglang/csrc/spatial/greenctx_stream.h
+  - op#/sglang/csrc/spatial_extension.cc
+  - op#/sglang/csrc/speculative/eagle_utils.cu
+  - op#/sglang/csrc/speculative/ngram_utils.cu
+  - op#/sglang/csrc/speculative/packbit.cu
+  - op#/sglang/csrc/speculative/speculative_sampling.cu
+  - op#/sglang/csrc/speculative/speculative_sampling.cuh
+  - op#/sglang/include/bmm.cuh
+  - op#/sglang/include/fused_mla_impl.cuh
+  - op#/sglang/include/fused_moe_gate.cuh
+  - op#/sglang/include/gemm_tn_configure.h
+  - op#/sglang/include/layernorm_utils.cuh
+  - op#/sglang/include/mma_common.cuh
+  - op#/sglang/include/rms_norm.cuh
+  - op#/sglang/include/rotary_emb.cuh
+  - op#/sglang/include/scalar_type.hpp
+  - op#/sglang/include/sgl_flash_kernel_ops.h
+  - op#/sglang/include/sgl_kernel_ops.h
+  - op#/sglang/include/sgl_kernel_torch_shim.h
+  - op#/sglang/include/top1.cuh
+  - op#/sglang/include/utils.h
+  - op#/store_kv.cu
+  - op#/vllm/activation_kernels.cu
+  - op#/vllm/async_util.cuh
+  - op#/vllm/attention/attention_dtypes.h
+  - op#/vllm/attention/attention_generic.cuh
+  - op#/vllm/attention/attention_kernels.cuh
+  - op#/vllm/attention/attention_utils.cuh
+  - op#/vllm/attention/dtype_bfloat16.cuh
+  - op#/vllm/attention/dtype_float16.cuh
+  - op#/vllm/attention/dtype_float32.cuh
+  - op#/vllm/attention/dtype_fp8.cuh
+  - op#/vllm/attention/merge_attn_states.cu
+  - op#/vllm/attention/mla/cutlass_mla_entry.cu
+  - op#/vllm/attention/mla/cutlass_mla_kernels.cu
+  - op#/vllm/attention/paged_attention_v1.cu
+  - op#/vllm/attention/paged_attention_v2.cu
+  - op#/vllm/attention/vertical_slash_index.cu
+  - op#/vllm/cache.h
+  - op#/vllm/cache_kernels.cu
+  - op#/vllm/cache_kernels_fused.cu
+  - op#/vllm/concat_mla_q.cuh
+  - op#/vllm/core/batch_invariant.hpp
+  - op#/vllm/core/exception.hpp
+  - op#/vllm/core/math.hpp
+  - op#/vllm/core/registration.h
+  - op#/vllm/core/scalar_type.hpp
+  - op#/vllm/cub_helpers.h
+  - op#/vllm/cuda_compat.h
+  - op#/vllm/cuda_utils.h
+  - op#/vllm/cuda_utils_kernels.cu
+  - op#/vllm/cuda_vec_utils.cuh
+  - op#/vllm/cuda_view.cu
+  - op#/vllm/cumem_allocator.cpp
+  - op#/vllm/cutlass_extensions/common.cpp
+  - op#/vllm/cutlass_extensions/common.hpp
+  - op#/vllm/cutlass_extensions/cute_utils.cuh
+  - op#/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_array_c3x.hpp
+  - op#/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_c2x.hpp
+  - op#/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_c3x.hpp
+  - op#/vllm/cutlass_extensions/epilogue/scaled_mm_epilogues_c2x.hpp
+  - op#/vllm/cutlass_extensions/epilogue/scaled_mm_epilogues_c3x.hpp
+  - op#/vllm/cutlass_extensions/gemm/collective/collective_builder.hpp
+  - op#/vllm/cutlass_extensions/gemm/collective/fp8_accumulation.hpp
+  - op#/vllm/cutlass_extensions/gemm/collective/sm90_mma_tma_gmma_ss_warpspecialized_fp8_blockwise_scaling.hpp
+  - op#/vllm/cutlass_extensions/gemm/dispatch_policy.hpp
+  - op#/vllm/cutlass_extensions/torch_utils.hpp
+  - op#/vllm/cutlass_extensions/vllm_collective_builder.cuh
+  - op#/vllm/cutlass_extensions/vllm_custom_types.cuh
+  - op#/vllm/cutlass_extensions/vllm_cutlass_library_extension.py
+  - op#/vllm/cutlass_extensions/vllm_numeric_conversion.cuh
+  - op#/vllm/cutlass_extensions/vllm_type_utils.cuh
+  - op#/vllm/dispatch_utils.h
+  - op#/vllm/dsv3_fused_a_gemm.cu
+  - op#/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu
+  - op#/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel_bf16.cu
+  - op#/vllm/fused_qknorm_rope_kernel.cu
+  - op#/vllm/layernorm_kernels.cu
+  - op#/vllm/layernorm_quant_kernels.cu
+  - op#/vllm/mamba/mamba_ssm/selective_scan.h
+  - op#/vllm/mamba/mamba_ssm/selective_scan_fwd.cu
+  - op#/vllm/mamba/mamba_ssm/static_switch.h
+  - op#/vllm/minimax_reduce_rms_kernel.cu
+  - op#/vllm/minimax_reduce_rms_kernel.h
+  - op#/vllm/moe/fp32_router_gemm.cu
+  - op#/vllm/moe/fp32_router_gemm_entry.cu
+  - op#/vllm/moe/grouped_topk_kernels.cu
+  - op#/vllm/moe/moeTopKFuncs.cuh
+  - op#/vllm/moe/moe_align_sum_kernels.cu
+  - op#/vllm/moe/moe_lora_align_sum_kernels.cu
+  - op#/vllm/moe/moe_ops.cpp
+  - op#/vllm/moe/moe_ops.h
+  - op#/vllm/moe/moe_permute_unpermute_op.cu
+  - op#/vllm/moe/router_gemm.cu
+  - op#/vllm/moe/topk_softmax_kernels.cu
+  - op#/vllm/moe/topk_softplus_sqrt_kernels.cu
+  - op#/vllm/moe/torch_bindings.cpp
+  - op#/vllm/ops.h
+  - op#/vllm/permute_cols.cu
+  - op#/vllm/persistent_topk.cuh
+  - op#/vllm/pos_encoding_kernels.cu
+  - op#/vllm/quantization/activation_kernels.cu
+  - op#/vllm/quantization/awq/Hgemm_nn_128x32x128_8m1n8k_awq.hpp
+  - op#/vllm/quantization/awq/awq_4bits.cuh
+  - op#/vllm/quantization/awq/dequant.cuh
+  - op#/vllm/quantization/awq/dequantize.cuh
+  - op#/vllm/quantization/awq/gemm_kernels.cu
+  - op#/vllm/quantization/awq/hgemv_nn_splitk_awq.hpp
+  - op#/vllm/quantization/awq/hgemv_selector.hpp
+  - op#/vllm/quantization/compressed_tensors/int8_quant_kernels.cu
+  - op#/vllm/quantization/cutlass_w8a8/scaled_mm_c2x.cu
+  - op#/vllm/quantization/cutlass_w8a8/scaled_mm_c2x.cuh
+  - op#/vllm/quantization/cutlass_w8a8/scaled_mm_entry.cu
+  - op#/vllm/quantization/fp4/nvfp4_quant_entry.cu
+  - op#/vllm/quantization/fp4/nvfp4_scaled_mm_entry.cu
+  - op#/vllm/quantization/fp8/common.cu
+  - op#/vllm/quantization/fp8/common.cuh
+  - op#/vllm/quantization/fp8/metax/quant_utils.cuh
+  - op#/vllm/quantization/fp8/per_token_group_quant.cu
+  - op#/vllm/quantization/fused_kernels/fused_layernorm_dynamic_per_token_quant.cu
+  - op#/vllm/quantization/fused_kernels/fused_silu_mul_block_quant.cu
+  - op#/vllm/quantization/fused_kernels/layernorm_utils.cuh
+  - op#/vllm/quantization/fused_kernels/quant_conversions.cuh
+  - op#/vllm/quantization/gguf/dequantize.cuh
+  - op#/vllm/quantization/gguf/ggml-common.h
+  - op#/vllm/quantization/gguf/gguf_kernel.cu
+  - op#/vllm/quantization/gguf/mmq.cuh
+  - op#/vllm/quantization/gguf/mmvq.cuh
+  - op#/vllm/quantization/gguf/moe.cuh
+  - op#/vllm/quantization/gguf/moe_vec.cuh
+  - op#/vllm/quantization/gguf/vecdotq.cuh
+  - op#/vllm/quantization/gptq/Hgemm_common.cuh
+  - op#/vllm/quantization/gptq/Hgemm_nn_128x32x128_8m1n8k_gptq-4bits.hpp
+  - op#/vllm/quantization/gptq/Hgemm_nn_128x32x128_8m1n8k_gptq-8bits.hpp
+  - op#/vllm/quantization/gptq/dequant.cuh
+  - op#/vllm/quantization/gptq/gptq.cuh
+  - op#/vllm/quantization/gptq/hgemm_gptq.h
+  - op#/vllm/quantization/gptq/hgemv_nn_splitk_gptq.hpp
+  - op#/vllm/quantization/gptq/hgemv_nn_splitk_gptq_int8.hpp
+  - op#/vllm/quantization/gptq/hgemv_selector.hpp
+  - op#/vllm/quantization/gptq/matrix_view.cuh
+  - op#/vllm/quantization/gptq/q_gemm.cu
+  - op#/vllm/quantization/gptq/qdq_2.cuh
+  - op#/vllm/quantization/gptq/qdq_3.cuh
+  - op#/vllm/quantization/gptq/qdq_4.cuh
+  - op#/vllm/quantization/gptq/qdq_8.cuh
+  - op#/vllm/quantization/gptq/qdq_util.cuh
+  - op#/vllm/quantization/gptq/scalar_type.hpp
+  - op#/vllm/quantization/utils.cuh
+  - op#/vllm/quantization/vectorization.cuh
+  - op#/vllm/quantization/vectorization_utils.cuh
+  - op#/vllm/sampler.cu
+  - op#/vllm/sparse/cutlass/sparse_scaled_mm_entry.cu
+  - op#/vllm/topk.cu
+  - op#/vllm/torch_bindings.cpp
+  - op#/vllm/type_convert.cuh
+  file_count: 363
+  notes: 'Dead-code cleanup: deletes the stale op# duplicate tree; no kernel, build, API or hardware change.'
+- sha: 27d5776b4ed80b78c10ff8c550d005256b5104af
+  title: update sglang 0.5.13
+  date: '2026-06-30T10:29:50+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - CMakeLists.txt
+  - README.md
+  - mcoplib/triton_fused_moe.py
+  - op/sglang/csrc/common_extension.cc
+  - op/sglang/csrc/elementwise/dsv4_norm_rope.cu
+  - op/sglang/include/sgl_kernel_ops.h
+  - setup.py
+  - unit_test/test_dsv4_norm_rope.py
+  file_count: 8
+- sha: ee58aea5a0320b05fa83b04155e04d44f5fa71d3
+  title: update code for mcoplib main
+  date: '2026-06-30T10:10:51+08:00'
+  decision: include
+  reason: 'kernel-related: update with a 361-file stale duplicate tree'
+  classification:
+  - hardware-adaptation
+  files:
+  - CMakeLists.txt
+  - include/fused_deepseekv4_qkv_rms_norm_rope.h
+  - include/fused_split_gemma_rmsnorm_rope_no_pack.h
+  - kernel/fused_moe_gate.cuh
+  - mcoplib/marlin_24_perms.py
+  - mcoplib/marlin_perms.py
+  - mcoplib/triton_dsv4.py
+  - op#/all_reduce.cu
+  - op#/cv/csrc/arithm.cu
+  - op#/cv/csrc/calsum.cu
+  - op#/cv/csrc/countNozero.cu
+  - op#/cv/csrc/meanstdev.cu
+  - op#/cv/csrc/postprocess.cu
+  - op#/cv/csrc/preprocess.cu
+  - op#/cv/csrc/split.cu
+  - op#/cv/include/arithm.h
+  - op#/cv/include/calsum.h
+  - op#/cv/include/count_nozero.h
+  - op#/cv/include/meanstdev.h
+  - op#/cv/include/process_interface.h
+  - op#/cv/include/split.h
+  - op#/cv/include/utils.h
+  - op#/fused_add_gemma_rmsnorm_per_token_quant_padding_output.cu
+  - op#/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op#/fused_bias_dropout.cu
+  - op#/fused_bias_gelu.cu
+  - op#/fused_bias_swiglu.cu
+  - op#/fused_deepseekv4_qkv_rms_norm_rope.cu
+  - op#/fused_moe_gate_deepseek.cu
+  - op#/fused_repeat_kv.cu
+  - op#/fused_rms_norm_dq.cu
+  - op#/fused_rope.cu
+  - op#/fused_softplus_sqrt.cu
+  - op#/fused_split_qkv_gemma_rmsnorm_rope.cu
+  - op#/glm_attention_prepare.cu
+  - op#/gptq_marlin.cu
+  - op#/int8_quant_kernels.cu
+  - op#/lmdeploy/ops/attention/attention_kernels.cu
+  - op#/lmdeploy/ops/cache.h
+  - op#/lmdeploy/ops/cache_kernels.cu
+  - op#/lmdeploy/ops/cuda_compat.h
+  - op#/lmdeploy/ops/dispatch_utils.h
+  - op#/lmdeploy/ops/lm_ops.h
+  - op#/lmdeploy/ops/pos_encoding_kernels.cu
+  - op#/lmdeploy/ops/pybind.cpp
+  - op#/lmdeploy/ops/reduction_utils.cuh
+  - op#/moe_fused_gate_opt.cu
+  - op#/moe_gather.cu
+  - op#/moe_scatter_dynamic_quant.cu
+  - op#/moe_softmax_topk.cu
+  - op#/moe_swiglu_dq.cu
+  - op#/pybind.cpp
+  - op#/recv_from_attention_node_post_process.cu
+  - op#/rms_norm_dynamic_per_token_quant.cu
+  - op#/rope_train.cu
+  - op#/rotary_embedding.cu
+  - op#/scale_dynamic_quant.cu
+  - op#/send_to_attention_node_pre_process.cu
+  - op#/sglang/csrc/allreduce/custom_all_reduce.cu
+  - op#/sglang/csrc/allreduce/custom_all_reduce.cuh
+  - op#/sglang/csrc/allreduce/custom_all_reduce.hip
+  - op#/sglang/csrc/allreduce/custom_all_reduce_hip.cuh
+  - op#/sglang/csrc/allreduce/mscclpp_allreduce.cu
+  - op#/sglang/csrc/allreduce/mscclpp_allreduce.cuh
+  - op#/sglang/csrc/allreduce/quick_all_reduce.cu
+  - op#/sglang/csrc/allreduce/quick_all_reduce.cuh
+  - op#/sglang/csrc/allreduce/quick_all_reduce.h
+  - op#/sglang/csrc/allreduce/quick_all_reduce_base.h
+  - op#/sglang/csrc/allreduce/test_mscclpp_allreduce.cu
+  - op#/sglang/csrc/attention/cascade.cu
+  - op#/sglang/csrc/attention/cutlass_mla_kernel.cu
+  - op#/sglang/csrc/attention/cutlass_sm100_mla/device/sm100_mla.hpp
+  - op#/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_fmha_mla_reduction.hpp
+  - op#/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_fmha_mla_tma_warpspecialized.hpp
+  - op#/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_mla_tile_scheduler.hpp
+  - op#/sglang/csrc/attention/fused_mla.cu
+  - op#/sglang/csrc/attention/lightning_attention_decode_kernel.cu
+  - op#/sglang/csrc/attention/merge_attn_states.cu
+  - op#/sglang/csrc/attention/vertical_slash_index.cu
+  - op#/sglang/csrc/common_extension.cc
+  - op#/sglang/csrc/cutlass_extensions/common.hpp
+  - op#/sglang/csrc/cutlass_extensions/detail/collective/mixed_input_utils.hpp
+  - op#/sglang/csrc/cutlass_extensions/epilogue/epilogue_per_row_per_col_scale.h
+  - op#/sglang/csrc/cutlass_extensions/gemm/collective/builders/sm90_gmma_builder_mixed_input.inl
+  - op#/sglang/csrc/cutlass_extensions/gemm/collective/collective_builder_mixed_input.hpp
+  - op#/sglang/csrc/cutlass_extensions/gemm/collective/collective_mma_array_mixed_input.hpp
+  - op#/sglang/csrc/cutlass_extensions/gemm/collective/sm90_mma_array_tma_gmma_rs_warpspecialized_mixed_input_.hpp
+  - op#/sglang/csrc/cutlass_extensions/gemm/cutlass_gemm_caller.cuh
+  - op#/sglang/csrc/cutlass_extensions/gemm/dispatch_policy.hpp
+  - op#/sglang/csrc/cutlass_extensions/gemm/fp8_blockwise_gemm_sm90_dispatch.cuh
+  - op#/sglang/csrc/cutlass_extensions/gemm/gemm_universal_base_compat.h
+  - op#/sglang/csrc/cutlass_extensions/gemm/gemm_with_epilogue_visitor.h
+  - op#/sglang/csrc/cutlass_w8a8/Epilogues.md
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x.cu
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm75_dispatch.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm80_dispatch.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm89_fp8_dispatch.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm89_int8_dispatch.cuh
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm100.cu
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm120.cu
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm90.cu
+  - op#/sglang/csrc/cutlass_w8a8/scaled_mm_entry.cu
+  - op#/sglang/csrc/dispatch_utils.h
+  - op#/sglang/csrc/elementwise/activation.cu
+  - op#/sglang/csrc/elementwise/cast.cu
+  - op#/sglang/csrc/elementwise/concat_mla.cu
+  - op#/sglang/csrc/elementwise/copy.cu
+  - op#/sglang/csrc/elementwise/fused_add_rms_norm_kernel.cu
+  - op#/sglang/csrc/elementwise/fused_layernorm_dynamic_per_token_quant_custom.cu
+  - op#/sglang/csrc/elementwise/fused_rotary_emb.cu
+  - op#/sglang/csrc/elementwise/pos_enc.cu
+  - op#/sglang/csrc/elementwise/pos_enc.cuh
+  - op#/sglang/csrc/elementwise/rope.cu
+  - op#/sglang/csrc/elementwise/topk.cu
+  - op#/sglang/csrc/elementwise/utils.cuh
+  - op#/sglang/csrc/flash_extension.cc
+  - op#/sglang/csrc/flashmla_extension.cc
+  - op#/sglang/csrc/gemm/awq_kernel.cu
+  - op#/sglang/csrc/gemm/bmm_fp8.cu
+  - op#/sglang/csrc/gemm/dsv3_fused_a_gemm.cu
+  - op#/sglang/csrc/gemm/dsv3_router_gemm_bf16_out.cu
+  - op#/sglang/csrc/gemm/dsv3_router_gemm_entry.cu
+  - op#/sglang/csrc/gemm/dsv3_router_gemm_float_out.cu
+  - op#/sglang/csrc/gemm/fp8_blockwise_gemm_kernel.cu
+  - op#/sglang/csrc/gemm/fp8_gemm_kernel.cu
+  - op#/sglang/csrc/gemm/gptq/compat.cuh
+  - op#/sglang/csrc/gemm/gptq/gptq_kernel.cu
+  - op#/sglang/csrc/gemm/gptq/matrix_view.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_2.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_3.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_4.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_8.cuh
+  - op#/sglang/csrc/gemm/gptq/qdq_util.cuh
+  - op#/sglang/csrc/gemm/int8_gemm_kernel.cu
+  - op#/sglang/csrc/gemm/marlin/awq_marlin_repack.cu
+  - op#/sglang/csrc/gemm/marlin/dequant.h
+  - op#/sglang/csrc/gemm/marlin/gptq_marlin.cu
+  - op#/sglang/csrc/gemm/marlin/gptq_marlin_repack.cu
+  - op#/sglang/csrc/gemm/marlin/kernel.h
+  - op#/sglang/csrc/gemm/marlin/marlin.cuh
+  - op#/sglang/csrc/gemm/marlin/marlin_dtypes.cuh
+  - op#/sglang/csrc/gemm/marlin/marlin_template.h
+  - op#/sglang/csrc/gemm/math.hpp
+  - op#/sglang/csrc/gemm/nvfp4_expert_quant.cu
+  - op#/sglang/csrc/gemm/nvfp4_quant.cuh
+  - op#/sglang/csrc/gemm/nvfp4_quant_entry.cu
+  - op#/sglang/csrc/gemm/nvfp4_quant_kernels.cu
+  - op#/sglang/csrc/gemm/nvfp4_scaled_mm_entry.cu
+  - op#/sglang/csrc/gemm/nvfp4_scaled_mm_kernels.cu
+  - op#/sglang/csrc/gemm/per_tensor_quant_fp8.cu
+  - op#/sglang/csrc/gemm/per_token_group_quant_8bit.cu
+  - op#/sglang/csrc/gemm/per_token_group_quant_8bit_v2.cu
+  - op#/sglang/csrc/gemm/per_token_quant_fp8.cu
+  - op#/sglang/csrc/gemm/qserve_w4a8_per_chn_gemm.cu
+  - op#/sglang/csrc/gemm/qserve_w4a8_per_group_gemm.cu
+  - op#/sglang/csrc/grammar/apply_token_bitmask_inplace_cuda.cu
+  - op#/sglang/csrc/kvcacheio/transfer.cu
+  - op#/sglang/csrc/mamba/causal_conv1d.cu
+  - op#/sglang/csrc/mamba/causal_conv1d.h
+  - op#/sglang/csrc/memory/store.cu
+  - op#/sglang/csrc/memory/weak_ref_tensor.cpp
+  - op#/sglang/csrc/moe/cutlass_moe/scaled_mm_c2x.cu
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/scaled_mm_entry.cu
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_get_group_starts.cuh
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_grouped_mm_c3x.cu
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_grouped_mm_c3x.cuh
+  - op#/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_moe_data.cu
+  - op#/sglang/csrc/moe/cutlass_moe_helper.cu
+  - op#/sglang/csrc/moe/fp8_blockwise_moe_kernel.cu
+  - op#/sglang/csrc/moe/fused_qknorm_rope_kernel.cu
+  - op#/sglang/csrc/moe/grouped_gemm.cpp
+  - op#/sglang/csrc/moe/grouped_gemm_cuda.cu
+  - op#/sglang/csrc/moe/grouped_gemm_mctlass_int8.cpp
+  - op#/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu
+  - op#/sglang/csrc/moe/kimi_k2_moe_fused_gate.cu
+  - op#/sglang/csrc/moe/marlin_moe_wna16/generate_kernels.py
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel.h
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku4.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku4b8.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku8b128.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku4.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku4b8.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku8b128.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/kernel_marlin.cuh
+  - op#/sglang/csrc/moe/marlin_moe_wna16/marlin_template.h
+  - op#/sglang/csrc/moe/marlin_moe_wna16/ops.cu
+  - op#/sglang/csrc/moe/moe_align_kernel.cu
+  - op#/sglang/csrc/moe/moe_fused_gate.cu
+  - op#/sglang/csrc/moe/moe_fused_gate_opt.cu
+  - op#/sglang/csrc/moe/moe_fused_w4a16.cpp
+  - op#/sglang/csrc/moe/moe_fused_w4a16_cuda.cu
+  - op#/sglang/csrc/moe/moe_sum.cu
+  - op#/sglang/csrc/moe/moe_sum_reduce.cu
+  - op#/sglang/csrc/moe/moe_topk_sigmoid_kernels.cu
+  - op#/sglang/csrc/moe/moe_topk_softmax_kernels.cu
+  - op#/sglang/csrc/moe/nvfp4_blockwise_moe.cu
+  - op#/sglang/csrc/moe/prepare_moe_input.cu
+  - op#/sglang/csrc/quantization/fp8_quantize_kernel.cu
+  - op#/sglang/csrc/quantization/gguf/dequantize.cuh
+  - op#/sglang/csrc/quantization/gguf/ggml-common.h
+  - op#/sglang/csrc/quantization/gguf/gguf_kernel.cu
+  - op#/sglang/csrc/quantization/gguf/mmq.cuh
+  - op#/sglang/csrc/quantization/gguf/mmvq.cuh
+  - op#/sglang/csrc/quantization/gguf/moe.cuh
+  - op#/sglang/csrc/quantization/gguf/moe_vec.cuh
+  - op#/sglang/csrc/quantization/gguf/vecdotq.cuh
+  - op#/sglang/csrc/quantization/int8_quant_kernels.cu
+  - op#/sglang/csrc/quantization/quantize_kernel.cu
+  - op#/sglang/csrc/sgl_diffusion/elementwise/timestep_embedding.cu
+  - op#/sglang/csrc/spatial/cuda_utils.h
+  - op#/sglang/csrc/spatial/greenctx_stream.cu
+  - op#/sglang/csrc/spatial/greenctx_stream.h
+  - op#/sglang/csrc/spatial_extension.cc
+  - op#/sglang/csrc/speculative/eagle_utils.cu
+  - op#/sglang/csrc/speculative/ngram_utils.cu
+  - op#/sglang/csrc/speculative/packbit.cu
+  - op#/sglang/csrc/speculative/speculative_sampling.cu
+  - op#/sglang/csrc/speculative/speculative_sampling.cuh
+  - op#/sglang/include/bmm.cuh
+  - op#/sglang/include/fused_mla_impl.cuh
+  - op#/sglang/include/fused_moe_gate.cuh
+  - op#/sglang/include/gemm_tn_configure.h
+  - op#/sglang/include/layernorm_utils.cuh
+  - op#/sglang/include/mma_common.cuh
+  - op#/sglang/include/rms_norm.cuh
+  - op#/sglang/include/rotary_emb.cuh
+  - op#/sglang/include/scalar_type.hpp
+  - op#/sglang/include/sgl_flash_kernel_ops.h
+  - op#/sglang/include/sgl_kernel_ops.h
+  - op#/sglang/include/sgl_kernel_torch_shim.h
+  - op#/sglang/include/top1.cuh
+  - op#/sglang/include/utils.h
+  - op#/store_kv.cu
+  - op#/vllm/activation_kernels.cu
+  - op#/vllm/async_util.cuh
+  - op#/vllm/attention/attention_dtypes.h
+  - op#/vllm/attention/attention_generic.cuh
+  - op#/vllm/attention/attention_kernels.cuh
+  - op#/vllm/attention/attention_utils.cuh
+  - op#/vllm/attention/dtype_bfloat16.cuh
+  - op#/vllm/attention/dtype_float16.cuh
+  - op#/vllm/attention/dtype_float32.cuh
+  - op#/vllm/attention/dtype_fp8.cuh
+  - op#/vllm/attention/merge_attn_states.cu
+  - op#/vllm/attention/mla/cutlass_mla_entry.cu
+  - op#/vllm/attention/mla/cutlass_mla_kernels.cu
+  - op#/vllm/attention/paged_attention_v1.cu
+  - op#/vllm/attention/paged_attention_v2.cu
+  - op#/vllm/attention/vertical_slash_index.cu
+  - op#/vllm/cache.h
+  - op#/vllm/cache_kernels.cu
+  - op#/vllm/cache_kernels_fused.cu
+  - op#/vllm/concat_mla_q.cuh
+  - op#/vllm/core/batch_invariant.hpp
+  - op#/vllm/core/exception.hpp
+  - op#/vllm/core/math.hpp
+  - op#/vllm/core/registration.h
+  - op#/vllm/core/scalar_type.hpp
+  - op#/vllm/cub_helpers.h
+  - op#/vllm/cuda_compat.h
+  - op#/vllm/cuda_utils.h
+  - op#/vllm/cuda_utils_kernels.cu
+  - op#/vllm/cuda_vec_utils.cuh
+  - op#/vllm/cuda_view.cu
+  - op#/vllm/cumem_allocator.cpp
+  - op#/vllm/cutlass_extensions/common.cpp
+  - op#/vllm/cutlass_extensions/common.hpp
+  - op#/vllm/cutlass_extensions/cute_utils.cuh
+  - op#/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_array_c3x.hpp
+  - op#/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_c2x.hpp
+  - op#/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_c3x.hpp
+  - op#/vllm/cutlass_extensions/epilogue/scaled_mm_epilogues_c2x.hpp
+  - op#/vllm/cutlass_extensions/epilogue/scaled_mm_epilogues_c3x.hpp
+  - op#/vllm/cutlass_extensions/gemm/collective/collective_builder.hpp
+  - op#/vllm/cutlass_extensions/gemm/collective/fp8_accumulation.hpp
+  - op#/vllm/cutlass_extensions/gemm/collective/sm90_mma_tma_gmma_ss_warpspecialized_fp8_blockwise_scaling.hpp
+  - op#/vllm/cutlass_extensions/gemm/dispatch_policy.hpp
+  - op#/vllm/cutlass_extensions/torch_utils.hpp
+  - op#/vllm/cutlass_extensions/vllm_collective_builder.cuh
+  - op#/vllm/cutlass_extensions/vllm_custom_types.cuh
+  - op#/vllm/cutlass_extensions/vllm_cutlass_library_extension.py
+  - op#/vllm/cutlass_extensions/vllm_numeric_conversion.cuh
+  - op#/vllm/cutlass_extensions/vllm_type_utils.cuh
+  - op#/vllm/dispatch_utils.h
+  - op#/vllm/dsv3_fused_a_gemm.cu
+  - op#/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu
+  - op#/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel_bf16.cu
+  - op#/vllm/fused_qknorm_rope_kernel.cu
+  - op#/vllm/layernorm_kernels.cu
+  - op#/vllm/layernorm_quant_kernels.cu
+  - op#/vllm/mamba/mamba_ssm/selective_scan.h
+  - op#/vllm/mamba/mamba_ssm/selective_scan_fwd.cu
+  - op#/vllm/mamba/mamba_ssm/static_switch.h
+  - op#/vllm/minimax_reduce_rms_kernel.cu
+  - op#/vllm/minimax_reduce_rms_kernel.h
+  - op#/vllm/moe/fp32_router_gemm.cu
+  - op#/vllm/moe/fp32_router_gemm_entry.cu
+  - op#/vllm/moe/grouped_topk_kernels.cu
+  - op#/vllm/moe/moeTopKFuncs.cuh
+  - op#/vllm/moe/moe_align_sum_kernels.cu
+  - op#/vllm/moe/moe_lora_align_sum_kernels.cu
+  - op#/vllm/moe/moe_ops.cpp
+  - op#/vllm/moe/moe_ops.h
+  - op#/vllm/moe/moe_permute_unpermute_op.cu
+  - op#/vllm/moe/router_gemm.cu
+  - op#/vllm/moe/topk_softmax_kernels.cu
+  - op#/vllm/moe/topk_softplus_sqrt_kernels.cu
+  - op#/vllm/moe/torch_bindings.cpp
+  - op#/vllm/ops.h
+  - op#/vllm/permute_cols.cu
+  - op#/vllm/persistent_topk.cuh
+  - op#/vllm/pos_encoding_kernels.cu
+  - op#/vllm/quantization/activation_kernels.cu
+  - op#/vllm/quantization/awq/Hgemm_nn_128x32x128_8m1n8k_awq.hpp
+  - op#/vllm/quantization/awq/awq_4bits.cuh
+  - op#/vllm/quantization/awq/dequant.cuh
+  - op#/vllm/quantization/awq/dequantize.cuh
+  - op#/vllm/quantization/awq/gemm_kernels.cu
+  - op#/vllm/quantization/awq/hgemv_nn_splitk_awq.hpp
+  - op#/vllm/quantization/awq/hgemv_selector.hpp
+  - op#/vllm/quantization/compressed_tensors/int8_quant_kernels.cu
+  - op#/vllm/quantization/cutlass_w8a8/scaled_mm_c2x.cu
+  - op#/vllm/quantization/cutlass_w8a8/scaled_mm_c2x.cuh
+  - op#/vllm/quantization/cutlass_w8a8/scaled_mm_entry.cu
+  - op#/vllm/quantization/fp4/nvfp4_quant_entry.cu
+  - op#/vllm/quantization/fp4/nvfp4_scaled_mm_entry.cu
+  - op#/vllm/quantization/fp8/common.cu
+  - op#/vllm/quantization/fp8/common.cuh
+  - op#/vllm/quantization/fp8/metax/quant_utils.cuh
+  - op#/vllm/quantization/fp8/per_token_group_quant.cu
+  - op#/vllm/quantization/fused_kernels/fused_layernorm_dynamic_per_token_quant.cu
+  - op#/vllm/quantization/fused_kernels/fused_silu_mul_block_quant.cu
+  - op#/vllm/quantization/fused_kernels/layernorm_utils.cuh
+  - op#/vllm/quantization/fused_kernels/quant_conversions.cuh
+  - op#/vllm/quantization/gguf/dequantize.cuh
+  - op#/vllm/quantization/gguf/ggml-common.h
+  - op#/vllm/quantization/gguf/gguf_kernel.cu
+  - op#/vllm/quantization/gguf/mmq.cuh
+  - op#/vllm/quantization/gguf/mmvq.cuh
+  - op#/vllm/quantization/gguf/moe.cuh
+  - op#/vllm/quantization/gguf/moe_vec.cuh
+  - op#/vllm/quantization/gguf/vecdotq.cuh
+  - op#/vllm/quantization/gptq/Hgemm_common.cuh
+  - op#/vllm/quantization/gptq/Hgemm_nn_128x32x128_8m1n8k_gptq-4bits.hpp
+  - op#/vllm/quantization/gptq/Hgemm_nn_128x32x128_8m1n8k_gptq-8bits.hpp
+  - op#/vllm/quantization/gptq/dequant.cuh
+  - op#/vllm/quantization/gptq/gptq.cuh
+  - op#/vllm/quantization/gptq/hgemm_gptq.h
+  - op#/vllm/quantization/gptq/hgemv_nn_splitk_gptq.hpp
+  - op#/vllm/quantization/gptq/hgemv_nn_splitk_gptq_int8.hpp
+  - op#/vllm/quantization/gptq/hgemv_selector.hpp
+  - op#/vllm/quantization/gptq/matrix_view.cuh
+  - op#/vllm/quantization/gptq/q_gemm.cu
+  - op#/vllm/quantization/gptq/qdq_2.cuh
+  - op#/vllm/quantization/gptq/qdq_3.cuh
+  - op#/vllm/quantization/gptq/qdq_4.cuh
+  - op#/vllm/quantization/gptq/qdq_8.cuh
+  - op#/vllm/quantization/gptq/qdq_util.cuh
+  - op#/vllm/quantization/gptq/scalar_type.hpp
+  - op#/vllm/quantization/utils.cuh
+  - op#/vllm/quantization/vectorization.cuh
+  - op#/vllm/quantization/vectorization_utils.cuh
+  - op#/vllm/sampler.cu
+  - op#/vllm/sparse/cutlass/sparse_scaled_mm_entry.cu
+  - op#/vllm/topk.cu
+  - op#/vllm/torch_bindings.cpp
+  - op#/vllm/type_convert.cuh
+  - op/fused_deepseekv4_qkv_rms_norm_rope.cu
+  - op/fused_split_qkv_gemma_rmsnorm_rope.cu
+  - op/fused_split_qkv_gemma_rmsnorm_rope_no_pack.cu
+  - op/int8_quant_kernels.cu
+  - op/lmdeploy/ops/cache.h
+  - op/lmdeploy/ops/cuda_compat.h
+  - op/lmdeploy/ops/dispatch_utils.h
+  - op/lmdeploy/ops/lm_ops.h
+  - op/lmdeploy/ops/pybind.cpp
+  - op/lmdeploy/ops/reduction_utils.cuh
+  - op/pybind.cpp
+  - op/sglang/csrc/allreduce/custom_all_reduce.hip
+  - op/sglang/csrc/allreduce/custom_all_reduce_hip.cuh
+  - op/sglang/csrc/allreduce/mscclpp_allreduce.cu
+  - op/sglang/csrc/allreduce/mscclpp_allreduce.cuh
+  - op/sglang/csrc/allreduce/quick_all_reduce.cuh
+  - op/sglang/csrc/allreduce/quick_all_reduce.h
+  - op/sglang/csrc/allreduce/quick_all_reduce_base.h
+  - op/sglang/csrc/allreduce/test_mscclpp_allreduce.cu
+  - op/sglang/csrc/attention/cutlass_mla_kernel.cu
+  - op/sglang/csrc/attention/cutlass_sm100_mla/device/sm100_mla.hpp
+  - op/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_fmha_mla_reduction.hpp
+  - op/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_fmha_mla_tma_warpspecialized.hpp
+  - op/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_mla_tile_scheduler.hpp
+  - op/sglang/csrc/attention/lightning_attention_decode_kernel.cu
+  - op/sglang/csrc/common_extension.cc
+  - op/sglang/csrc/cutlass_extensions/common.hpp
+  - op/sglang/csrc/cutlass_extensions/detail/collective/mixed_input_utils.hpp
+  - op/sglang/csrc/cutlass_extensions/epilogue/epilogue_per_row_per_col_scale.h
+  - op/sglang/csrc/cutlass_extensions/gemm/collective/collective_builder_mixed_input.hpp
+  - op/sglang/csrc/cutlass_extensions/gemm/collective/collective_mma_array_mixed_input.hpp
+  - op/sglang/csrc/cutlass_extensions/gemm/collective/sm90_mma_array_tma_gmma_rs_warpspecialized_mixed_input_.hpp
+  - op/sglang/csrc/cutlass_extensions/gemm/cutlass_gemm_caller.cuh
+  - op/sglang/csrc/cutlass_extensions/gemm/dispatch_policy.hpp
+  - op/sglang/csrc/cutlass_extensions/gemm/fp8_blockwise_gemm_sm90_dispatch.cuh
+  - op/sglang/csrc/cutlass_extensions/gemm/gemm_universal_base_compat.h
+  - op/sglang/csrc/cutlass_extensions/gemm/gemm_with_epilogue_visitor.h
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x.cu
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm75_dispatch.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm80_dispatch.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm89_fp8_dispatch.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm89_int8_dispatch.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm100.cu
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm120.cu
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm90.cu
+  - op/sglang/csrc/dispatch_utils.h
+  - op/sglang/csrc/elementwise/cast.cu
+  - op/sglang/csrc/elementwise/copy.cu
+  - op/sglang/csrc/elementwise/fused_add_rms_norm_kernel.cu
+  - op/sglang/csrc/elementwise/fused_layernorm_dynamic_per_group_quant.cu
+  - op/sglang/csrc/elementwise/topk.cu
+  - op/sglang/csrc/elementwise/utils.cuh
+  - op/sglang/csrc/flash_extension.cc
+  - op/sglang/csrc/flashmla_extension.cc
+  - op/sglang/csrc/gemm/bmm_fp8.cu
+  - op/sglang/csrc/gemm/dsv3_fused_a_gemm.cu
+  - op/sglang/csrc/gemm/dsv3_router_gemm_bf16_out.cu
+  - op/sglang/csrc/gemm/dsv3_router_gemm_entry.cu
+  - op/sglang/csrc/gemm/dsv3_router_gemm_float_out.cu
+  - op/sglang/csrc/gemm/fp8_blockwise_gemm_kernel.cu
+  - op/sglang/csrc/gemm/fp8_gemm_kernel.cu
+  - op/sglang/csrc/gemm/gptq/compat.cuh
+  - op/sglang/csrc/gemm/gptq/gptq_kernel.cu
+  - op/sglang/csrc/gemm/gptq/matrix_view.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_2.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_3.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_4.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_8.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_util.cuh
+  - op/sglang/csrc/gemm/int8_gemm_kernel.cu
+  - op/sglang/csrc/gemm/marlin/awq_marlin_repack.cu
+  - op/sglang/csrc/gemm/marlin/dequant.h
+  - op/sglang/csrc/gemm/marlin/gptq_marlin.cu
+  - op/sglang/csrc/gemm/marlin/gptq_marlin_repack.cu
+  - op/sglang/csrc/gemm/marlin/kernel.h
+  - op/sglang/csrc/gemm/marlin/marlin.cuh
+  - op/sglang/csrc/gemm/marlin/marlin_dtypes.cuh
+  - op/sglang/csrc/gemm/marlin/marlin_template.h
+  - op/sglang/csrc/gemm/math.hpp
+  - op/sglang/csrc/gemm/nvfp4_expert_quant.cu
+  - op/sglang/csrc/gemm/nvfp4_quant.cuh
+  - op/sglang/csrc/gemm/nvfp4_quant_entry.cu
+  - op/sglang/csrc/gemm/nvfp4_quant_kernels.cu
+  - op/sglang/csrc/gemm/nvfp4_scaled_mm_entry.cu
+  - op/sglang/csrc/gemm/nvfp4_scaled_mm_kernels.cu
+  - op/sglang/csrc/gemm/per_tensor_quant_fp8.cu
+  - op/sglang/csrc/gemm/per_token_group_quant_8bit.cu
+  - op/sglang/csrc/gemm/per_token_group_quant_8bit_v2.cu
+  - op/sglang/csrc/gemm/per_token_quant_fp8.cu
+  - op/sglang/csrc/gemm/qserve_w4a8_per_chn_gemm.cu
+  - op/sglang/csrc/gemm/qserve_w4a8_per_group_gemm.cu
+  - op/sglang/csrc/mamba/causal_conv1d.h
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/scaled_mm_entry.cu
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_get_group_starts.cuh
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_grouped_mm_c3x.cu
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_grouped_mm_c3x.cuh
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_moe_data.cu
+  - op/sglang/csrc/moe/cutlass_moe_helper.cu
+  - op/sglang/csrc/moe/grouped_gemm.cpp
+  - op/sglang/csrc/moe/grouped_gemm_mctlass_int8.cpp
+  - op/sglang/csrc/moe/marlin_moe_wna16/generate_kernels.py
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel.h
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku4.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku4b8.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku8b128.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku4.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku4b8.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku8b128.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_marlin.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/marlin_template.h
+  - op/sglang/csrc/moe/marlin_moe_wna16/ops.cu
+  - op/sglang/csrc/moe/moe_fused_gate_opt.cu
+  - op/sglang/csrc/moe/moe_fused_w4a16.cpp
+  - op/sglang/csrc/moe/moe_sum_reduce.cu
+  - op/sglang/csrc/moe/moe_topk_sigmoid_kernels.cu
+  - op/sglang/csrc/moe/nvfp4_blockwise_moe.cu
+  - op/sglang/csrc/quantization/gguf/dequantize.cuh
+  - op/sglang/csrc/quantization/gguf/ggml-common.h
+  - op/sglang/csrc/quantization/gguf/gguf_kernel.cu
+  - op/sglang/csrc/quantization/gguf/mmq.cuh
+  - op/sglang/csrc/quantization/gguf/mmvq.cuh
+  - op/sglang/csrc/quantization/gguf/moe.cuh
+  - op/sglang/csrc/quantization/gguf/moe_vec.cuh
+  - op/sglang/csrc/quantization/gguf/vecdotq.cuh
+  - op/sglang/csrc/quantization/int8_quant_kernels.cu
+  - op/sglang/csrc/spatial/cuda_utils.h
+  - op/sglang/csrc/spatial/greenctx_stream.h
+  - op/sglang/csrc/spatial_extension.cc
+  - op/sglang/csrc/speculative/speculative_sampling.cuh
+  - op/sglang/include/fused_moe_gate.cuh
+  - op/sglang/include/gemm_tn_configure.h
+  - op/sglang/include/layernorm_utils.cuh
+  - op/sglang/include/mma_common.cuh
+  - op/sglang/include/rms_norm.cuh
+  - op/sglang/include/rotary_emb.cuh
+  - op/sglang/include/scalar_type.hpp
+  - op/sglang/include/sgl_flash_kernel_ops.h
+  - op/sglang/include/sgl_kernel_ops.h
+  - op/sglang/include/sgl_kernel_torch_shim.h
+  - op/sglang/include/top1.cuh
+  - op/sglang/include/utils.h
+  - op/vllm/attention/attention_kernels.cuh
+  - op/vllm/attention/merge_attn_states.cu
+  - op/vllm/attention/vertical_slash_index.cu
+  - op/vllm/cache.h
+  - op/vllm/cache_kernels.cu
+  - op/vllm/cache_kernels_fused.cu
+  - op/vllm/core/batch_invariant.hpp
+  - op/vllm/fp32_router_gemm.cu
+  - op/vllm/fp32_router_gemm_entry.cu
+  - op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu
+  - op/vllm/fused_unpack.cu
+  - op/vllm/layernorm_kernels.cu
+  - op/vllm/layernorm_quant_kernels.cu
+  - op/vllm/mamba/mamba_ssm/selective_scan.h
+  - op/vllm/minimax_reduce_rms_kernel.cu
+  - op/vllm/moe/fp32_router_gemm.cu
+  - op/vllm/moe/fp32_router_gemm_entry.cu
+  - op/vllm/moe/moe_align_sum_kernels.cu
+  - op/vllm/moe/moe_ops.h
+  - op/vllm/moe/router_gemm.cu
+  - op/vllm/moe/topk_softplus_sqrt_kernels.cu
+  - op/vllm/moe/torch_bindings.cpp
+  - op/vllm/ops.h
+  - op/vllm/persistent_topk.cuh
+  - op/vllm/pos_encoding_kernels.cu
+  - op/vllm/quantization/activation_kernels.cu
+  - op/vllm/quantization/fp8/common.cu
+  - op/vllm/quantization/fp8/common.cuh
+  - op/vllm/quantization/fp8/metax/quant_utils.cuh
+  - op/vllm/quantization/fp8/per_token_group_quant.cu
+  - op/vllm/quantization/fused_kernels/fused_silu_mul_block_quant.cu
+  - op/vllm/quantization/fused_kernels/quant_conversions.cuh
+  - op/vllm/quantization/w8a8/fp8/common.cu
+  - op/vllm/quantization/w8a8/fp8/common.cuh
+  - op/vllm/quantization/w8a8/fp8/metax/quant_utils.cuh
+  - op/vllm/quantization/w8a8/fp8/per_token_group_quant.cu
+  - op/vllm/quantization/w8a8/int8/per_token_group_quant.cu
+  - op/vllm/quantization/w8a8/per_token_group_quant_8bit.h
+  - op/vllm/spinloop.cpp
+  - op/vllm/topk.cu
+  - op/vllm/torch_bindings.cpp
+  - setup.py
+  - unit_test/benchmark_fp32_router_gemm.py
+  - unit_test/test_fp32_router_gemm.py
+  - unit_test/test_fused_mla_absorb_rope.py
+  - unit_test/test_fused_unpack.py
+  - unit_test/test_persistent_topk.py
+  - unit_test/test_rms_norm_dynamic_per_group_quant.py
+  - unit_test/test_rms_norm_dynamic_per_group_quant_shape_check.py
+  - unit_test/test_sgl_triton_kernel_fused_moe.py
+  - unit_test/test_silu_mul_dq_mask_v4.py
+  - unit_test/test_split_gemma_rmsnorm_rope_no_pack.py
+  file_count: 562
+  notes: 381 added paths include a 361-file stale duplicate tree (op#); real changes are directory moves plus a few new kernels. Do not read the duplicate as new code. Removes the registered router_gemm_bf16_fp32
+    op and op/vllm/moe/router_gemm.cu; old callers break.
+- sha: d664aeb3731eb19b5496c2ca270716d7660cb262
+  title: bugfix for fused_mla_absorb_rotary_emb op acc err
+  date: '2026-06-29T18:57:55+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - op/sglang/csrc/elementwise/fused_rotary_emb.cu
+  - op/sglang/include/fused_mla_impl.cuh
+  - setup.py
+  - unit_test/test_fused_mla_absorb_rope.py
+  - unit_test/test_fused_mla_absorb_rope_glm.py
+  file_count: 5
+- sha: d63f1b4d27c554eb8bbfc0774cec2d7643bd55d0
+  title: Update fused_mla_impl.cuh fix for fused_mla_absorb_rotary_emb acc err
+  date: '2026-06-29T11:57:26+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - op/sglang/include/fused_mla_impl.cuh
+  file_count: 1
+- sha: 7b0dd6e0e02b26096a9ae885f4e2817b73c18f7d
+  title: fix fp32_router_gemm
+  date: '2026-06-16T16:51:24+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - CMakeLists.txt
+  - op/vllm/moe/torch_bindings.cpp
+  - op/vllm/ops.h
+  - op/vllm/torch_bindings.cpp
+  - unit_test/test_fp32_router_gemm.py
+  file_count: 5
+- sha: 3fbf94c69db864cd9a49528bb6810bf580971c0b
+  title: Add per_token_group_fp8_quant
+  date: '2026-06-15T17:34:27+08:00'
+  decision: include
+  reason: 'kernel-related: new-kernel'
+  classification:
+  - new-kernel
+  files:
+  - CMakeLists.txt
+  - op/vllm/ops.h
+  - op/vllm/quantization/fp8/per_token_group_quant.cu
+  - op/vllm/torch_bindings.cpp
+  - unit_test/test_per_token_group_fp8_quant.py
+  file_count: 5
+- sha: 33da5d2e5c81339cccf69b4f506aa699b16bf47b
+  title: Add fp32_router_gemm
+  date: '2026-06-12T15:55:30+08:00'
+  decision: include
+  reason: 'kernel-related: new-kernel'
+  classification:
+  - new-kernel
+  files:
+  - CMakeLists.txt
+  - op/vllm/moe/fp32_router_gemm.cu
+  - op/vllm/moe/fp32_router_gemm_entry.cu
+  - op/vllm/moe/moe_ops.h
+  - op/vllm/moe/torch_bindings.cpp
+  file_count: 5
+- sha: b85bcec31147fc201cb9d3d1b765661e2baacec2
+  title: support sglang0.5.12
+  date: '2026-06-09T15:11:07+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - README.md
+  - op/sglang/csrc/elementwise/copy.cu
+  - setup.py
+  file_count: 3
+- sha: ffedb5c11a1c02bba94de41cc61cdc20200c3999
+  title: bugfix for kernel trap topk op
+  date: '2026-06-11T11:06:33+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - op/sglang/csrc/elementwise/topk.cu
+  file_count: 1
+- sha: 74deb608248c3b72f8070a4f1713b41f30be373e
+  title: MC3-11071 fast_topk_transformer_fused算子优化
+  date: '2026-06-05T16:15:56+08:00'
+  decision: include
+  reason: 'top-k optimization that introduced the float4 fast path; its unaligned
+    load crashed until ffedb5c11a1c. Human-reviewed override of the
+    subject-only classifier.'
+  classification:
+  - kernel-optimization
+  files:
+  - op/sglang/csrc/elementwise/topk.cu
+  - unit_test/test_topk.py
+  file_count: 2
+- sha: 710660c8397eb8a97ec277a4b735442e6c4a3000
+  title: feature for fused_silu_mul_dq_nomask_quant_nopack op
+  date: '2026-06-02T15:57:13+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - op/sglang/csrc/common_extension.cc
+  - op/sglang/csrc/quantization/int8_quant_kernels.cu
+  - op/sglang/include/sgl_kernel_ops.h
+  - unit_test/test_fused_silu_mul_dq_nomask_quant_nopack.py
+  file_count: 4
+- sha: 7b6563d146bca7124ef9ab887cf995ed215b6a8d
+  title: sync dev
+  date: '2026-05-29T02:06:54+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - CLAUDE.md
+  - CMakeLists.txt
+  - README.md
+  - Skills/mxbench_op_test/references/mcoplib_ops.md
+  - Skills/mxbench_op_test/skill.md
+  - Skills/optimized-cuda-kernels/SKILL.md
+  - Skills/optimized-cuda-kernels/references/c500-optimization-guide.md
+  - Skills/optimized-cuda-kernels/references/c600-optimization-guide.md
+  - cmake/utils.cmake
+  - common/mcoplib_ops_params_dump.hpp
+  - common/mcoplib_ops_params_info.hpp
+  - env.sh
+  file_count: 127
+- sha: 35dbf3dde92468bbdb90bba24ce84b5574f75a9d
+  title: update code
+  date: '2026-05-21T21:22:16+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - CMakeLists.txt
+  - LICENSE
+  - README.md
+  - env.sh
+  - include/fused_deepseekv4_qkv_rms_norm_rope.h
+  - include/fused_split_gemma_rmsnorm_rope.h
+  - kernel/dispatch_utils.h
+  - op/all_reduce.cu
+  - op/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op/fused_bias_dropout.cu
+  - op/fused_bias_gelu.cu
+  - op/fused_bias_swiglu.cu
+  file_count: 40
+- sha: 973306e9da5f4e81f098bb519e1aa55ccfeb1d7c
+  title: sync dev
+  date: '2026-05-11T16:17:16+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - CMakeLists.txt
+  - README.md
+  - include/fused_add_gemma_rmsnorm_per_token_quant_padding_output.h
+  - include/fused_add_layernorm_per_token_quant_padding_output.h
+  - include/fused_softplus_sqrt.h
+  - include/int8_quant_kernel.h
+  - mcoplib/custom_ops.py
+  - mcoplib/triton_fused_moe.py
+  - op/fused_add_gemma_rmsnorm_per_token_quant_padding_output.cu
+  - op/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op/fused_softplus_sqrt.cu
+  - op/int8_quant_kernels.cu
+  file_count: 46
+- sha: d5c774e715614c2fb0dd58fd06ed27e53503e1d2
+  title: update dump
+  date: '2026-04-30T10:07:01+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - op/glm_attention_prepare.cu
+  - op/int8_quant_kernels.cu
+  - op/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu
+  - op/sglang/csrc/quantization/fp8_quantize_kernel.cu
+  - op/sglang/csrc/spatial/greenctx_stream.cu
+  - op/vllm/cache_kernels.cu
+  - op/vllm/dsv3_fused_a_gemm.cu
+  - op/vllm/moe/moe_permute_unpermute_op.cu
+  - op/vllm/moe/router_gemm.cu
+  - op/vllm/sampler.cu
+  - op/vllm/topk.cu
+  file_count: 11
+- sha: 6a51813de054578b446d6385b893d706111fa114
+  title: add dump
+  date: '2026-04-27T14:51:45+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - common/mcoplib_ops_params_dump.hpp
+  - common/mcoplib_ops_params_info.hpp
+  - op/cv/csrc/arithm.cu
+  - op/cv/csrc/calsum.cu
+  - op/cv/csrc/countNozero.cu
+  - op/cv/csrc/meanstdev.cu
+  - op/cv/csrc/postprocess.cu
+  - op/cv/csrc/preprocess.cu
+  - op/cv/csrc/split.cu
+  - op/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op/fused_bias_dropout.cu
+  - op/fused_bias_gelu.cu
+  file_count: 107
+- sha: ee45feb45fa8b310399050902fb548f92de4187c
+  title: update topk_softmax optimize
+  date: '2026-04-22T17:48:58+08:00'
+  decision: include
+  reason: 'kernel-related: kernel-optimization'
+  classification:
+  - kernel-optimization
+  files:
+  - op/vllm/moe/topk_softmax_kernels.cu
+  file_count: 1
+- sha: 1418c45aca89b15dfd032230f046ec5458cd33ed
+  title: sync code
+  date: '2026-04-20T16:20:59+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - README.md
+  - benchmark/mcoplib_mxbenchmark_ops.py
+  - include/int8_quant_kernel.h
+  - kernel/dispatch_utils.h
+  - kernel/rms_norm_vllm.cuh
+  - mcoplib/custom_ops.py
+  - mcoplib/triton_fused_moe.py
+  - op/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op/fused_rms_norm_dq.cu
+  - op/int8_quant_kernels.cu
+  - op/pybind.cpp
+  - op/rms_norm_dynamic_per_token_quant.cu
+  file_count: 44
+- sha: aa96ed8e0f231bd9de202d8f19fa31b3a3fd2156
+  title: remove scaled_fp4_quant for vllm
+  date: '2026-03-26T10:44:00+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - op/vllm/ops.h
+  - op/vllm/quantization/fp4/nvfp4_quant_entry.cu
+  - op/vllm/torch_bindings.cpp
+  file_count: 3
+- sha: c6715bce5ed1f4fcb5fcf9c2bb4afe9ea3da4ea7
+  title: Sync code
+  date: '2026-03-19T17:31:57+08:00'
+  decision: defer
+  reason: 'kernel source changed but only classified as: build-compiler; retained in ledger'
+  classification:
+  - build-compiler
+  files:
+  - .gitignore
+  - CMakeLists.txt
+  - MANIFEST.in
+  - README.md
+  - README_CN.md
+  - Skills/optimized-cuda-kernels/references/c500-optimization-guide.md
+  - include/int8_quant_kernel.h
+  - mcoplib/triton_fused_moe.py
+  - mxbench/python/.gitignore
+  - mxbench/python/build/_deps/fmt-src/.clang-format
+  - mxbench/python/build/_deps/fmt-src/.github/dependabot.yml
+  - mxbench/python/build/_deps/fmt-src/.github/issue_template.md
+  file_count: 173
+- sha: 0da372e27ce21eab89ec9024d4584f4cf3071ef9
+  title: Sync code
+  date: '2026-03-16T14:12:42+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - .gitignore
+  - CMakeLists.txt
+  - MANIFEST.in
+  - README.md
+  - README_CN.md
+  - benchmark/__init__.py
+  - benchmark/build_env.sh
+  - benchmark/mcoplib_mxbenchmark_ops.py
+  - benchmark/mxbench_acc/fused_bias_dropout.py
+  - benchmark/mxbench_acc/silu_and_mul.py
+  - benchmark/native_test/fused_bias_dropout.py
+  - benchmark/native_test/silu_and_mul.py
+  file_count: 54
+- sha: 26e631ae76b7a504d1100a680ada960b2b5024c0
+  title: revert code
+  date: '2026-03-06T10:22:26+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - common/mcoplib_ops_params_dump.hpp
+  - common/mcoplib_ops_params_info.hpp
+  - op/cv/csrc/postprocess.cu
+  - op/cv/csrc/preprocess.cu
+  - op/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op/fused_bias_dropout.cu
+  - op/fused_bias_gelu.cu
+  - op/fused_bias_swiglu.cu
+  - op/fused_repeat_kv.cu
+  - op/fused_rms_norm_dq.cu
+  - op/fused_rope.cu
+  - op/gptq_marlin.cu
+  file_count: 101
+- sha: f72232346b58f1ea6d9afa6b106c8d705f96ea4c
+  title: del duplicate code
+  date: '2026-02-09T09:28:39+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - op/all_reduce.cu
+  file_count: 1
+- sha: e88184bdd9a429749c7358f4347e91521174af33
+  title: add op dump support
+  date: '2026-02-06T16:18:42+08:00'
+  decision: include
+  reason: 'debug instrumentation: op dump support; not a new kernel'
+  classification:
+  - refactor
+  files:
+  - common/mcoplib_ops_params_dump.hpp
+  - common/mcoplib_ops_params_info.hpp
+  - op/all_reduce.cu
+  - op/cv/csrc/postprocess.cu
+  - op/cv/csrc/preprocess.cu
+  - op/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op/fused_bias_dropout.cu
+  - op/fused_bias_gelu.cu
+  - op/fused_bias_swiglu.cu
+  - op/fused_repeat_kv.cu
+  - op/fused_rms_norm_dq.cu
+  - op/fused_rope.cu
+  - op/gptq_marlin.cu
+  - op/int8_quant_kernels.cu
+  - op/lmdeploy/ops/attention/attention_kernels.cu
+  - op/lmdeploy/ops/cache_kernels.cu
+  - op/lmdeploy/ops/pos_encoding_kernels.cu
+  - op/moe_fused_gate_opt.cu
+  - op/moe_gather.cu
+  - op/moe_scatter_dynamic_quant.cu
+  - op/moe_softmax_topk.cu
+  - op/moe_swiglu_dq.cu
+  - op/recv_from_attention_node_post_process.cu
+  - op/rms_norm_dynamic_per_token_quant.cu
+  - op/rope_train.cu
+  - op/rotary_embedding.cu
+  - op/scale_dynamic_quant.cu
+  - op/send_to_attention_node_pre_process.cu
+  - op/sglang/csrc/allreduce/custom_all_reduce.cu
+  - op/sglang/csrc/allreduce/custom_all_reduce.cuh
+  - op/sglang/csrc/allreduce/quick_all_reduce.cu
+  - op/sglang/csrc/attention/cascade.cu
+  - op/sglang/csrc/attention/fused_mla.cu
+  - op/sglang/csrc/attention/merge_attn_states.cu
+  - op/sglang/csrc/attention/vertical_slash_index.cu
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_entry.cu
+  - op/sglang/csrc/elementwise/activation.cu
+  - op/sglang/csrc/elementwise/concat_mla.cu
+  - op/sglang/csrc/elementwise/copy.cu
+  - op/sglang/csrc/elementwise/fused_add_rms_norm_kernel.cu
+  - op/sglang/csrc/elementwise/fused_layernorm_dynamic_per_token_quant_custom.cu
+  - op/sglang/csrc/elementwise/fused_rotary_emb.cu
+  - op/sglang/csrc/elementwise/pos_enc.cu
+  - op/sglang/csrc/elementwise/rope.cu
+  - op/sglang/csrc/elementwise/topk.cu
+  - op/sglang/csrc/gemm/awq_kernel.cu
+  - op/sglang/csrc/grammar/apply_token_bitmask_inplace_cuda.cu
+  - op/sglang/csrc/kvcacheio/transfer.cu
+  - op/sglang/csrc/mamba/causal_conv1d.cu
+  - op/sglang/csrc/memory/store.cu
+  - op/sglang/csrc/memory/weak_ref_tensor.cpp
+  - op/sglang/csrc/moe/cutlass_moe/scaled_mm_c2x.cu
+  - op/sglang/csrc/moe/grouped_gemm_cuda.cu
+  - op/sglang/csrc/moe/kimi_k2_moe_fused_gate.cu
+  - op/sglang/csrc/moe/moe_align_kernel.cu
+  - op/sglang/csrc/moe/moe_fused_gate.cu
+  - op/sglang/csrc/moe/moe_fused_gate_opt.cu
+  - op/sglang/csrc/moe/moe_fused_w4a16_cuda.cu
+  - op/sglang/csrc/moe/moe_sum.cu
+  - op/sglang/csrc/moe/moe_sum_reduce.cu
+  - op/sglang/csrc/moe/moe_topk_sigmoid_kernels.cu
+  - op/sglang/csrc/moe/moe_topk_softmax_kernels.cu
+  - op/sglang/csrc/moe/prepare_moe_input.cu
+  - op/sglang/csrc/quantization/int8_quant_kernels.cu
+  - op/sglang/csrc/quantization/quantize_kernel.cu
+  - op/sglang/csrc/sgl_diffusion/elementwise/timestep_embedding.cu
+  - op/sglang/csrc/speculative/eagle_utils.cu
+  - op/sglang/csrc/speculative/ngram_utils.cu
+  - op/sglang/csrc/speculative/packbit.cu
+  - op/sglang/csrc/speculative/speculative_sampling.cu
+  - op/store_kv.cu
+  - op/vllm/activation_kernels.cu
+  - op/vllm/attention/merge_attn_states.cu
+  - op/vllm/attention/mla/cutlass_mla_entry.cu
+  - op/vllm/attention/paged_attention_v1.cu
+  - op/vllm/attention/paged_attention_v2.cu
+  - op/vllm/attention/vertical_slash_index.cu
+  - op/vllm/cache_kernels.cu
+  - op/vllm/cache_kernels_fused.cu
+  - op/vllm/cuda_utils_kernels.cu
+  - op/vllm/cuda_view.cu
+  - op/vllm/fused_qknorm_rope_kernel.cu
+  - op/vllm/layernorm_kernels.cu
+  - op/vllm/layernorm_quant_kernels.cu
+  - op/vllm/mamba/mamba_ssm/selective_scan_fwd.cu
+  - op/vllm/moe/grouped_topk_kernels.cu
+  - op/vllm/moe/moe_align_sum_kernels.cu
+  - op/vllm/moe/moe_lora_align_sum_kernels.cu
+  - op/vllm/moe/moe_permute_unpermute_op.cu
+  - op/vllm/moe/topk_softmax_kernels.cu
+  - op/vllm/ops.h
+  - op/vllm/pos_encoding_kernels.cu
+  - op/vllm/quantization/activation_kernels.cu
+  - op/vllm/quantization/awq/gemm_kernels.cu
+  - op/vllm/quantization/compressed_tensors/int8_quant_kernels.cu
+  - op/vllm/quantization/cutlass_w8a8/scaled_mm_entry.cu
+  - op/vllm/quantization/fp4/nvfp4_quant_entry.cu
+  - op/vllm/quantization/fp4/nvfp4_scaled_mm_entry.cu
+  - op/vllm/quantization/fp8/common.cu
+  - op/vllm/quantization/fused_kernels/fused_layernorm_dynamic_per_token_quant.cu
+  - op/vllm/quantization/gptq/q_gemm.cu
+  - op/vllm/sampler.cu
+  file_count: 102
+  notes: Debug instrumentation (op dump support); no new kernel and no new op binding.
+- sha: 83f2615f807585e9952e504abe18d169bf31acee
+  title: build err
+  date: '2026-02-02T14:51:37+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - op/vllm/cache_kernels_fused.cu
+  file_count: 1
+- sha: 8aada6c7bfcc4b2348f60d6fcbd171845797c17f
+  title: bugfix for glm moe acc error
+  date: '2026-01-30T17:12:49+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - kernel/fused_moe_gate.cuh
+  - op/moe_fused_gate_opt.cu
+  file_count: 2
+- sha: f03ec0122fa7b5b5a604ffeeeaa7836d5901442d
+  title: bigfix for gptq_gemm acc error
+  date: '2026-01-29T13:29:09+08:00'
+  decision: include
+  reason: 'GPTQ split-K initialization and zero-point accuracy fix; later
+    superseded by 39511c53. Human-reviewed override of the subject-only
+    classifier.'
+  classification:
+  - correctness-fix
+  files:
+  - op/vllm/ops.h
+  - op/vllm/quantization/gptq/compat.cuh
+  - op/vllm/quantization/gptq/q_gemm.cu
+  - op/vllm/torch_bindings.cpp
+  - unit_test/test_fused_moe_gate_opt_acc.py
+  file_count: 5
+- sha: 540b4c252eba42c7375c10a31564633d14dae05f
+  title: feature for op input params trace and dump
+  date: '2026-01-27T14:26:40+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - CMakeLists.txt
+  - common/mcoplib_ops_params_dump.hpp
+  - common/mcoplib_ops_params_info.hpp
+  - op/all_reduce.cu
+  - op/fused_moe_gate_deepseek.cu
+  file_count: 5
+- sha: 6bc236b5d939cfbca6dc09fde4f26426ded8e822
+  title: fix for build fail
+  date: '2026-01-26T15:36:19+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - op/vllm/cache_kernels_fused.cu
+  file_count: 1
+- sha: 91f6bfb1219cd1694b68d16484659ccd7c0e7eb5
+  title: support vllm 0.14.0
+  date: '2026-01-23T18:03:59+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - CMakeLists.txt
+  - README.md
+  - include/fuse_moe_gate_opt.h
+  - include/fused_moe_gate_opt.h
+  - op/pybind.cpp
+  - op/vllm/activation_kernels.cu
+  - op/vllm/cache.h
+  - op/vllm/cache_kernels.cu
+  - op/vllm/cache_kernels_fused.cu
+  - op/vllm/cumem_allocator.cpp
+  - op/vllm/fused_qknorm_rope_kernel.cu
+  - op/vllm/mamba/mamba_ssm/selective_scan.h
+  file_count: 24
+- sha: 1cce3bc4e1d75970d46c7f02df2bcb58cb715384
+  title: feature for sglang051 ep128 support glm4.7
+  date: '2026-01-22T09:57:24+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - .gitignore
+  - CMakeLists.txt
+  - include/fuse_moe_gate_opt.h
+  - kernel/fused_moe_gate.cuh
+  - op/moe_fused_gate_opt.cu
+  - op/pybind.cpp
+  - unit_test/test_fused_moe_gate_opt.py
+  - unit_test/test_fused_moe_gate_opt_acc.py
+  file_count: 8
+- sha: 99e0bb904a4141057ec1fb1993d97a741f94f6a7
+  title: support sglang 0.5.7
+  date: '2026-01-09T15:11:11+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - CMakeLists.txt
+  - README.md
+  - README_CN.md
+  - op/sglang/csrc/common_extension.cc
+  - op/sglang/csrc/elementwise/pos_enc.cu
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_grouped_mm_c3x.cu
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_moe_data.cu
+  - op/sglang/csrc/moe/fused_qknorm_rope_kernel.cu
+  - op/sglang/csrc/moe/kimi_k2_moe_fused_gate.cu
+  - op/sglang/csrc/moe/moe_topk_softmax_kernels.cu
+  - op/sglang/csrc/quantization/gguf/gguf_kernel.cu
+  - op/sglang/csrc/sgl_diffusion/elementwise/timestep_embedding.cu
+  file_count: 14
+- sha: bb5fab97837e0c5893ce3f48335588d67dae6e64
+  title: bugfix for infer qwen3 model acc anormly and rms_norm  support uncontinguous input
+  date: '2026-01-14T15:22:19+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - op/vllm/core/batch_invariant.hpp
+  - op/vllm/layernorm_kernels.cu
+  file_count: 2
+- sha: 2bc951e812603f89839b6063b37456bf2f7e4aa2
+  title: support vllm 0.13.0
+  date: '2026-01-06T13:09:56+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - .gitignore
+  - CMakeLists.txt
+  - README.md
+  - include/fused_moe_gate_deepseek.h
+  - kernel/fused_moe_gate_deepseek.cuh
+  - kernel/gptq_marlin.cuh
+  - kernel/utils.cuh
+  - mcoplib/__init__.py
+  - mcoplib/fused_mla.py
+  - mcoplib/triton_fused_moe.py
+  - mcoplib/triton_utils/__init__.py
+  - mcoplib/triton_utils/importing.py
+  file_count: 38
+- sha: b239d1ad3bcd373826ff8d469b8b388230497157
+  title: fixfor lora moe model error
+  date: '2025-12-26T15:56:35+08:00'
+  decision: include
+  reason: 'kernel-related: correctness-fix'
+  classification:
+  - correctness-fix
+  files:
+  - op/vllm/moe/moe_lora_align_sum_kernels.cu
+  file_count: 1
+- sha: 2c1786829cdbfddc9ad58d4113b3df6e9f41b763
+  title: suport deepseek v3.2 indexer op kernels
+  date: '2025-12-26T10:17:30+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - README.md
+  - op/vllm/torch_bindings.cpp
+  file_count: 2
+- sha: c41be95f5d9589be90cb172d962337b22aa88af5
+  title: feature for vllm0.12.0
+  date: '2025-12-24T18:10:37+08:00'
+  decision: include
+  reason: 'kernel-related: vLLM 0.12.0 API sync with a cache-op signature break'
+  classification:
+  - upstream-sync
+  files:
+  - CMakeLists.txt
+  - op/vllm/activation_kernels.cu
+  - op/vllm/attention/attention_dtypes.h
+  - op/vllm/attention/attention_generic.cuh
+  - op/vllm/attention/attention_kernels.cuh
+  - op/vllm/attention/attention_utils.cuh
+  - op/vllm/attention/dtype_bfloat16.cuh
+  - op/vllm/attention/dtype_float16.cuh
+  - op/vllm/attention/dtype_float32.cuh
+  - op/vllm/attention/dtype_fp8.cuh
+  - op/vllm/attention/merge_attn_states.cu
+  - op/vllm/attention/mla/cutlass_mla_entry.cu
+  - op/vllm/attention/mla/cutlass_mla_kernels.cu
+  - op/vllm/attention/paged_attention_v1.cu
+  - op/vllm/attention/paged_attention_v2.cu
+  - op/vllm/attention/vertical_slash_index.cu
+  - op/vllm/cache.h
+  - op/vllm/cache_kernels.cu
+  - op/vllm/core/exception.hpp
+  - op/vllm/core/math.hpp
+  - op/vllm/core/registration.h
+  - op/vllm/core/scalar_type.hpp
+  - op/vllm/cub_helpers.h
+  - op/vllm/cuda_compat.h
+  - op/vllm/cuda_utils.h
+  - op/vllm/cuda_utils_kernels.cu
+  - op/vllm/cuda_view.cu
+  - op/vllm/cumem_allocator.cpp
+  - op/vllm/cutlass_extensions/common.cpp
+  - op/vllm/cutlass_extensions/common.hpp
+  - op/vllm/cutlass_extensions/cute_utils.cuh
+  - op/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_array_c3x.hpp
+  - op/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_c2x.hpp
+  - op/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_c3x.hpp
+  - op/vllm/cutlass_extensions/epilogue/scaled_mm_epilogues_c2x.hpp
+  - op/vllm/cutlass_extensions/epilogue/scaled_mm_epilogues_c3x.hpp
+  - op/vllm/cutlass_extensions/gemm/collective/collective_builder.hpp
+  - op/vllm/cutlass_extensions/gemm/collective/fp8_accumulation.hpp
+  - op/vllm/cutlass_extensions/gemm/collective/sm90_mma_tma_gmma_ss_warpspecialized_fp8_blockwise_scaling.hpp
+  - op/vllm/cutlass_extensions/gemm/dispatch_policy.hpp
+  - op/vllm/cutlass_extensions/torch_utils.hpp
+  - op/vllm/cutlass_extensions/vllm_collective_builder.cuh
+  - op/vllm/cutlass_extensions/vllm_custom_types.cuh
+  - op/vllm/cutlass_extensions/vllm_cutlass_library_extension.py
+  - op/vllm/cutlass_extensions/vllm_numeric_conversion.cuh
+  - op/vllm/cutlass_extensions/vllm_type_utils.cuh
+  - op/vllm/dispatch_utils.h
+  - op/vllm/fused_qknorm_rope_kernel.cu
+  - op/vllm/layernorm_kernels.cu
+  - op/vllm/layernorm_quant_kernels.cu
+  - op/vllm/mamba/mamba_ssm/selective_scan.h
+  - op/vllm/mamba/mamba_ssm/selective_scan_fwd.cu
+  - op/vllm/mamba/mamba_ssm/static_switch.h
+  - op/vllm/moe/moe_align_sum_kernels.cu
+  - op/vllm/moe/moe_lora_align_sum_kernels.cu
+  - op/vllm/moe/moe_ops.cpp
+  - op/vllm/moe/moe_ops.h
+  - op/vllm/moe/moe_permute_unpermute_op.cu
+  - op/vllm/moe/topk_softmax_kernels.cu
+  - op/vllm/moe/torch_bindings.cpp
+  - op/vllm/ops.h
+  - op/vllm/permute_cols.cu
+  - op/vllm/pos_encoding_kernels.cu
+  - op/vllm/quantization/activation_kernels.cu
+  - op/vllm/quantization/awq/Hgemm_nn_128x32x128_8m1n8k_awq.hpp
+  - op/vllm/quantization/awq/awq_4bits.cuh
+  - op/vllm/quantization/awq/dequant.cuh
+  - op/vllm/quantization/awq/dequantize.cuh
+  - op/vllm/quantization/awq/gemm_kernels.cu
+  - op/vllm/quantization/awq/hgemv_nn_splitk_awq.hpp
+  - op/vllm/quantization/awq/hgemv_selector.hpp
+  - op/vllm/quantization/compressed_tensors/int8_quant_kernels.cu
+  - op/vllm/quantization/cutlass_w8a8/scaled_mm_c2x.cu
+  - op/vllm/quantization/cutlass_w8a8/scaled_mm_c2x.cuh
+  - op/vllm/quantization/cutlass_w8a8/scaled_mm_entry.cu
+  - op/vllm/quantization/fp4/nvfp4_quant_entry.cu
+  - op/vllm/quantization/fp4/nvfp4_scaled_mm_entry.cu
+  - op/vllm/quantization/fp8/common.cu
+  - op/vllm/quantization/fp8/common.cuh
+  - op/vllm/quantization/fp8/metax/quant_utils.cuh
+  - op/vllm/quantization/fused_kernels/fused_layernorm_dynamic_per_token_quant.cu
+  - op/vllm/quantization/fused_kernels/layernorm_utils.cuh
+  - op/vllm/quantization/fused_kernels/quant_conversions.cuh
+  - op/vllm/quantization/gguf/dequantize.cuh
+  - op/vllm/quantization/gguf/ggml-common.h
+  - op/vllm/quantization/gguf/gguf_kernel.cu
+  - op/vllm/quantization/gguf/mmq.cuh
+  - op/vllm/quantization/gguf/mmvq.cuh
+  - op/vllm/quantization/gguf/moe.cuh
+  - op/vllm/quantization/gguf/moe_vec.cuh
+  - op/vllm/quantization/gguf/vecdotq.cuh
+  - op/vllm/quantization/gptq/Hgemm_common.cuh
+  - op/vllm/quantization/gptq/Hgemm_nn_128x32x128_8m1n8k_gptq-4bits.hpp
+  - op/vllm/quantization/gptq/Hgemm_nn_128x32x128_8m1n8k_gptq-8bits.hpp
+  - op/vllm/quantization/gptq/dequant.cuh
+  - op/vllm/quantization/gptq/gptq.cuh
+  - op/vllm/quantization/gptq/hgemm_gptq.h
+  - op/vllm/quantization/gptq/hgemv_nn_splitk_gptq.hpp
+  - op/vllm/quantization/gptq/hgemv_nn_splitk_gptq_int8.hpp
+  - op/vllm/quantization/gptq/hgemv_selector.hpp
+  - op/vllm/quantization/gptq/matrix_view.cuh
+  - op/vllm/quantization/gptq/q_gemm.cu
+  - op/vllm/quantization/gptq/qdq_2.cuh
+  - op/vllm/quantization/gptq/qdq_3.cuh
+  - op/vllm/quantization/gptq/qdq_4.cuh
+  - op/vllm/quantization/gptq/qdq_8.cuh
+  - op/vllm/quantization/gptq/qdq_util.cuh
+  - op/vllm/quantization/gptq/scalar_type.hpp
+  - op/vllm/quantization/utils.cuh
+  - op/vllm/quantization/vectorization.cuh
+  - op/vllm/quantization/vectorization_utils.cuh
+  - op/vllm/sampler.cu
+  - op/vllm/sparse/cutlass/sparse_scaled_mm_entry.cu
+  - op/vllm/torch_bindings.cpp
+  - op/vllm/type_convert.cuh
+  file_count: 115
+  notes: vLLM 0.12.0 sync. gather_and_maybe_dequant_cache signature changed (int batch -> tensor + token count); old call sites break.
+- sha: 074f0e675dca19ac3ef0a6a88352e80cb11e1306
+  title: modify sensitive info
+  date: '2025-12-22T15:13:37+08:00'
+  decision: defer
+  reason: kernel paths present but no commit class matched
+  classification:
+  - irrelevant
+  files:
+  - README.md
+  - README_CN.md
+  - kernel/utils.cuh
+  file_count: 3
+- sha: 04c43a8251a9be94d74a1504040e33c546cdbe8c
+  title: submit mcoplib opensource codes
+  date: '2025-12-22T12:59:52+08:00'
+  decision: include
+  reason: 'kernel-related: hardware-adaptation'
+  classification:
+  - hardware-adaptation
+  - build-compiler
+  files:
+  - CMakeLists.txt
+  - LICENSE
+  - MANIFEST.in
+  - README.md
+  - README_CN.md
+  - cmake/utils.cmake
+  - env.sh
+  - include/all_reduce.h
+  - include/common.cuh
+  - include/fused_add_layernorm_per_token_quant_padding_output.h
+  - include/fused_bias_dropout.h
+  - include/fused_bias_swiglu.h
+  - include/fused_gelu.h
+  - include/fused_repeat_kv.h
+  - include/fused_rms_norm_dq.h
+  - include/fused_rope.h
+  - include/gptq_marlin.h
+  - include/hgemm_gptq.h
+  - include/int8_quant_kernel.h
+  - include/moe_gather.h
+  - include/moe_scatter_dynamic_quant.h
+  - include/moe_softmax_topk.h
+  - include/moe_swiglu_dq.h
+  - include/recv_from_attention_node_post_process.h
+  - include/rms_norm_dynamic_per_token_quant.h
+  - include/rope_train.h
+  - include/rotary_embedding.h
+  - include/scale_dynamic_quant.h
+  - include/send_to_attention_node_pre_process.h
+  - include/store_kv.h
+  - kernel/all_reduce_kernel.cuh
+  - kernel/dispatch_utils.h
+  - kernel/fused_bias_dropout_kernel.h
+  - kernel/fused_bias_swiglu_kernel.h
+  - kernel/fused_gelu_kernel.h
+  - kernel/fused_repeat_kv_kernel.h
+  - kernel/fused_rope_kernel.h
+  - kernel/gptq_marlin.cuh
+  - kernel/moe_softmax_topk.cuh
+  - kernel/rms_norm_vllm.cuh
+  - kernel/utils.cuh
+  - kernel/utils.h
+  - mcoplib/__init__.py
+  - mcoplib/custom_ops.py
+  - mcoplib/format24.py
+  - mcoplib/fused_bias_dropout.py
+  - mcoplib/fused_bias_swiglu.py
+  - mcoplib/fused_gelu.py
+  - mcoplib/fused_mla.py
+  - mcoplib/fused_repeat_kv.py
+  - mcoplib/fused_router_drop.py
+  - mcoplib/marlin_24_perms.py
+  - mcoplib/marlin_perms.py
+  - mcoplib/marlin_utils.py
+  - mcoplib/profiler.py
+  - mcoplib/quant_utils.py
+  - mxbench/CMakeLists.txt
+  - mxbench/README_MXBENCH.md
+  - mxbench/all_reduce.cc
+  - mxbench/env.sh
+  - mxbench/include/nvbench/axes_metadata.cuh
+  - mxbench/include/nvbench/axes_metadata.cxx
+  - mxbench/include/nvbench/axis_base.cuh
+  - mxbench/include/nvbench/axis_base.cxx
+  - mxbench/include/nvbench/benchmark.cuh
+  - mxbench/include/nvbench/benchmark_base.cuh
+  - mxbench/include/nvbench/benchmark_base.cxx
+  - mxbench/include/nvbench/benchmark_manager.cuh
+  - mxbench/include/nvbench/benchmark_manager.cxx
+  - mxbench/include/nvbench/blocking_kernel.cu
+  - mxbench/include/nvbench/blocking_kernel.cuh
+  - mxbench/include/nvbench/callable.cuh
+  - mxbench/include/nvbench/config.cuh
+  - mxbench/include/nvbench/cpu_timer.cuh
+  - mxbench/include/nvbench/create.cuh
+  - mxbench/include/nvbench/criterion_manager.cuh
+  - mxbench/include/nvbench/criterion_manager.cxx
+  - mxbench/include/nvbench/csv_printer.cu
+  - mxbench/include/nvbench/csv_printer.cuh
+  - mxbench/include/nvbench/cuda_call.cu
+  - mxbench/include/nvbench/cuda_call.cuh
+  - mxbench/include/nvbench/cuda_stream.cuh
+  - mxbench/include/nvbench/cuda_timer.cuh
+  - mxbench/include/nvbench/cupti_profiler.cuh
+  - mxbench/include/nvbench/cupti_profiler.cxx
+  - mxbench/include/nvbench/detail/device_scope.cuh
+  - mxbench/include/nvbench/detail/entropy_criterion.cuh
+  - mxbench/include/nvbench/detail/entropy_criterion.cxx
+  - mxbench/include/nvbench/detail/gpu_frequency.cuh
+  - mxbench/include/nvbench/detail/gpu_frequency.cxx
+  - mxbench/include/nvbench/detail/kernel_launcher_timer_wrapper.cuh
+  - mxbench/include/nvbench/detail/l2flush.cuh
+  - mxbench/include/nvbench/detail/measure_cold.cu
+  - mxbench/include/nvbench/detail/measure_cold.cuh
+  - mxbench/include/nvbench/detail/measure_cpu_only.cuh
+  - mxbench/include/nvbench/detail/measure_cpu_only.cxx
+  - mxbench/include/nvbench/detail/measure_cupti.cu
+  - mxbench/include/nvbench/detail/measure_cupti.cuh
+  - mxbench/include/nvbench/detail/measure_hot.cu
+  - mxbench/include/nvbench/detail/measure_hot.cuh
+  - mxbench/include/nvbench/detail/ring_buffer.cuh
+  - mxbench/include/nvbench/detail/state_exec.cuh
+  - mxbench/include/nvbench/detail/state_generator.cuh
+  - mxbench/include/nvbench/detail/state_generator.cxx
+  - mxbench/include/nvbench/detail/statistics.cuh
+  - mxbench/include/nvbench/detail/stdrel_criterion.cuh
+  - mxbench/include/nvbench/detail/stdrel_criterion.cxx
+  - mxbench/include/nvbench/detail/throw.cuh
+  - mxbench/include/nvbench/detail/timestamps_kernel.cu
+  - mxbench/include/nvbench/detail/timestamps_kernel.cuh
+  - mxbench/include/nvbench/detail/transform_reduce.cuh
+  - mxbench/include/nvbench/detail/type_list_impl.cuh
+  - mxbench/include/nvbench/device_info.cu
+  - mxbench/include/nvbench/device_info.cuh
+  - mxbench/include/nvbench/device_manager.cu
+  - mxbench/include/nvbench/device_manager.cuh
+  - mxbench/include/nvbench/enum_type_list.cuh
+  - mxbench/include/nvbench/exec_tag.cuh
+  - mxbench/include/nvbench/flags.cuh
+  - mxbench/include/nvbench/float64_axis.cuh
+  - mxbench/include/nvbench/float64_axis.cxx
+  - mxbench/include/nvbench/git_revision.cuh
+  - mxbench/include/nvbench/int64_axis.cuh
+  - mxbench/include/nvbench/int64_axis.cxx
+  - mxbench/include/nvbench/internal/markdown_table.cuh
+  - mxbench/include/nvbench/internal/nvml.cuh
+  - mxbench/include/nvbench/internal/nvml.cxx
+  - mxbench/include/nvbench/internal/table_builder.cuh
+  - mxbench/include/nvbench/json_printer.cu
+  - mxbench/include/nvbench/json_printer.cuh
+  - mxbench/include/nvbench/json_printer.cxx
+  - mxbench/include/nvbench/launch.cuh
+  - mxbench/include/nvbench/main.cu
+  - mxbench/include/nvbench/main.cuh
+  - mxbench/include/nvbench/markdown_printer.cu
+  - mxbench/include/nvbench/markdown_printer.cuh
+  - mxbench/include/nvbench/named_values.cuh
+  - mxbench/include/nvbench/named_values.cxx
+  - mxbench/include/nvbench/nvbench.cuh
+  - mxbench/include/nvbench/option_parser.cu
+  - mxbench/include/nvbench/option_parser.cuh
+  - mxbench/include/nvbench/printer_base.cuh
+  - mxbench/include/nvbench/printer_base.cxx
+  - mxbench/include/nvbench/printer_multiplex.cuh
+  - mxbench/include/nvbench/printer_multiplex.cxx
+  - mxbench/include/nvbench/range.cuh
+  - mxbench/include/nvbench/runner.cuh
+  - mxbench/include/nvbench/runner.cxx
+  - mxbench/include/nvbench/state.cuh
+  - mxbench/include/nvbench/state.cxx
+  - mxbench/include/nvbench/stopping_criterion.cuh
+  - mxbench/include/nvbench/stopping_criterion.cxx
+  - mxbench/include/nvbench/string_axis.cuh
+  - mxbench/include/nvbench/string_axis.cxx
+  - mxbench/include/nvbench/summary.cuh
+  - mxbench/include/nvbench/test_kernels.cuh
+  - mxbench/include/nvbench/type_axis.cuh
+  - mxbench/include/nvbench/type_axis.cxx
+  - mxbench/include/nvbench/type_list.cuh
+  - mxbench/include/nvbench/type_strings.cuh
+  - mxbench/include/nvbench/type_strings.cxx
+  - mxbench/include/nvbench/types.cuh
+  - mxbench/include/nvbench/version.cuh
+  - mxbench/softmax_benchmark.cu
+  - op/all_reduce.cu
+  - op/cv/CMakeLists.txt
+  - op/cv/csrc/arithm.cu
+  - op/cv/csrc/calsum.cu
+  - op/cv/csrc/countNozero.cu
+  - op/cv/csrc/meanstdev.cu
+  - op/cv/csrc/postprocess.cu
+  - op/cv/csrc/preprocess.cu
+  - op/cv/csrc/split.cu
+  - op/cv/include/arithm.h
+  - op/cv/include/calsum.h
+  - op/cv/include/count_nozero.h
+  - op/cv/include/meanstdev.h
+  - op/cv/include/process_interface.h
+  - op/cv/include/split.h
+  - op/cv/include/utils.h
+  - op/fused_add_layernorm_per_token_quant_padding_output.cu
+  - op/fused_bias_dropout.cu
+  - op/fused_bias_gelu.cu
+  - op/fused_bias_swiglu.cu
+  - op/fused_repeat_kv.cu
+  - op/fused_rms_norm_dq.cu
+  - op/fused_rope.cu
+  - op/gptq_marlin.cu
+  - op/int8_quant_kernels.cu
+  - op/lmdeploy/ops/attention/attention_kernels.cu
+  - op/lmdeploy/ops/cache.h
+  - op/lmdeploy/ops/cache_kernels.cu
+  - op/lmdeploy/ops/cuda_compat.h
+  - op/lmdeploy/ops/dispatch_utils.h
+  - op/lmdeploy/ops/lm_ops.h
+  - op/lmdeploy/ops/pos_encoding_kernels.cu
+  - op/lmdeploy/ops/pybind.cpp
+  - op/lmdeploy/ops/reduction_utils.cuh
+  - op/moe_gather.cu
+  - op/moe_scatter_dynamic_quant.cu
+  - op/moe_softmax_topk.cu
+  - op/moe_swiglu_dq.cu
+  - op/pybind.cpp
+  - op/recv_from_attention_node_post_process.cu
+  - op/rms_norm_dynamic_per_token_quant.cu
+  - op/rope_train.cu
+  - op/rotary_embedding.cu
+  - op/scale_dynamic_quant.cu
+  - op/send_to_attention_node_pre_process.cu
+  - op/sglang/csrc/allreduce/custom_all_reduce.cu
+  - op/sglang/csrc/allreduce/custom_all_reduce.cuh
+  - op/sglang/csrc/allreduce/custom_all_reduce.hip
+  - op/sglang/csrc/allreduce/custom_all_reduce_hip.cuh
+  - op/sglang/csrc/allreduce/mscclpp_allreduce.cu
+  - op/sglang/csrc/allreduce/mscclpp_allreduce.cuh
+  - op/sglang/csrc/allreduce/quick_all_reduce.cu
+  - op/sglang/csrc/allreduce/quick_all_reduce.cuh
+  - op/sglang/csrc/allreduce/quick_all_reduce.h
+  - op/sglang/csrc/allreduce/quick_all_reduce_base.h
+  - op/sglang/csrc/allreduce/test_mscclpp_allreduce.cu
+  - op/sglang/csrc/attention/cascade.cu
+  - op/sglang/csrc/attention/cutlass_mla_kernel.cu
+  - op/sglang/csrc/attention/cutlass_sm100_mla/device/sm100_mla.hpp
+  - op/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_fmha_mla_reduction.hpp
+  - op/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_fmha_mla_tma_warpspecialized.hpp
+  - op/sglang/csrc/attention/cutlass_sm100_mla/kernel/sm100_mla_tile_scheduler.hpp
+  - op/sglang/csrc/attention/fused_mla.cu
+  - op/sglang/csrc/attention/lightning_attention_decode_kernel.cu
+  - op/sglang/csrc/attention/merge_attn_states.cu
+  - op/sglang/csrc/attention/vertical_slash_index.cu
+  - op/sglang/csrc/common_extension.cc
+  - op/sglang/csrc/cutlass_extensions/common.hpp
+  - op/sglang/csrc/cutlass_extensions/detail/collective/mixed_input_utils.hpp
+  - op/sglang/csrc/cutlass_extensions/epilogue/epilogue_per_row_per_col_scale.h
+  - op/sglang/csrc/cutlass_extensions/gemm/collective/builders/sm90_gmma_builder_mixed_input.inl
+  - op/sglang/csrc/cutlass_extensions/gemm/collective/collective_builder_mixed_input.hpp
+  - op/sglang/csrc/cutlass_extensions/gemm/collective/collective_mma_array_mixed_input.hpp
+  - op/sglang/csrc/cutlass_extensions/gemm/collective/sm90_mma_array_tma_gmma_rs_warpspecialized_mixed_input_.hpp
+  - op/sglang/csrc/cutlass_extensions/gemm/cutlass_gemm_caller.cuh
+  - op/sglang/csrc/cutlass_extensions/gemm/dispatch_policy.hpp
+  - op/sglang/csrc/cutlass_extensions/gemm/fp8_blockwise_gemm_sm90_dispatch.cuh
+  - op/sglang/csrc/cutlass_extensions/gemm/gemm_universal_base_compat.h
+  - op/sglang/csrc/cutlass_extensions/gemm/gemm_with_epilogue_visitor.h
+  - op/sglang/csrc/cutlass_w8a8/Epilogues.md
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x.cu
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm75_dispatch.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm80_dispatch.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm89_fp8_dispatch.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c2x_sm89_int8_dispatch.cuh
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm100.cu
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm120.cu
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_c3x_sm90.cu
+  - op/sglang/csrc/cutlass_w8a8/scaled_mm_entry.cu
+  - op/sglang/csrc/dispatch_utils.h
+  - op/sglang/csrc/elementwise/activation.cu
+  - op/sglang/csrc/elementwise/cast.cu
+  - op/sglang/csrc/elementwise/concat_mla.cu
+  - op/sglang/csrc/elementwise/copy.cu
+  - op/sglang/csrc/elementwise/fused_add_rms_norm_kernel.cu
+  - op/sglang/csrc/elementwise/fused_layernorm_dynamic_per_token_quant_custom.cu
+  - op/sglang/csrc/elementwise/fused_rotary_emb.cu
+  - op/sglang/csrc/elementwise/pos_enc.cuh
+  - op/sglang/csrc/elementwise/rope.cu
+  - op/sglang/csrc/elementwise/topk.cu
+  - op/sglang/csrc/elementwise/utils.cuh
+  - op/sglang/csrc/flash_extension.cc
+  - op/sglang/csrc/flashmla_extension.cc
+  - op/sglang/csrc/gemm/awq_kernel.cu
+  - op/sglang/csrc/gemm/bmm_fp8.cu
+  - op/sglang/csrc/gemm/dsv3_fused_a_gemm.cu
+  - op/sglang/csrc/gemm/dsv3_router_gemm_bf16_out.cu
+  - op/sglang/csrc/gemm/dsv3_router_gemm_entry.cu
+  - op/sglang/csrc/gemm/dsv3_router_gemm_float_out.cu
+  - op/sglang/csrc/gemm/fp8_blockwise_gemm_kernel.cu
+  - op/sglang/csrc/gemm/fp8_gemm_kernel.cu
+  - op/sglang/csrc/gemm/gptq/compat.cuh
+  - op/sglang/csrc/gemm/gptq/gptq_kernel.cu
+  - op/sglang/csrc/gemm/gptq/matrix_view.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_2.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_3.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_4.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_8.cuh
+  - op/sglang/csrc/gemm/gptq/qdq_util.cuh
+  - op/sglang/csrc/gemm/int8_gemm_kernel.cu
+  - op/sglang/csrc/gemm/marlin/awq_marlin_repack.cu
+  - op/sglang/csrc/gemm/marlin/dequant.h
+  - op/sglang/csrc/gemm/marlin/gptq_marlin.cu
+  - op/sglang/csrc/gemm/marlin/gptq_marlin_repack.cu
+  - op/sglang/csrc/gemm/marlin/kernel.h
+  - op/sglang/csrc/gemm/marlin/marlin.cuh
+  - op/sglang/csrc/gemm/marlin/marlin_dtypes.cuh
+  - op/sglang/csrc/gemm/marlin/marlin_template.h
+  - op/sglang/csrc/gemm/math.hpp
+  - op/sglang/csrc/gemm/nvfp4_expert_quant.cu
+  - op/sglang/csrc/gemm/nvfp4_quant.cuh
+  - op/sglang/csrc/gemm/nvfp4_quant_entry.cu
+  - op/sglang/csrc/gemm/nvfp4_quant_kernels.cu
+  - op/sglang/csrc/gemm/nvfp4_scaled_mm_entry.cu
+  - op/sglang/csrc/gemm/nvfp4_scaled_mm_kernels.cu
+  - op/sglang/csrc/gemm/per_tensor_quant_fp8.cu
+  - op/sglang/csrc/gemm/per_token_group_quant_8bit.cu
+  - op/sglang/csrc/gemm/per_token_group_quant_8bit_v2.cu
+  - op/sglang/csrc/gemm/per_token_quant_fp8.cu
+  - op/sglang/csrc/gemm/qserve_w4a8_per_chn_gemm.cu
+  - op/sglang/csrc/gemm/qserve_w4a8_per_group_gemm.cu
+  - op/sglang/csrc/grammar/apply_token_bitmask_inplace_cuda.cu
+  - op/sglang/csrc/kvcacheio/transfer.cu
+  - op/sglang/csrc/mamba/causal_conv1d.cu
+  - op/sglang/csrc/mamba/causal_conv1d.h
+  - op/sglang/csrc/memory/store.cu
+  - op/sglang/csrc/memory/weak_ref_tensor.cpp
+  - op/sglang/csrc/moe/cutlass_moe/scaled_mm_c2x.cu
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/scaled_mm_entry.cu
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_get_group_starts.cuh
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_grouped_mm_c3x.cu
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_grouped_mm_c3x.cuh
+  - op/sglang/csrc/moe/cutlass_moe/w4a8/w4a8_moe_data.cu
+  - op/sglang/csrc/moe/cutlass_moe_helper.cu
+  - op/sglang/csrc/moe/fp8_blockwise_moe_kernel.cu
+  - op/sglang/csrc/moe/fused_qknorm_rope_kernel.cu
+  - op/sglang/csrc/moe/grouped_gemm.cpp
+  - op/sglang/csrc/moe/grouped_gemm_cuda.cu
+  - op/sglang/csrc/moe/grouped_gemm_mctlass_int8.cpp
+  - op/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu
+  - op/sglang/csrc/moe/kimi_k2_moe_fused_gate.cu
+  - op/sglang/csrc/moe/marlin_moe_wna16/generate_kernels.py
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel.h
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku4.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku4b8.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_bf16_ku8b128.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku4.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku4b8.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_fp16_ku8b128.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/kernel_marlin.cuh
+  - op/sglang/csrc/moe/marlin_moe_wna16/marlin_template.h
+  - op/sglang/csrc/moe/marlin_moe_wna16/ops.cu
+  - op/sglang/csrc/moe/moe_align_kernel.cu
+  - op/sglang/csrc/moe/moe_fused_gate.cu
+  - op/sglang/csrc/moe/moe_fused_gate_opt.cu
+  - op/sglang/csrc/moe/moe_fused_w4a16.cpp
+  - op/sglang/csrc/moe/moe_fused_w4a16_cuda.cu
+  - op/sglang/csrc/moe/moe_sum.cu
+  - op/sglang/csrc/moe/moe_sum_reduce.cu
+  - op/sglang/csrc/moe/moe_topk_sigmoid_kernels.cu
+  - op/sglang/csrc/moe/moe_topk_softmax_kernels.cu
+  - op/sglang/csrc/moe/nvfp4_blockwise_moe.cu
+  - op/sglang/csrc/moe/prepare_moe_input.cu
+  - op/sglang/csrc/quantization/gguf/dequantize.cuh
+  - op/sglang/csrc/quantization/gguf/ggml-common.h
+  - op/sglang/csrc/quantization/gguf/gguf_kernel.cu
+  - op/sglang/csrc/quantization/gguf/mmq.cuh
+  - op/sglang/csrc/quantization/gguf/mmvq.cuh
+  - op/sglang/csrc/quantization/gguf/moe.cuh
+  - op/sglang/csrc/quantization/gguf/moe_vec.cuh
+  - op/sglang/csrc/quantization/gguf/vecdotq.cuh
+  - op/sglang/csrc/quantization/int8_quant_kernels.cu
+  - op/sglang/csrc/quantization/quantize_kernel.cu
+  - op/sglang/csrc/spatial/cuda_utils.h
+  - op/sglang/csrc/spatial/greenctx_stream.cu
+  - op/sglang/csrc/spatial/greenctx_stream.h
+  - op/sglang/csrc/spatial_extension.cc
+  - op/sglang/csrc/speculative/eagle_utils.cu
+  - op/sglang/csrc/speculative/ngram_utils.cu
+  - op/sglang/csrc/speculative/packbit.cu
+  - op/sglang/csrc/speculative/speculative_sampling.cu
+  - op/sglang/csrc/speculative/speculative_sampling.cuh
+  - op/sglang/include/bmm.cuh
+  - op/sglang/include/fused_mla_impl.cuh
+  - op/sglang/include/fused_moe_gate.cuh
+  - op/sglang/include/gemm_tn_configure.h
+  - op/sglang/include/layernorm_utils.cuh
+  - op/sglang/include/mma_common.cuh
+  - op/sglang/include/rms_norm.cuh
+  - op/sglang/include/rotary_emb.cuh
+  - op/sglang/include/scalar_type.hpp
+  - op/sglang/include/sgl_flash_kernel_ops.h
+  - op/sglang/include/sgl_kernel_ops.h
+  - op/sglang/include/sgl_kernel_torch_shim.h
+  - op/sglang/include/top1.cuh
+  - op/sglang/include/utils.h
+  - op/store_kv.cu
+  - op/vllm/activation_kernels.cu
+  - op/vllm/attention/attention_dtypes.h
+  - op/vllm/attention/attention_generic.cuh
+  - op/vllm/attention/attention_kernels.cuh
+  - op/vllm/attention/attention_utils.cuh
+  - op/vllm/attention/dtype_bfloat16.cuh
+  - op/vllm/attention/dtype_float16.cuh
+  - op/vllm/attention/dtype_float32.cuh
+  - op/vllm/attention/dtype_fp8.cuh
+  - op/vllm/attention/merge_attn_states.cu
+  - op/vllm/attention/mla/cutlass_mla_entry.cu
+  - op/vllm/attention/mla/cutlass_mla_kernels.cu
+  - op/vllm/attention/paged_attention_v1.cu
+  - op/vllm/attention/paged_attention_v2.cu
+  - op/vllm/attention/vertical_slash_index.cu
+  - op/vllm/cache.h
+  - op/vllm/cache_kernels.cu
+  - op/vllm/core/exception.hpp
+  - op/vllm/core/math.hpp
+  - op/vllm/core/registration.h
+  - op/vllm/core/scalar_type.hpp
+  - op/vllm/cub_helpers.h
+  - op/vllm/cuda_compat.h
+  - op/vllm/cuda_utils.h
+  - op/vllm/cuda_utils_kernels.cu
+  - op/vllm/cuda_view.cu
+  - op/vllm/cumem_allocator.cpp
+  - op/vllm/cutlass_extensions/common.cpp
+  - op/vllm/cutlass_extensions/common.hpp
+  - op/vllm/cutlass_extensions/cute_utils.cuh
+  - op/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_array_c3x.hpp
+  - op/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_c2x.hpp
+  - op/vllm/cutlass_extensions/epilogue/broadcast_load_epilogue_c3x.hpp
+  - op/vllm/cutlass_extensions/epilogue/scaled_mm_epilogues_c2x.hpp
+  - op/vllm/cutlass_extensions/epilogue/scaled_mm_epilogues_c3x.hpp
+  - op/vllm/cutlass_extensions/gemm/collective/collective_builder.hpp
+  - op/vllm/cutlass_extensions/gemm/collective/fp8_accumulation.hpp
+  - op/vllm/cutlass_extensions/gemm/collective/sm90_mma_tma_gmma_ss_warpspecialized_fp8_blockwise_scaling.hpp
+  - op/vllm/cutlass_extensions/gemm/dispatch_policy.hpp
+  - op/vllm/cutlass_extensions/torch_utils.hpp
+  - op/vllm/cutlass_extensions/vllm_collective_builder.cuh
+  - op/vllm/cutlass_extensions/vllm_custom_types.cuh
+  - op/vllm/cutlass_extensions/vllm_cutlass_library_extension.py
+  - op/vllm/cutlass_extensions/vllm_numeric_conversion.cuh
+  - op/vllm/cutlass_extensions/vllm_type_utils.cuh
+  - op/vllm/dispatch_utils.h
+  - op/vllm/fused_qknorm_rope_kernel.cu
+  - op/vllm/layernorm_kernels.cu
+  - op/vllm/layernorm_quant_kernels.cu
+  - op/vllm/mamba/mamba_ssm/selective_scan.h
+  - op/vllm/mamba/mamba_ssm/selective_scan_fwd.cu
+  - op/vllm/mamba/mamba_ssm/static_switch.h
+  - op/vllm/moe/moe_align_sum_kernels.cu
+  - op/vllm/moe/moe_ops.cpp
+  - op/vllm/moe/moe_ops.h
+  - op/vllm/moe/moe_permute_unpermute_op.cu
+  - op/vllm/moe/topk_softmax_kernels.cu
+  - op/vllm/moe/torch_bindings.cpp
+  - op/vllm/ops.h
+  - op/vllm/permute_cols.cu
+  - op/vllm/pos_encoding_kernels.cu
+  - op/vllm/quantization/activation_kernels.cu
+  - op/vllm/quantization/awq/Hgemm_nn_128x32x128_8m1n8k_awq.hpp
+  - op/vllm/quantization/awq/awq_4bits.cuh
+  - op/vllm/quantization/awq/dequant.cuh
+  - op/vllm/quantization/awq/dequantize.cuh
+  - op/vllm/quantization/awq/gemm_kernels.cu
+  - op/vllm/quantization/awq/hgemv_nn_splitk_awq.hpp
+  - op/vllm/quantization/awq/hgemv_selector.hpp
+  - op/vllm/quantization/compressed_tensors/int8_quant_kernels.cu
+  - op/vllm/quantization/cutlass_w8a8/scaled_mm_c2x.cu
+  - op/vllm/quantization/cutlass_w8a8/scaled_mm_c2x.cuh
+  - op/vllm/quantization/cutlass_w8a8/scaled_mm_entry.cu
+  - op/vllm/quantization/fp4/nvfp4_quant_entry.cu
+  - op/vllm/quantization/fp4/nvfp4_scaled_mm_entry.cu
+  - op/vllm/quantization/fp8/common.cu
+  - op/vllm/quantization/fp8/common.cuh
+  - op/vllm/quantization/fp8/metax/quant_utils.cuh
+  - op/vllm/quantization/fused_kernels/fused_layernorm_dynamic_per_token_quant.cu
+  - op/vllm/quantization/fused_kernels/layernorm_utils.cuh
+  - op/vllm/quantization/fused_kernels/quant_conversions.cuh
+  - op/vllm/quantization/gguf/dequantize.cuh
+  - op/vllm/quantization/gguf/ggml-common.h
+  - op/vllm/quantization/gguf/gguf_kernel.cu
+  - op/vllm/quantization/gguf/mmq.cuh
+  - op/vllm/quantization/gguf/mmvq.cuh
+  - op/vllm/quantization/gguf/moe.cuh
+  - op/vllm/quantization/gguf/moe_vec.cuh
+  - op/vllm/quantization/gguf/vecdotq.cuh
+  - op/vllm/quantization/gptq/Hgemm_common.cuh
+  - op/vllm/quantization/gptq/Hgemm_nn_128x32x128_8m1n8k_gptq-4bits.hpp
+  - op/vllm/quantization/gptq/Hgemm_nn_128x32x128_8m1n8k_gptq-8bits.hpp
+  - op/vllm/quantization/gptq/dequant.cuh
+  - op/vllm/quantization/gptq/gptq.cuh
+  - op/vllm/quantization/gptq/hgemm_gptq.h
+  - op/vllm/quantization/gptq/hgemv_nn_splitk_gptq.hpp
+  - op/vllm/quantization/gptq/hgemv_nn_splitk_gptq_int8.hpp
+  - op/vllm/quantization/gptq/hgemv_selector.hpp
+  - op/vllm/quantization/gptq/matrix_view.cuh
+  - op/vllm/quantization/gptq/q_gemm.cu
+  - op/vllm/quantization/gptq/qdq_2.cuh
+  - op/vllm/quantization/gptq/qdq_3.cuh
+  - op/vllm/quantization/gptq/qdq_4.cuh
+  - op/vllm/quantization/gptq/qdq_8.cuh
+  - op/vllm/quantization/gptq/qdq_util.cuh
+  - op/vllm/quantization/gptq/scalar_type.hpp
+  - op/vllm/quantization/utils.cuh
+  - op/vllm/quantization/vectorization.cuh
+  - op/vllm/quantization/vectorization_utils.cuh
+  - op/vllm/sampler.cu
+  - op/vllm/sparse/cutlass/sparse_scaled_mm_entry.cu
+  - op/vllm/torch_bindings.cpp
+  - op/vllm/type_convert.cuh
+  - pyproject.toml
+  - requirements/build.txt
+  - requirements/packages.txt
+  - setup.py
+  - unit_test/cpp/CMakeLists.txt
+  - unit_test/cpp/test_process.cpp
+  - unit_test/fused_bias_gelu.py
+  - unit_test/measure_cuda.py
+  - unit_test/test_all_reduce.py
+  - unit_test/test_bias_dropout.py
+  - unit_test/test_bias_swiglu.py
+  - unit_test/test_fused_add_rms_norm.py
+  - unit_test/test_fused_add_rms_norm_custom.py
+  - unit_test/test_fused_mla.py
+  - unit_test/test_fused_moe_gate_opt.py
+  - unit_test/test_fused_rms_norm_dq.py
+  - unit_test/test_gptq_marlin_gemm.py
+  - unit_test/test_head_rms_norm.py
+  - unit_test/test_lmdeploy_rotary_embedding.py
+  - unit_test/test_moe_softmax_topk.py
+  - unit_test/test_moe_swiglu_dq.py
+  - unit_test/test_paged_attention_v1.py
+  - unit_test/test_per_token_cast_tof8.py
+  - unit_test/test_profiler.py
+  - unit_test/test_repeat_kv.py
+  - unit_test/test_reshape_and_cache_new.py
+  - unit_test/test_rms_norm.py
+  - unit_test/test_rms_norm_custom.py
+  - unit_test/test_rope.py
+  - unit_test/test_rope_train.py
+  - unit_test/test_router_drop.py
+  - unit_test/test_scale_dynamic_quant.py
+  - unit_test/test_silu_and_mul.py
+  - unit_test/test_silu_mul_dq_mask.py
+  - unit_test/test_silu_mul_dq_reorder_mask.py
+  - unit_test/test_store_kv.py
+  - unit_test/test_topk.py
+  file_count: 532

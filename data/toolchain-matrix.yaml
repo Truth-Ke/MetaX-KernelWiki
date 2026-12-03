@@ -1,0 +1,71 @@
+# Toolchain matrix: one row per programming route, never merged.
+# Values are evidence levels, not marketing support.
+
+snapshot_date: "2026-11-30"
+local_sdk: "3.8.2.6"
+
+routes:
+  - route: mctlass-base
+    entry: mctlass::gemm::device::Gemm
+    language: mctlass-cpp
+    compiler: mxcc
+    include: /opt/maca/include/mctlass
+    version_source: sdk_headers
+    version: "SDK 3.8.2.6 (headers); public repo branch 2.20.2 / README 2.10"
+    artifacts: [template instantiation, kernel binary, compile log]
+    evidence_status: verified-by-header
+    notes: "Header-only template library. Public repo is historical; SDK headers are authoritative."
+
+  - route: mctlass-ex
+    entry: mctlassMoeGemm / MacaDefaultMaskedGroupedGemm / FusedMoeGEMM / ScaledGEMM
+    language: [mctlass-cpp, python]
+    compiler: mxcc + mctlassEx extension
+    include: /opt/maca/include/mctlass, /opt/maca/include/mctlassEx
+    version_source: sdk_header + python_package
+    version: "SDK 3.8.2.6; mctlassEx 0.1.1+metax3.8.2.2torch2.10"
+    artifacts: [api ledger, consumer code, test/benchmark]
+    evidence_status: verified-by-header
+    notes: "Prefer existing specialized kernels before writing new templates."
+
+  - route: tilelang-maca
+    entry: tilelang DSL -> Target("maca")
+    language: tilelang
+    compiler: TileLang MACA codegen + mxcc
+    include: tilelang package; src/tl_templates/maca
+    version_source: wheel + repo
+    version: "0.1.9+maca installed; TileLang-Metax dev separate"
+    artifacts: [TIR, generated MACA code, binary, benchmark]
+    evidence_status: source-reported
+    notes: "USE_MACA=ON; verify Target('maca') is registered before debugging kernels."
+
+  - route: mctriton
+    entry: Triton DSL -> MACA backend
+    language: triton
+    compiler: mcTriton 3.6 + mxcc
+    include: triton package; mcTriton source
+    version_source: wheel + repo branch
+    version: "3.6.0 installed; mcTriton 3.6 branch primary, 3.0 comparison"
+    artifacts: [TTIR, TTGIR, LLVM IR, binary, autotune config]
+    evidence_status: source-reported
+    notes: "Branch date is not version order; 3.6 is the primary research line."
+
+  - route: cuda-cpp-maca
+    entry: MACA C++ / CUDA-compatible kernel
+    language: cuda-cpp
+    compiler: mxcc
+    include: /opt/maca/include
+    version_source: sdk
+    version: "3.8.2.6"
+    artifacts: [source, binary, benchmark]
+    evidence_status: verified-on-chip
+    notes: "Used by mcoplib and attention libraries; backend evidence must be file-level."
+
+compile_targets:
+  - target: xcore1000
+    chip_scope: [c500, c550]
+    evidence: __MACA_ARCH__ == 1000 in FlashMLA/flashattn; --offload-arch=xcore1000. C550 shares XCORE 1.0; no C550-specific target string found
+    status: verified-by-source (C500); family-inherited (C550 build unverified)
+  - target: xcore1500
+    chip_scope: [c600u]
+    evidence: __MACA_ARCH__ == 1500; --offload-arch=xcore1500
+    status: verified-by-source

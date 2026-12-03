@@ -1,0 +1,115 @@
+# MMA / capability matrix. One row per dtype pair and instruction geometry.
+# `status` is deliberately conservative: header presence is not a correctness
+# or performance guarantee. C550 shares XCORE 1.0 with C500, so C500-class rows
+# are repeated as `family-inherited` and must be confirmed on a C550 host;
+# C600U is an adjacent xcore-2.0 product and its claims do not transfer.
+
+snapshot_date: "2026-11-30"
+source_basis:
+  - sdk-maca-3-8-2-6
+  - repo-mctlass-readme-mx
+  - repo-flashmla-kernel-traits
+  - repo-flashattn-kernel-traits
+
+chips:
+  c500:
+    compute_capability: "8.0"
+    compile_target: xcore1000
+    wave_size: 64
+    shared_memory_per_ap: 65536
+    evidence_status: verified-on-chip (device query); MMA matrix pending header audit
+    mma_rows:
+      - input: fp16
+        accumulator: fp32
+        instruction_shapes: ["16x16x16", "16x16x32"]
+        arch_tags: [Sm70, Sm75, Sm80]
+        status: verified-by-source
+        source: repo-flashmla-kernel-traits
+      - input: bf16
+        accumulator: fp32
+        instruction_shapes: ["16x16x16", "16x16x32"]
+        arch_tags: [Sm80]
+        status: verified-by-source
+        source: repo-flashmla-kernel-traits
+      - input: int8
+        accumulator: int32
+        instruction_shapes: ["16x16x16", "16x16x32"]
+        arch_tags: [Sm75, Sm80]
+        status: source-reported
+        source: repo-mctlass-readme-mx
+      - input: fp8
+        accumulator: fp32
+        instruction_shapes: ["16x16x32"]
+        arch_tags: [Sm80]
+        status: source-reported
+        source: doc-mcoplib-c600-optimization-guide
+      - input: int4/quint4x2
+        accumulator: int32
+        instruction_shapes: ["16x16x32"]
+        arch_tags: [Sm75, Sm80]
+        status: source-reported
+        source: mctlassEx ScaledGEMM docstring
+    notes:
+      - "Instruction shapes and arch tags come from consumer kernel traits and headers, not from a vendor datasheet."
+      - "C500 FP8 KV is rejected by FlashMLA flash_api.cpp; do not assume FP8 attention support from generic FP8 GEMM support."
+
+  c550:
+    compute_capability: "8.0 (family-inherited from XCORE 1.0; not queried on C550)"
+    compile_target: "xcore1000"
+    wave_size: "64 (family-inherited, unverified on C550)"
+    shared_memory_per_ap: "65536 (family-inherited, unverified on C550)"
+    evidence_status: "product-level source-reported (C550 is a C500-class XCORE 1.0 upgrade); microarchitecture values family-inherited; no C550 hardware on this host"
+    mma_rows:
+      - input: fp16
+        accumulator: fp32
+        instruction_shapes: ["16x16x16", "16x16x32"]
+        arch_tags: [Sm70, Sm75, Sm80]
+        status: family-inherited (C500 row; not C550-measured)
+        source: repo-flashmla-kernel-traits
+      - input: bf16
+        accumulator: fp32
+        instruction_shapes: ["16x16x16", "16x16x32"]
+        arch_tags: [Sm80]
+        status: family-inherited (C500 row; not C550-measured)
+        source: repo-flashmla-kernel-traits
+      - input: int8
+        accumulator: int32
+        instruction_shapes: ["16x16x16", "16x16x32"]
+        arch_tags: [Sm75, Sm80]
+        status: family-inherited (C500 row; not C550-measured)
+        source: repo-mctlass-readme-mx
+      - input: fp8
+        accumulator: fp32
+        instruction_shapes: ["16x16x32"]
+        arch_tags: [Sm80]
+        status: family-inherited (C500 row; not C550-measured; attention FP8 still rejected)
+        source: doc-mcoplib-c600-optimization-guide
+      - input: int4/quint4x2
+        accumulator: int32
+        instruction_shapes: ["16x16x32"]
+        arch_tags: [Sm75, Sm80]
+        status: family-inherited (C500 row; not C550-measured)
+        source: mctlassEx ScaledGEMM docstring
+    notes:
+      - "C550 is an OAM iterative upgrade in the same XCORE 1.0 family as C500 (user-provided product summary, 2026-12-01). C500-class defaults are allowed as a starting point, labeled family-inherited."
+      - "Product-level differences: higher FP16/BF16 and INT8 peaks, higher HBM bandwidth (1600-1800 GB/s class), 450 W OAM (250 W also cited). See doc-metax-c550-product-summary."
+      - "Still confirm AP count, wave size, shared memory, register file and compile target on a C550 host before treating them as measured limits."
+      - "FP8 attention remains rejected on at least one C500-class path; do not infer FP8 attention support. C600U FP4/FP8 claims do not transfer."
+
+  c600u:
+    compute_capability: "8.6 (package dispatch comment: c500 or c600)"
+    compile_target: xcore1500 (source-reported)
+    evidence_status: source-reported
+    mma_rows:
+      - input: fp8
+        accumulator: fp32
+        instruction_shapes: ["16x16x32"]
+        arch_tags: [Sm80]
+        status: source-reported
+      - input: fp4
+        accumulator: fp32
+        instruction_shapes: unknown
+        arch_tags: [Sm80]
+        status: source-reported (release-note claim)
+    notes:
+      - "Adjacent scope; C600U claims are not C500/C550 evidence."

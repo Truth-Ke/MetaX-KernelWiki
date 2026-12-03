@@ -1,0 +1,24 @@
+origin_url: https://developer.metax-tech.com/
+upstream_repo: "MACA SDK 3.8.2.6 installed mctlass headers (public MetaX-MACA/mcTlass is background only)"
+license: "MetaX SDK EULA for the installed package; public mcTlass headers are BSD-3-Clause"
+retrieved_at: '2026-11-30'
+asset_mode: derived
+source_commit: ""
+package_version: "MCTLASS 2.10.0 on MACA 3.8.2.6 / KMD 2.15.9"
+related_repo: MetaX-MACA/mcTlass
+related_sha: 3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d
+derived_from: "Negative lab source written for this wiki against the installed mctlass headers. The public mcTlass repo is background for the Base template lineage, not the compile-time SDK."
+files:
+  - local_path: gemm_256.cu
+    role: derived-source
+    mode: derived
+    sha256: 597ba94c62a4cf55d440ec1d6bb576ffdc6585c8b7ee0c3435a77323ff76730b
+  - local_path: compile.log
+    role: experiment-output
+    mode: derived
+    sha256: 78e0d74e4572b8ef1663245e48960312002e3fc6c3562d0e80002bb37698c1ce
+  - local_path: results.txt
+    role: experiment-output
+    mode: derived
+    sha256: 9dce419425bff3e3c4e280c7d77b6fdd12101ec7b7e7a3bdcbaa965c087a7b1f
+notes: "Negative result only: generic device::Gemm returned Status::kSuccess but produced incomplete output. Do not use as a reference implementation."

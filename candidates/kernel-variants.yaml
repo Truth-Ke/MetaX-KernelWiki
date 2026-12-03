@@ -1,0 +1,1530 @@
+# Generated from wiki/kernels/*.yaml frontmatter; do not edit.
+generated_by: scripts/generate-variant-ledger.py
+variant_count: 109
+variants:
+  - kernel_id: kernel-activation
+    variant_id: activ-flashattn-jiterator
+    repository: flashattn
+    source_commit: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+    code_path: "flash_attn/ops/activations.py"
+    code_sha256: e1ff62aee67648a25298e94d43d2f7b79129436b4a255972cbe881045eac320b
+    backend: unknown
+    language: python
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcflashinfer-cuda
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "csrc/activation.cu"
+    code_sha256: 62cfbf17ec600613d2411fb462697bc9c1b1a54940b2542335e9d3723a93090b
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcflashinfer-triton
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "flashinfer/triton/kernels/activation.py"
+    code_sha256: 05c3d886cf261d0483f8616bbed22e968e2c6ba1f84b2c083b9e7d1f8410d868
+    backend: unknown
+    language: triton
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-dsv4-clamp
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/silu_mul_clamp_dsv4.cu"
+    code_sha256: 68d08dfa98b4ccb03e4aa3ff3d9baa5b657f0c3d838fe06f104ece90bae10148
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-fused-bias-gelu
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/fused_bias_gelu.cu"
+    code_sha256: 6a375cad64aa79ef6fa32e0ad2a29e2abd4d84ab7eca1f18221ad0c3cc7568ff
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp32", "fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-fused-bias-swiglu
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/fused_bias_swiglu.cu"
+    code_sha256: 55e7c7c6c4159f9498484fa850f30425448c603827f8c841cdffb1b0873f648b
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-nopack-quant
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/silu_mul_quant_fp8_nopack.cu"
+    code_sha256: 2e34e83534a8dfb68557a199527a73ff1a9ec4335db74e9eada6e626ab31e08e
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-sglang-clamp-check
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/jit_kernels/silu_and_mul_masked_post_quant.cu"
+    code_sha256: 852d34c323493c885926767c5b652f0d85cb6b813a454c0e0f2268c4b1638a39
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-sglang-gated
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/csrc/elementwise/activation.cu"
+    code_sha256: 74844faa80a16ddada5b743bbcb5ab0cb7c96d85dc2419e422db85fd41c321ea
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-sglang-per-group-quant
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/csrc/quantization/fused_silu_mul_per_group_quant.cu"
+    code_sha256: 28ccc4923eebb2316b8b5853aa708f6ec0d051f8f9bafb1896a77cb4b8160c18
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32", "fp8-e4m3", "int8"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-sglang-varlen-quant
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/csrc/quantization/silu_mul_quant_varlen.cu"
+    code_sha256: ef2c74ba4eb3d85178c4ccdac406c5129fbfbdf1487a51f25c7a4377258db994
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-triton-deepgemm
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "mcoplib/triton_silu_mul_fp8_quant_deep_gemm.py"
+    code_sha256: 40267a5651023acb3d4a852616e6bf256abfe02d8e201b7779025353c813df0f
+    backend: maca
+    language: triton
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-vllm-block-quant
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/quantization/fused_kernels/fused_silu_mul_block_quant.cu"
+    code_sha256: b4e5dde06ed16080760e648673c415ff5537b1a5188dd6b4a1100c4e19217ab6
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3", "int8"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-vllm-gated
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/activation_kernels.cu"
+    code_sha256: 899dcaa1f138cab15f3fef939652aec8be2e78efa3dbcce7503bfec37c0d9e02
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mcoplib-vllm-quant
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/quantization/activation_kernels.cu"
+    code_sha256: 33b76fa3dbee896b2f25fac76ebfd5f8b19e3aa1519783351e2997b20dbc8a0e
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-mctlass-epilogue
+    repository: mctlass
+    source_commit: 3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d
+    code_path: "include/mctlass/epilogue/thread/activation.h"
+    code_sha256: 85f0b0c2031792936b95ae5717916a3d185e82fbf56e156a455ea12822e73c9f
+    backend: maca
+    language: mctlass-cpp
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-tilekernels-swiglu-bwd
+    repository: tilekernels-metax
+    source_commit: 0266ab740980de7dc03a828b8259cd73d100c2eb
+    code_path: "tile_kernels/quant/swiglu_backward_and_per_token_cast_kernel.py"
+    code_sha256: 82035dc401e71415ba305410a79214d69c3209ae68348fe391bfffd6aa55c0c9
+    backend: cuda
+    language: tilelang
+    chips: ["unknown"]
+    dtypes: ["fp8-e4m3", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-tilekernels-swiglu-fwd
+    repository: tilekernels-metax
+    source_commit: 0266ab740980de7dc03a828b8259cd73d100c2eb
+    code_path: "tile_kernels/quant/swiglu_forward_and_per_token_cast_kernel.py"
+    code_sha256: 79f14f3d7512c7b39152271862fc7c04487d258427e00dae25eb0cc64c244ebf
+    backend: cuda
+    language: tilelang
+    chips: ["unknown"]
+    dtypes: ["bf16", "fp8-e4m3"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-tilekernels-swiglu-perchannel
+    repository: tilekernels-metax
+    source_commit: 0266ab740980de7dc03a828b8259cd73d100c2eb
+    code_path: "tile_kernels/quant/swiglu_forward_and_per_channel_cast_and_transpose_kernel.py"
+    code_sha256: ff87e42d0b1757ecaa2aefc615f663db116f6877bd424396461dfe3d6ba01472
+    backend: cuda
+    language: tilelang
+    chips: ["unknown"]
+    dtypes: ["bf16", "fp8-e4m3"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-tileops-gated
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/elementwise/activations.py"
+    code_sha256: fc0167456881e57a8d0bb629ce4f8987372da41e091fe86d57de0f72f74be65c
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: failed
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-tileops-moe-fused-act
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/moe/moe_grouped_gemm_persistent_fused_act_maca.py"
+    code_sha256: 9b5416368d0d6c9c5bbcfedb457c35bdc5e1476450e5df4876f91e2bb36b378d
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-activation
+    variant_id: activ-tileops-unary
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/elementwise/activations.py"
+    code_sha256: fc0167456881e57a8d0bb629ce4f8987372da41e091fe86d57de0f72f74be65c
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/activation.md
+  - kernel_id: kernel-dense-gemm
+    variant_id: dense-flashattn-fused-dense
+    repository: flashattn
+    source_commit: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+    code_path: "csrc/fused_dense_lib/fused_dense_cuda.cu"
+    code_sha256: e26d482eaa4a499f9fb7f060da10f64a5728f59808be7dbf90c5a40014e17057
+    backend: cuda
+    language: cuda-cpp
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/dense-gemm.md
+  - kernel_id: kernel-dense-gemm
+    variant_id: dense-mcflashinfer-triton-gemm
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "flashinfer/triton/kernels/sm_constraint_gemm.py"
+    code_sha256: fec317385b5b16f7b75466148f60dee479d5aa0145ea2fd3189906edea6a4e1f
+    backend: cuda
+    language: triton
+    chips: ["unknown"]
+    dtypes: ["bf16", "fp16", "fp8-e4m3"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/dense-gemm.md
+  - kernel_id: kernel-dense-gemm
+    variant_id: dense-mcoplib-dsv3-fused-a
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/dsv3_fused_a_gemm.cu"
+    code_sha256: 8951daacdf4b276c164b50c4f5c513e0f83750bcbb6777973db9dba33a9b8372
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/dense-gemm.md
+  - kernel_id: kernel-dense-gemm
+    variant_id: dense-mcoplib-dsv3-router
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/moe/dsv3_router_gemm_bf16_out.cu"
+    code_sha256: 49a44443fc245a3eae9f280d2bdb4c20257adb74748f76cc75612d19ed1f818c
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/dense-gemm.md
+  - kernel_id: kernel-dense-gemm
+    variant_id: dense-mctlass-base-device-gemm
+    repository: mctlass
+    source_commit: 3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d
+    code_path: "include/mctlass/gemm/device/gemm.h"
+    code_sha256: 548e7e5e5158ac33c9c973dc47c47f5395ae59548d5ee5354cc3d1955cc0c05f
+    backend: maca
+    language: mctlass-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: failed
+    benchmark: unmeasured
+    selection: deprecated
+    page: wiki/kernels/dense-gemm.md
+  - kernel_id: kernel-dense-gemm
+    variant_id: dense-tileops-cp-async
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/gemm/dense.py"
+    code_sha256: cf8355495400f53c82fbdf120452ca582729d2608a64d1182a80621382dc552a
+    backend: hybrid
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/dense-gemm.md
+  - kernel_id: kernel-dense-gemm
+    variant_id: dense-tileops-maca
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/gemm_maca.py"
+    code_sha256: 68cec066f56f219be4fd2698d5f5866efd8cfce62ace18d782f3bf789997c13c
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/dense-gemm.md
+  - kernel_id: kernel-dense-gemm
+    variant_id: dense-tileops-sm90-tma
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/gemm/dense.py"
+    code_sha256: cf8355495400f53c82fbdf120452ca582729d2608a64d1182a80621382dc552a
+    backend: cuda
+    language: tilelang
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/dense-gemm.md
+  - kernel_id: kernel-flash-attention
+    variant_id: fa-flashattn-bwd-xcore1000
+    repository: flashattn
+    source_commit: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+    code_path: "csrc/flash_attn/flash_global/flash_bwd_global.h"
+    code_sha256: c908cb331e590563a4e0b82f04c406fc162e9556668cf814c482cfd69ac6adb7
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/flash-attention.md
+  - kernel_id: kernel-flash-attention
+    variant_id: fa-flashattn-bwd-xcore1500
+    repository: flashattn
+    source_commit: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+    code_path: "csrc/flash_attn/flash_kernel/bwd_kernel/xcore1500/flash_bwd_kernel.h"
+    code_sha256: fc72e0236966135b0bc2c5b515e1b84fbf8d60f083154895e59a8bc2210af482
+    backend: maca
+    language: cuda-cpp
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/flash-attention.md
+  - kernel_id: kernel-flash-attention
+    variant_id: fa-flashattn-fwd-xcore1000
+    repository: flashattn
+    source_commit: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+    code_path: "csrc/flash_attn/flash_kernel/fwd_kernel/xcore1000/flash_fwd_kernel.h"
+    code_sha256: 45be2ec018e1afd4b05557fc80686a91748564658ebbcddf11d25a82c147017c
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/flash-attention.md
+  - kernel_id: kernel-flash-attention
+    variant_id: fa-flashattn-fwd-xcore1500
+    repository: flashattn
+    source_commit: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+    code_path: "csrc/flash_attn/flash_kernel/fwd_kernel/xcore1500/flash_fwd_kernel.h"
+    code_sha256: f275f4f0e20a6f810b03252d700bac803cd7b64dbb4dd215cdb6ba0963246aaa
+    backend: maca
+    language: cuda-cpp
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/flash-attention.md
+  - kernel_id: kernel-flash-attention
+    variant_id: fa-flashattn-splitkv
+    repository: flashattn
+    source_commit: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+    code_path: "csrc/flash_attn/flash_global/flash_fwd_split_global.h"
+    code_sha256: ad60e2900f1d3c527dd7b217f01ce04b28db2ce855a77f7ad6f8d6b22fe4dba6
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/flash-attention.md
+  - kernel_id: kernel-flash-attention
+    variant_id: fa-mcflashinfer-prefill
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "include/flashinfer/attention/prefill.cuh"
+    code_sha256: 707d703efaab19449af2aa6599bf62e709143b5b775c19a37d789a59716be5c3
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/flash-attention.md
+  - kernel_id: kernel-flashmla
+    variant_id: mla-flashmla-dense-xcore1000
+    repository: flashmla
+    source_commit: b246af19465084b1a97d4de480c3ea0c1b356e4c
+    code_path: "csrc/flash_kernel/xcore1000/flash_fwd_mla_kernel_k64_64x16_8waves_xcore1000.h"
+    code_sha256: 0d7edfe4fab1ec6203c25eec898aa7c97fe12fa661388a6fc18b0d01abe0e060
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/flashmla.md
+  - kernel_id: kernel-flashmla
+    variant_id: mla-flashmla-dense-xcore1500
+    repository: flashmla
+    source_commit: b246af19465084b1a97d4de480c3ea0c1b356e4c
+    code_path: "csrc/flash_kernel/xcore1500/flash_fwd_mla_kernel_k64_64x32_8waves_xcore1500.h"
+    code_sha256: fcf3731d2209ee11842aa08e204057523932dc99b89b3cf55e14177e29ab03d9
+    backend: maca
+    language: cuda-cpp
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/flashmla.md
+  - kernel_id: kernel-flashmla
+    variant_id: mla-flashmla-sparse-decode
+    repository: flashmla
+    source_commit: b246af19465084b1a97d4de480c3ea0c1b356e4c
+    code_path: "csrc/flash_kernel/xcore1000/flash_fwd_sparse_mla_kernel_k64_64x16_8waves_xcore1000.h"
+    code_sha256: 7c2d8a7f4a8490184a6c3eede365630742b6333f96bd183dd0055a6bf1f876db
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/flashmla.md
+  - kernel_id: kernel-flashmla
+    variant_id: mla-flashmla-sparse-prefill
+    repository: flashmla
+    source_commit: b246af19465084b1a97d4de480c3ea0c1b356e4c
+    code_path: "csrc/flash_kernel/xcore1000/sparse_prefill_kernel_64x16_8waves_xcore1000.h"
+    code_sha256: f2a6c2daba36f54dbe7037aa655294e7fb5f0e700e93f9a1fc5fb3f4ef393853
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/flashmla.md
+  - kernel_id: kernel-flashmla
+    variant_id: mla-mcflashinfer
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "include/flashinfer/attention/mla.cuh"
+    code_sha256: 618c7b9eefe8ab999ef8631291a42e81b772cf723af5812c2760ef509271ac43
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/flashmla.md
+  - kernel_id: kernel-flashmla
+    variant_id: mla-mcoplib-fused
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/csrc/attention/fused_mla.cu"
+    code_sha256: 977fdaa7cc7f499b81587f96bbb23abcde2ceb9bcbda12b84f3363446f0fa8f3
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/flashmla.md
+  - kernel_id: kernel-grouped-gemm
+    variant_id: grouped-mcflashinfer-segment
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "include/flashinfer/gemm/group_gemm.cuh"
+    code_sha256: 3ab8849983bdac23e98cf6546d24fec3954b9ecf01d7705b279657be00149993
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/grouped-gemm.md
+  - kernel_id: kernel-grouped-gemm
+    variant_id: grouped-mcoplib-mctlass-int8
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu"
+    code_sha256: 75e005ed7391e0dfe05d3957272dc555bad62d43331fba9ee8075a1064e23622
+    backend: maca
+    language: mctlass-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["int8", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/grouped-gemm.md
+  - kernel_id: kernel-grouped-gemm
+    variant_id: grouped-mcoplib-tn-config
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/include/gemm_tn_configure.h"
+    code_sha256: a4d6c04f19307ee525fbb7cd48216ee0d0c4e0d6b6dd6bb6b0ecc41233ee342e
+    backend: maca
+    language: mctlass-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["int8", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/grouped-gemm.md
+  - kernel_id: kernel-grouped-gemm
+    variant_id: grouped-mctlass-device
+    repository: mctlass
+    source_commit: 3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d
+    code_path: "include/mctlass/gemm/device/gemm_grouped.h"
+    code_sha256: 35e7e6e0844f6e5201100ba196e70c7e9b2309ce4d788d604d9697d7d2a8e53e
+    backend: maca
+    language: mctlass-cpp
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/grouped-gemm.md
+  - kernel_id: kernel-grouped-gemm
+    variant_id: grouped-tileops-general
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/gemm/grouped/general.py"
+    code_sha256: 9ed8dd6a4ad0997e06d59de6bbd4df7afc4561d01802a4108316729bca845a4f
+    backend: hybrid
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/grouped-gemm.md
+  - kernel_id: kernel-grouped-gemm
+    variant_id: grouped-tileops-persistent
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/gemm/grouped/persistent.py"
+    code_sha256: 3cff66435051e4f91a03d243d6f13a6e425866e4678bbd75190d5cd6403d0119
+    backend: cuda
+    language: tilelang
+    chips: ["unknown"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/grouped-gemm.md
+  - kernel_id: kernel-grouped-gemm
+    variant_id: grouped-tileops-persistent-maca
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/gemm/grouped/grouped_gemm_persistent_maca.py"
+    code_sha256: ba6e3841408a329a315e1aef25d34454229d682a974a9ff6cab2034c42511802
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/grouped-gemm.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-flashattn-kvcache-append
+    repository: flashattn
+    source_commit: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+    code_path: "csrc/flash_attn/flash_api/flash_api_fwd_kvcache.cpp"
+    code_sha256: a4b68ea4f58f450ae0ca69d28ade2a7558a56a97fac9b41cfcb916ac2bab3ce4
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcflashinfer-append-paged-kv
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "csrc/page.cu"
+    code_sha256: a80ff68a22da8853aaeac9d371ab1a63f3be924dca42340660d473a088260a99
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3", "fp8-e5m2"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-fp8-ds-upconvert
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/cache_kernels.cu"
+    code_sha256: 878881f438fde0f358d27fdaaf3aa2adea7c81a3964cbb83088722c8d58716f6
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp8-e4m3", "fp8-e5m2"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-fused-rmsnorm-rope-quant-reshape
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/fused_rmsnorm_rope_quant_reshape_and_cache.cu"
+    code_sha256: a9b6842d708b709cc3d18e38f366e2ce4f19e58939fa2d7af9ef4d0e41fbb958
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp8-e4m3", "int8"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-gather-dequant
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/cache_kernels.cu"
+    code_sha256: 878881f438fde0f358d27fdaaf3aa2adea7c81a3964cbb83088722c8d58716f6
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "fp32", "fp8-e4m3", "fp8-e5m2"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-lmdeploy-reshape-new
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/lmdeploy/ops/cache_kernels.cu"
+    code_sha256: 0819ee3d4613586f69518a5993c1bd5c75a6b65f4ad86cbb8bb6e486c495333d
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "fp32"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-mla-concat
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/cache_kernels.cu"
+    code_sha256: 878881f438fde0f358d27fdaaf3aa2adea7c81a3964cbb83088722c8d58716f6
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "fp32", "fp8-e4m3", "fp8-e5m2"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-mla-concat-grouped
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/cache_kernels.cu"
+    code_sha256: 878881f438fde0f358d27fdaaf3aa2adea7c81a3964cbb83088722c8d58716f6
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp8-e4m3", "fp8-e5m2"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-mla-fp8-ds
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/cache_kernels.cu"
+    code_sha256: 878881f438fde0f358d27fdaaf3aa2adea7c81a3964cbb83088722c8d58716f6
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "fp8-e4m3"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-mla-rope-fused
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/cache_kernels_fused.cu"
+    code_sha256: 13842a8955906e119d2c5f43037ec51eb36c459bdc29b56eb6cd69aaa4e24dce
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "fp32", "fp8-e4m3", "fp8-e5m2"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-vllm-reshape
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/cache_kernels.cu"
+    code_sha256: 878881f438fde0f358d27fdaaf3aa2adea7c81a3964cbb83088722c8d58716f6
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "fp32", "fp8-e4m3", "int8"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-mcoplib-vllm-reshape-flash
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/cache_kernels.cu"
+    code_sha256: 878881f438fde0f358d27fdaaf3aa2adea7c81a3964cbb83088722c8d58716f6
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "fp32", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-kv-cache
+    variant_id: cache-tileops-paged-kv-write
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/attention/paged_cache_write.py"
+    code_sha256: 1f8817cb77bf6978c5297ee33d4608bfa83545095484bd3fa7994fdd9a5c2237
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/kv-cache.md
+  - kernel_id: kernel-linear-attention
+    variant_id: la-mcoplib-delta-chunk
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/chunk_gated_delta_rule_fwd_h_native.cu"
+    code_sha256: e402f0205ea2c2c9ccc9e56fc7187877c412284304c8f493f859c24245ea56c1
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/linear-attention.md
+  - kernel_id: kernel-linear-attention
+    variant_id: la-mcoplib-gdn
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/gdn/fused_gdn_decode_kernel.cu"
+    code_sha256: 238192dd17e6a25f213b91a633ebc635195b8e2df146fd4064c8268e3d5c81a9
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/linear-attention.md
+  - kernel_id: kernel-linear-attention
+    variant_id: la-mcoplib-kda
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/kimi_k3/fused_kda_decode_kernel.cu"
+    code_sha256: bc04264acc6f2b600539fe07aeb5a941767842f5be4303026fe18f89f01bd99b
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550", "c600u"]
+    dtypes: ["bf16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/linear-attention.md
+  - kernel_id: kernel-linear-attention
+    variant_id: la-mcoplib-sigmoid-gating
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/fused_sigmoid_gating_delta_rule_update_native.cu"
+    code_sha256: b76d5e95b50630585eaba6287b9cc4e6105692e893ae041c424f816385c74420
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/linear-attention.md
+  - kernel_id: kernel-linear-attention
+    variant_id: la-tileops-deltanet-bwd-maca
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/linear_attention/deltanet/deltanet_bwd_maca.py"
+    code_sha256: ead06975886d0199cf1de6e1f2ae34b71219fb47ed3ec5b2b015f23952c05bd5
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp32", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/linear-attention.md
+  - kernel_id: kernel-linear-attention
+    variant_id: la-tileops-gdn-dense-maca
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/linear_attention/gdn/dense_maca.py"
+    code_sha256: f4aaf0dc89795d46a000123d0819abadb697a572749ce593c14e3e52830d45d3
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/linear-attention.md
+  - kernel_id: kernel-linear-attention
+    variant_id: la-tileops-gla-fwd-maca
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/linear_attention/deltanet/gla/gla_fwd_maca.py"
+    code_sha256: 396d6a7ab398c558b3be240f986d3e038f790c39468042467541ab7760235daf
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp32"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/linear-attention.md
+  - kernel_id: kernel-linear-attention
+    variant_id: la-tileops-kda-cuda
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/linear_attention/kda/decode.py"
+    code_sha256: 178c26efdbf32c7ebf18d616e24a66980d51ce24bde4064e4b99d844b89cf41d
+    backend: cuda
+    language: tilelang
+    chips: ["unknown"]
+    dtypes: ["bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/linear-attention.md
+  - kernel_id: kernel-mctlass-integration
+    variant_id: integration-mcflashinfer-group-gemm
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "include/flashinfer/gemm/group_gemm.cuh"
+    code_sha256: 3ab8849983bdac23e98cf6546d24fec3954b9ecf01d7705b279657be00149993
+    backend: maca
+    language: mctlass-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/mctlass-integration.md
+  - kernel_id: kernel-mctlass-integration
+    variant_id: integration-mcoplib-contiguous-int8
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/csrc/moe/grouped_gemm_mctlass_int8_cuda.cu"
+    code_sha256: 75e005ed7391e0dfe05d3957272dc555bad62d43331fba9ee8075a1064e23622
+    backend: maca
+    language: mctlass-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["int8", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/mctlass-integration.md
+  - kernel_id: kernel-mctlass-integration
+    variant_id: integration-mcoplib-moe-w4a16
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/csrc/moe/moe_fused_w4a16_cuda.cu"
+    code_sha256: 69a24e34845b97019bbdab42f0f60a07d30b0cb072942197d91bbd02dcc24cd3
+    backend: maca
+    language: mctlass-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "int4", "uint8"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/mctlass-integration.md
+  - kernel_id: kernel-moe
+    variant_id: moe-mcoplib-gate-deepseek
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/fused_moe_gate_deepseek.cu"
+    code_sha256: 108380f0a8b2f22b571b7626794f1bd2a1fa591a686c816c23a7acac36f397bd
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/moe.md
+  - kernel_id: kernel-moe
+    variant_id: moe-mcoplib-init-routing
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/moe_init_routing_v4.cu"
+    code_sha256: 3db3af6ee7500dc6cb7616beaf8460fc8ec9965e4d8ce37e57efab0985f6b26b
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "fp32", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/moe.md
+  - kernel_id: kernel-moe
+    variant_id: moe-mcoplib-softmax-topk
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/moe_softmax_topk.cu"
+    code_sha256: 672024d5de38d4eda41dcbd54b62fd5929c932d3e76a7ca34a8cf0b3f9e4af18
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550", "c600u"]
+    dtypes: ["fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/moe.md
+  - kernel_id: kernel-moe
+    variant_id: moe-mcoplib-swiglu
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/moe_swiglu_dq.cu"
+    code_sha256: b35f6e89228f3358358244b17931a8756a322879075549bcdaf265421636da08
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550", "c600u"]
+    dtypes: ["bf16", "fp16", "fp8-e4m3", "int8"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/moe.md
+  - kernel_id: kernel-moe
+    variant_id: moe-mcoplib-w4a16-unbuilt
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/sglang/csrc/moe/moe_fused_w4a16_cuda.cu"
+    code_sha256: 69a24e34845b97019bbdab42f0f60a07d30b0cb072942197d91bbd02dcc24cd3
+    backend: maca
+    language: mctlass-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["int4", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/moe.md
+  - kernel_id: kernel-moe
+    variant_id: moe-tilekernels-top2-gate
+    repository: tilekernels-metax
+    source_commit: 0266ab740980de7dc03a828b8259cd73d100c2eb
+    code_path: "tile_kernels/moe/top2_sum_gate_kernel.py"
+    code_sha256: 43e8aae39ddb7388a4004282780858022f739eec9abb1e47a4d62ce8cde6b6f6
+    backend: unknown
+    language: tilelang
+    chips: ["unknown"]
+    dtypes: ["fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/moe.md
+  - kernel_id: kernel-moe
+    variant_id: moe-tileops-experts
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/moe/moe_grouped_gemm.py"
+    code_sha256: f585b4d4e0405d08732940e43be7ba807f03c9226ef8e14f94ad0104f967f49f
+    backend: hybrid
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/moe.md
+  - kernel_id: kernel-moe
+    variant_id: moe-tileops-shared-expert-maca
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/moe/shared_expert_mlp_maca.py"
+    code_sha256: 63e0e5fadbf449675a43e0653252fb0acb6a5cf6ff1f0406e27229ae62cc1dad
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/moe.md
+  - kernel_id: kernel-paged-attention
+    variant_id: paged-mcflashinfer-decode
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "csrc/batch_decode.cu"
+    code_sha256: d18e8beabe085db5a3cbc596ee0c18a59cdbf181c6867baf20c3f7f0b10cea19
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3", "fp8-e5m2"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/paged-attention.md
+  - kernel_id: kernel-paged-attention
+    variant_id: paged-mcflashinfer-prefill
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "csrc/batch_prefill.cu"
+    code_sha256: c023d1e4a9b185cb965b14a13d4aa90ab0a3cae98012d85af40efb04f994e73f
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/paged-attention.md
+  - kernel_id: kernel-paged-attention
+    variant_id: paged-mcoplib-v1
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/attention/paged_attention_v1.cu"
+    code_sha256: 9cec350c2c5d2ee0ccaca0718f5b4c858fd2d4c8c828330c52f49bf9c89e9cb2
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/paged-attention.md
+  - kernel_id: kernel-paged-attention
+    variant_id: paged-mcoplib-v2
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/attention/paged_attention_v2.cu"
+    code_sha256: ae33df83150813e689bf2b2ae74f8c7a3ca80815a69f40cc7e877ea123b77bee
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/paged-attention.md
+  - kernel_id: kernel-paged-attention
+    variant_id: paged-tileops-gqa
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/attention/gqa/paged.py"
+    code_sha256: 4136f7b4113329c3bb5c5a46cdbd14ffc869dbbc008a297200242b6491a8a4d5
+    backend: hybrid
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/paged-attention.md
+  - kernel_id: kernel-quantization
+    variant_id: quant-mcoplib-awq
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/quantization/awq/gemm_kernels.cu"
+    code_sha256: f2450fe87eef965d09eb9cf5837c9837836e14ce2f52869b1be737b4d5c1136a
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "int4"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/quantization.md
+  - kernel_id: kernel-quantization
+    variant_id: quant-mcoplib-fp8-pertoken
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/quantization/w8a8/fp8/per_token_group_quant.cu"
+    code_sha256: 41115b833cdc675abf3048bb7b69e49bdc607e940f5c3b96a8ab8d0a781e87b3
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550", "c600u"]
+    dtypes: ["bf16", "fp16", "fp8-e4m3"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/quantization.md
+  - kernel_id: kernel-quantization
+    variant_id: quant-mcoplib-gptq-marlin
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/gptq_marlin.cu"
+    code_sha256: b503571a3fc1d65b64f1c805cfa9a3027f115636570398031aaa8c85b59c941f
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["bf16", "fp16", "int4", "int8"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/quantization.md
+  - kernel_id: kernel-quantization
+    variant_id: quant-mcoplib-gptq-qgemm
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/quantization/gptq/q_gemm.cu"
+    code_sha256: c14352f92dfe82d26bf11587f450802ce3e4b8158da95be20e54a1b0cfcd3ca7
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "int4", "int8"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/quantization.md
+  - kernel_id: kernel-quantization
+    variant_id: quant-mcoplib-int8-pertoken
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/per_token_quant_int8.cu"
+    code_sha256: 56c9576c5b89644a70e2049ca582cdf0dd7e6b045adaf92a9239b4c748775042
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550", "c600u"]
+    dtypes: ["int8", "bf16", "fp16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/quantization.md
+  - kernel_id: kernel-quantization
+    variant_id: quant-tileops-w4a16
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/gemm/w4a16.py"
+    code_sha256: d84e226ade69e74f4a66c76a73ab86a19abddc138d4615996feb35568fc44c15
+    backend: hybrid
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["int4", "fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/quantization.md
+  - kernel_id: kernel-quantization
+    variant_id: quant-tileops-w4a8
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/gemm/w4a8_decode.py"
+    code_sha256: 5c482c607ab307077405ba5d34ee7325ce51abae1018c59e0a6a69d9591b0923
+    backend: cuda
+    language: tilelang
+    chips: ["unknown"]
+    dtypes: ["int4", "fp8-e4m3", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/quantization.md
+  - kernel_id: kernel-reduction-scan
+    variant_id: scan-tileops-pre-segment
+    repository: tileops-metax
+    source_commit: 2c3d069ab0c8b9d2c0ccea4fb268003c4905e81b
+    code_path: "src/tileops/_kernels/reduction/cumulative.py"
+    code_sha256: cd55a2e08a06f6e6c41662c0bc72a1c80ef1954bf68f761d9221346b3de0da8d
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/reduction-scan.md
+  - kernel_id: kernel-reduction-scan
+    variant_id: scan-tileops-segmented-c500
+    repository: tileops-metax
+    source_commit: 73995db72b31d13ef871e34c321573471c6a86a8
+    code_path: "src/tileops/_kernels/reduction/cumulative.py"
+    code_sha256: 0d81be3f64f7024a96950e3e64f5acb0629b9eb26388f738d17b5a7f8a2a089b
+    backend: maca
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: failed
+    benchmark: unmeasured
+    selection: deprecated
+    page: wiki/kernels/reduction-scan.md
+  - kernel_id: kernel-rmsnorm
+    variant_id: rmsnorm-mcflashinfer
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "csrc/norm.cu"
+    code_sha256: 395065f6fde7b5b252958e4f2e5898b5c7107cb30360992e30a194b138b6af45
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/rmsnorm.md
+  - kernel_id: kernel-rmsnorm
+    variant_id: rmsnorm-mcoplib-default-op
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/fused_rms_norm_dq.cu"
+    code_sha256: 0ca7012d39d5e3b5ab4c5ee2d0e7471220367838d0d407893923cfeb6b98dc93
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/rmsnorm.md
+  - kernel_id: kernel-rmsnorm
+    variant_id: rmsnorm-mcoplib-qk
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/qk_rms_norm.cu"
+    code_sha256: 3948750582c510451dffd0336c4a5787edd2663d22e779896bd905d3e8ea4b71
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550", "c600u"]
+    dtypes: ["bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/rmsnorm.md
+  - kernel_id: kernel-rmsnorm
+    variant_id: rmsnorm-mcoplib-vllm-c
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/layernorm_kernels.cu"
+    code_sha256: de515ef378c8efef4843557e2593fbb9418f11070c434a0c62d4e331207841af
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550", "c600u"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/rmsnorm.md
+  - kernel_id: kernel-rmsnorm
+    variant_id: rmsnorm-tileops-tilelang
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/norm/rms_norm.py"
+    code_sha256: a397214c35e8155e5177bb0bcefb427c50dccb9c4cc22c2c6246b55308988835
+    backend: hybrid
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/rmsnorm.md
+  - kernel_id: kernel-rope
+    variant_id: rope-mcflashinfer
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "csrc/rope.cu"
+    code_sha256: 60a3ffc0404b5b27ba775fd618515c087a3a66c056adee72d74a73c2e2f16c56
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/rope.md
+  - kernel_id: kernel-rope
+    variant_id: rope-mcoplib-fused
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/fused_rope.cu"
+    code_sha256: aacf00413dcf8aef86f53d299338b36899b234a8d9098fdd5b1e21d615e7ef57
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16"]
+    correctness: unverified
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/rope.md
+  - kernel_id: kernel-rope
+    variant_id: rope-mcoplib-vllm
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/pos_encoding_kernels.cu"
+    code_sha256: 91dd824f625bb880ef54bd9e3807062d51136f783fd3379e2dc67e1b83c44d68
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/rope.md
+  - kernel_id: kernel-rope
+    variant_id: rope-tileops-tilelang
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/rope.py"
+    code_sha256: 58e2ef719b5d5f8bae5daa185ca3c94968a8f5b43dad5193448fc8039aa592b0
+    backend: hybrid
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp16", "bf16", "fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/rope.md
+  - kernel_id: kernel-sampling
+    variant_id: sampling-mcflashinfer
+    repository: mcflashinfer
+    source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+    code_path: "csrc/sampling.cu"
+    code_sha256: c977eebc95b200f3e6d23b3030fbafa4fccc34b6d3c7e52a66d83565cdc44b68
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: experimental
+    page: wiki/kernels/sampling.md
+  - kernel_id: kernel-sampling
+    variant_id: sampling-mcoplib-gumbel
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "mcoplib/triton_gumbel_sample.py"
+    code_sha256: 4b5368bda01a6de90059cf9c099856ceebdc5bbb9ed1a4588c0d027dbca49b1e
+    backend: maca
+    language: triton
+    chips: ["c500", "c550"]
+    dtypes: ["fp32", "bf16"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/sampling.md
+  - kernel_id: kernel-sampling
+    variant_id: sampling-mcoplib-persistent-topk
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/topk.cu"
+    code_sha256: b68ea37d42510d6d7d3064dced13328b8e8b6044df56b73d11e9ba04e3e78f81
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp32", "int32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/sampling.md
+  - kernel_id: kernel-sampling
+    variant_id: sampling-mcoplib-sampler
+    repository: mcoplib
+    source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+    code_path: "op/vllm/sampler.cu"
+    code_sha256: c313005c3062de1036b256ce35c96ee5cfe072e2f084db68df80ec777265b0fe
+    backend: maca
+    language: cuda-cpp
+    chips: ["c500", "c550"]
+    dtypes: ["fp32", "bf16", "int32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/sampling.md
+  - kernel_id: kernel-sampling
+    variant_id: sampling-tileops
+    repository: tileops-metax
+    source_commit: 916221870e092fff9c2219ef7d15f2e52299e141
+    code_path: "src/tileops/_kernels/sampling/sampling_from_probs.py"
+    code_sha256: f7a396e036ef00fb8100abf80c76d5b77dc309d72e9c616bdef37728b4b4c06a
+    backend: hybrid
+    language: tilelang
+    chips: ["c500", "c550"]
+    dtypes: ["fp32"]
+    correctness: partial
+    benchmark: unmeasured
+    selection: supported
+    page: wiki/kernels/sampling.md

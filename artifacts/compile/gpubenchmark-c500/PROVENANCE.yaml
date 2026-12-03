@@ -1,0 +1,38 @@
+origin_url: https://github.com/MetaX-MACA/gpuBenchmark
+upstream_repo: MetaX-MACA/gpuBenchmark
+upstream_sha: c036397faf50b02173820f4ceba61771c473c181
+license: Apache-2.0
+retrieved_at: '2026-11-30'
+asset_mode: derived
+source_commit: c036397faf50b02173820f4ceba61771c473c181
+derived_from: "Built and run on C500 with MACA 3.8.2.6; outputs captured verbatim"
+files:
+  - local_path: commands.sh
+    role: derived-source
+    mode: derived
+    sha256: e630b4d219f06f46a9fc394c5d7882e7b3fd1a22aae9e09457a3dc9be83a772d
+  - local_path: environment.txt
+    role: benchmark-record
+    mode: derived
+    sha256: 441eee16862a52470a495bce7d56f301ba65c579573322f4e0286844f4d96200
+  - local_path: d2d-memcpy.txt
+    role: benchmark-record
+    mode: derived
+    sha256: 461eac81853c48469fad34ede42da6e3f80d806a4d9c5ec322a9921bb477343e
+  - local_path: global_load_full_block.txt
+    role: benchmark-record
+    mode: derived
+    sha256: c3760f9d98648748135f85b40edb3d015b2001eeaf4b471e86b682a3825c91a6
+  - local_path: thrust_reduce.txt
+    role: benchmark-record
+    mode: derived
+    sha256: deb1671d3247f5c014b22b208e4eb7342d5fc2af68bace0d4388a4541ec9722d
+  - local_path: matrixMulti-f32.txt
+    role: benchmark-record
+    mode: derived
+    sha256: f277a6d755288424154e7e4a67c1a30706a2a4c8776f58c10ff18528c937903d
+  - local_path: README.md
+    role: benchmark-record
+    mode: derived
+    sha256: 4cdc09b03faefe881aa899378100c08ec2a262e0b120fffd79303f75bd304c81
+notes: "Raw outputs; conversions in README. Earlier 1429 GB/s thrust figure was wrong."

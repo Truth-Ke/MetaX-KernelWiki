@@ -1,0 +1,105 @@
+2026-11-30 15:49:09  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:133): TileLang begins to compile kernel `main` with `out_idx=[-1]`
+2026-11-30 15:49:10  [TileLang:tilelang:WARNING] (phase.py:273): Should support PDL for maca target
+2026-11-30 15:49:12  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:141): TileLang completes to compile kernel `main`
+compile+jit wall time: 5.11s
+c dtype torch.bfloat16 shape (512, 512)
+max_abs_err 0.125 mean_abs_err 3.467212081886828e-06
+max_rel_err 0.0011013215859030838
+CORRECTNESS: PASS
+median latency: 0.0387 ms (min 0.0371, mean 0.0387)
+TFLOPS: 6.944
+torch.matmul median latency: 0.0223 ms, TFLOPS: 12.053
+speedup vs torch: 0.576x
+=== kernel source (first 120 lines) ===
+#include <tl_templates/maca/gemm.h>
+#include <tl_templates/maca/copy.h>
+#include <tl_templates/maca/reduce.h>
+#include <tl_templates/maca/intrin.h>
+#include <tl_templates/maca/atomic.h>
+#include <tl_templates/maca/ldsm.h>
+#include <tl_templates/maca/threadblock_swizzle.h>
+#include <tl_templates/maca/debug.h>
+
+extern "C" __global__ void main_kernel(const bfloat16_t* __restrict__ A, const bfloat16_t* __restrict__ B, bfloat16_t* __restrict__ C);
+extern "C" __global__ void __launch_bounds__(128, 1) main_kernel(const bfloat16_t* __restrict__ A, const bfloat16_t* __restrict__ B, bfloat16_t* __restrict__ C) {
+  extern __shared__ __align__(1024) uchar buf_dyn_shmem[];
+  float C_l[32];
+  bfloat16_t C_local_cast[4];
+  #pragma unroll
+  for (int i = 0; i < 8; ++i) {
+    float broadcast_var = 0x0p+0f/*0.000000e+00*/;
+    *(float4*)(C_l + (i * 4)) = make_float4(broadcast_var, broadcast_var, broadcast_var, broadcast_var);
+  }
+  #pragma unroll
+  for (int i_1 = 0; i_1 < 4; ++i_1) {
+    *(uint4*)(((bfloat16_t*)buf_dyn_shmem) + (((((i_1 * 1024) + ((((int)threadIdx.x) >> 3) * 64)) + (((((((int)threadIdx.x) & 63) >> 5) + ((((int)threadIdx.x) & 7) >> 2)) & 1) * 32)) + (((((((int)threadIdx.x) & 31) >> 4) + ((((int)threadIdx.x) & 3) >> 1)) & 1) * 16)) + (((((((int)threadIdx.x) & 15) >> 3) + (((int)threadIdx.x) & 1)) & 1) * 8))) = *(uint4*)(A + ((((((int)blockIdx.y) * 32768) + (i_1 * 8192)) + ((((int)threadIdx.x) >> 3) * 512)) + ((((int)threadIdx.x) & 7) * 8)));
+  }
+  #pragma unroll
+  for (int i_2 = 0; i_2 < 4; ++i_2) {
+    *(uint4*)(((bfloat16_t*)buf_dyn_shmem) + ((((((i_2 * 1024) + ((((int)threadIdx.x) >> 3) * 64)) + (((((((int)threadIdx.x) & 63) >> 5) + ((((int)threadIdx.x) & 7) >> 2)) & 1) * 32)) + (((((((int)threadIdx.x) & 31) >> 4) + ((((int)threadIdx.x) & 3) >> 1)) & 1) * 16)) + (((((((int)threadIdx.x) & 15) >> 3) + (((int)threadIdx.x) & 1)) & 1) * 8)) + 8192)) = *(uint4*)(B + ((((i_2 * 8192) + ((((int)threadIdx.x) >> 3) * 512)) + (((int)blockIdx.x) * 64)) + ((((int)threadIdx.x) & 7) * 8)));
+  }
+  for (int k = 0; k < 7; ++k) {
+    __syncthreads();
+    #pragma unroll
+    for (int i_3 = 0; i_3 < 4; ++i_3) {
+      *(uint4*)(((bfloat16_t*)buf_dyn_shmem) + ((((((((k + 1) & 1) * 4096) + (i_3 * 1024)) + ((((int)threadIdx.x) >> 3) * 64)) + (((((((int)threadIdx.x) & 63) >> 5) + ((((int)threadIdx.x) & 7) >> 2)) & 1) * 32)) + (((((((int)threadIdx.x) & 31) >> 4) + ((((int)threadIdx.x) & 3) >> 1)) & 1) * 16)) + (((((((int)threadIdx.x) & 15) >> 3) + (((int)threadIdx.x) & 1)) & 1) * 8))) = *(uint4*)(A + ((((((((int)blockIdx.y) * 32768) + (i_3 * 8192)) + ((((int)threadIdx.x) >> 3) * 512)) + (k * 64)) + ((((int)threadIdx.x) & 7) * 8)) + 64));
+    }
+    #pragma unroll
+    for (int i_4 = 0; i_4 < 4; ++i_4) {
+      *(uint4*)(((bfloat16_t*)buf_dyn_shmem) + (((((((((k + 1) & 1) * 4096) + (i_4 * 1024)) + ((((int)threadIdx.x) >> 3) * 64)) + (((((((int)threadIdx.x) & 63) >> 5) + ((((int)threadIdx.x) & 7) >> 2)) & 1) * 32)) + (((((((int)threadIdx.x) & 31) >> 4) + ((((int)threadIdx.x) & 3) >> 1)) & 1) * 16)) + (((((((int)threadIdx.x) & 15) >> 3) + (((int)threadIdx.x) & 1)) & 1) * 8)) + 8192)) = *(uint4*)(B + ((((((k * 32768) + (i_4 * 8192)) + ((((int)threadIdx.x) >> 3) * 512)) + (((int)blockIdx.x) * 64)) + ((((int)threadIdx.x) & 7) * 8)) + 32768));
+    }
+    bfloat16_t A_local[8];
+    bfloat16_t B_local[16];
+    __syncthreads();
+    for (int ki = 0; ki < 4; ++ki) {
+      for (int i_5 = 0; i_5 < 2; ++i_5) {
+        *(uint2*)(A_local + (i_5 * 4)) = *(uint2*)(((bfloat16_t*)buf_dyn_shmem) + (((((((((k & 1) * 4096) + ((((int)threadIdx.x) >> 6) * 2048)) + (i_5 * 1024)) + ((((int)threadIdx.x) & 15) * 64)) + (((((((int)threadIdx.x) & 7) >> 2) + (ki >> 1)) & 1) * 32)) + (((((((int)threadIdx.x) & 3) >> 1) + (ki & 1)) & 1) * 16)) + (((((((int)threadIdx.x) & 63) >> 5) + (((int)threadIdx.x) & 1)) & 1) * 8)) + (((((int)threadIdx.x) & 31) >> 4) * 4)));
+      }
+      for (int j = 0; j < 4; ++j) {
+        for (int local_id = 0; local_id < 4; ++local_id) {
+          B_local[((j * 4) + local_id)] = ((bfloat16_t*)buf_dyn_shmem)[((((((((((k & 1) * 4096) + (ki * 1024)) + (((((int)threadIdx.x) & 63) >> 4) * 256)) + (local_id * 64)) + (((((((int)threadIdx.x) & 31) >> 4) + (j >> 1)) & 1) * 32)) + ((((local_id >> 1) + (j & 1)) & 1) * 16)) + (((((((int)threadIdx.x) & 15) >> 3) + (local_id & 1)) & 1) * 8)) + (((int)threadIdx.x) & 7)) + 8192)];
+        }
+      }
+      for (int i_6 = 0; i_6 < 2; ++i_6) {
+        for (int j_1 = 0; j_1 < 4; ++j_1) {
+          {
+      *(((float32x4*)C_l) + ((i_6 * 4) + j_1)) = __builtin_mxc_mma_16x16x16bf16(*(((bfloat16x4_vec*)B_local) + j_1),
+                    *(((bfloat16x4_vec*)A_local) + i_6),
+                    *(((float32x4*)C_l) + ((i_6 * 4) + j_1)));
+    };
+        }
+      }
+    }
+  }
+  bfloat16_t A_local_1[8];
+  bfloat16_t B_local_1[16];
+  for (int ki_1 = 0; ki_1 < 4; ++ki_1) {
+    for (int i_7 = 0; i_7 < 2; ++i_7) {
+      *(uint2*)(A_local_1 + (i_7 * 4)) = *(uint2*)(((bfloat16_t*)buf_dyn_shmem) + (((((((((((int)threadIdx.x) >> 6) * 2048) + (i_7 * 1024)) + ((((int)threadIdx.x) & 15) * 64)) + (((((((int)threadIdx.x) & 7) >> 2) + (ki_1 >> 1)) & 1) * 32)) + (((((((int)threadIdx.x) & 3) >> 1) + (ki_1 & 1)) & 1) * 16)) + (((((((int)threadIdx.x) & 63) >> 5) + (((int)threadIdx.x) & 1)) & 1) * 8)) + (((((int)threadIdx.x) & 31) >> 4) * 4)) + 4096));
+    }
+    for (int j_2 = 0; j_2 < 4; ++j_2) {
+      for (int local_id_1 = 0; local_id_1 < 4; ++local_id_1) {
+        B_local_1[((j_2 * 4) + local_id_1)] = ((bfloat16_t*)buf_dyn_shmem)[((((((((ki_1 * 1024) + (((((int)threadIdx.x) & 63) >> 4) * 256)) + (local_id_1 * 64)) + (((((((int)threadIdx.x) & 31) >> 4) + (j_2 >> 1)) & 1) * 32)) + ((((local_id_1 >> 1) + (j_2 & 1)) & 1) * 16)) + (((((((int)threadIdx.x) & 15) >> 3) + (local_id_1 & 1)) & 1) * 8)) + (((int)threadIdx.x) & 7)) + 12288)];
+      }
+    }
+    for (int i_8 = 0; i_8 < 2; ++i_8) {
+      for (int j_3 = 0; j_3 < 4; ++j_3) {
+        {
+      *(((float32x4*)C_l) + ((i_8 * 4) + j_3)) = __builtin_mxc_mma_16x16x16bf16(*(((bfloat16x4_vec*)B_local_1) + j_3),
+                    *(((bfloat16x4_vec*)A_local_1) + i_8),
+                    *(((float32x4*)C_l) + ((i_8 * 4) + j_3)));
+    };
+      }
+    }
+  }
+  #pragma unroll
+  for (int i_9 = 0; i_9 < 8; ++i_9) {
+    uint2 __1;
+    float4 v_ = *(float4*)(C_l + (i_9 * 4));
+    (reinterpret_cast<__maca_bfloat162*>(&__1))[0] = __float22bfloat162_rn(((float2*)(&v_))[0]);
+    (reinterpret_cast<__maca_bfloat162*>(&__1))[1] = __float22bfloat162_rn(((float2*)(&v_))[1]);
+    *(uint2*)(C_local_cast + 0) = __1;
+    *(uint2*)(C + (((((((((int)blockIdx.y) * 32768) + ((((int)threadIdx.x) >> 6) * 16384)) + ((i_9 >> 2) * 8192)) + ((((int)threadIdx.x) & 15) * 512)) + (((int)blockIdx.x) * 64)) + ((i_9 & 3) * 16)) + (((((int)threadIdx.x) & 63) >> 4) * 4))) = *(uint2*)(C_local_cast + 0);
+  }
+}
+

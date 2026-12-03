@@ -1,0 +1,28 @@
+mx-smi  version: 2.3.4
+
+=================== MetaX System Management Interface Log ===================
+Timestamp                                         : Mon Nov 30 18:30:58 2026
+
+Attached GPUs                                     : 8
+GPU#0  MXC500  0000:08:00.0
+    Version
+        MACA                                      : 3.8.2.6 
+        BIOS                                      : 1.25.1.0 
+        KMD                                       : 2.15.9 
+        SMP0                                      : 1.25.1.0 
+        SMP1                                      : 1.25.1.0 
+        CCX0                                      : 1.25.0.0 
+        CCX1                                      : 1.25.0.0 
+        CCX2                                      : 1.25.0.0 
+        VR0                                       : 0.13.0.5 
+        VR1                                       : 0.13.0.5 
+        MCU                                       : 1.2.6.0 
+
+---
+mxcc version 1.0.0 (890c70f3aa)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+---
+mxcc version 1.0.0 (890c70f3aa)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix

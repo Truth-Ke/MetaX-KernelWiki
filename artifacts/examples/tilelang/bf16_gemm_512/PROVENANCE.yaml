@@ -1,0 +1,34 @@
+origin_url: https://developer.metax-tech.com/
+upstream_repo: "Installed TileLang 0.1.9+maca on MACA SDK 3.8.2.6"
+license: "MetaX SDK EULA for the installed package; TileLang is Apache-2.0"
+retrieved_at: '2026-11-30'
+asset_mode: derived
+source_commit: ""
+package_version: "tilelang 0.1.9+maca; torch 2.10.0+metax3.8.2.2; MACA 3.8.2.6"
+derived_from: "Scratch lab scripts written for this wiki against the installed TileLang-MACA package; no upstream repository commit is the source."
+files:
+  - local_path: gemm_bf16_512.py
+    role: derived-source
+    mode: derived
+    sha256: 5261270b211d222b948331566852336529a4fcd2460700f4777025ce09d59d71
+  - local_path: gemm_bf16_512_maca_async.py
+    role: derived-source
+    mode: derived
+    sha256: 304b27ee8b8229f1b6c4d527f1f6c122d0b011da53cef7acc951d0d706a2d2b4
+  - local_path: gemm_bf16_512_maca_async1.py
+    role: derived-source
+    mode: derived
+    sha256: a44cbe3322f3dd6a93bc98eb89945c1fda7c232731c978798d4f905367363315
+  - local_path: run_bf16.log
+    role: experiment-output
+    mode: derived
+    sha256: e3f4d6dae51952ffb4d21f58a04db11ee1a150645d8e4ef28c9206e92b5cf9ae
+  - local_path: run_async.log
+    role: experiment-output
+    mode: derived
+    sha256: de25f493e2a030af329f5f01121c9f9249da8508936bfa0a119d0a5c8f638731
+  - local_path: run_async1.log
+    role: experiment-output
+    mode: derived
+    sha256: 8c1085387a689fcb6ea992d71b41c2119350407f1d7a2dbd8ade2f73993a79ee
+notes: "Cold-cache numbers reproduce; warm-cache JIT is faster and not comparable. One shape, one package version, one host."

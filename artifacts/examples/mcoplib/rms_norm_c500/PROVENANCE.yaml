@@ -1,0 +1,27 @@
+origin_url: https://github.com/MetaX-MACA/mcoplib
+upstream_repo: "MetaX-MACA/mcoplib"
+license: "Apache-2.0 (mcoplib LICENSE); installed wheel built from a non-public commit"
+retrieved_at: '2026-11-30'
+asset_mode: derived
+source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+upstream_sha: 9ca2367
+package_version: "mcoplib 0.4.10+g9ca2367.maca3.8.0.25.torch2.10 on MACA 3.8.2.6 / KMD 2.15.9"
+derived_from: "test_rms_norm_installed.py is a copy of unit_test/test_op_vllm_rms_norm.py at 39511c53f37e309128284b5fd0097cbe3ee721de, adapted to the installed wheel's 4-argument _C::rms_norm schema (no zero_centered). The wrapper's silent fallback to the torch reference was removed so a missing kernel fails loudly."
+files:
+  - local_path: test_rms_norm_installed.py
+    role: derived-source
+    mode: derived
+    sha256: e8891c29d4a84a969cb9dd731c92bee5705a9147e0a0ab3e210835123f700894
+  - local_path: results.txt
+    role: benchmark-record
+    mode: derived
+    sha256: d838121a2feaf4d693cd76be58fbe940d88ef038515f11cf1270c1b76536ab49
+  - local_path: results-rerun.txt
+    role: benchmark-record
+    mode: derived
+    sha256: 86aef64f773572d48c7752b74f362010b0e7a778c596440756dbaba4d0d3d237
+  - local_path: environment.txt
+    role: experiment-output
+    mode: derived
+    sha256: 14e1d9c88f49a532ddd5c1cee17889ce59d17876a956ad499137652253e59597
+notes: "The executed binary is the installed wheel, whose build commit 9ca2367 is not in the local clone and is not reachable from any of the 47 public refs checked on 2026-12-01 (HTTP 404; main/dev remain at 39511c53; release branches exist through 0.4.16). The full SHA is unknown, so this run is experiment evidence only and does not promote any variant pinned at 39511c53. Results: 59/59 configs cos_sim=1.000000 (threshold 0.99999), peak 1341.0 GB/s at (8192,7168) bf16; a fresh-copy rerun peaked at 1339.7 GB/s (0.1% spread)."

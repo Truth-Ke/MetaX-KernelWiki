@@ -1,0 +1,1 @@
+Average kernel BW: 647.606506 GB/s

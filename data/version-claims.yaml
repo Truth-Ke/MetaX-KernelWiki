@@ -1,0 +1,108 @@
+# Hybrid version-claim registry.
+# Pages carry `version_sensitive: <id>`; this registry lists every id and the
+# pages that depend on it. scripts/validate.py enforces bidirectional links.
+
+claims:
+  - id: vs-mctlass-2.20.2-xcore1
+    tool: mctlass
+    claim_valid_for: "Installed SDK MCTLASS headers 2.10.0 on MACA 3.8.2.6 / C500 (xcore1000); C550 family-inherited from C500 (same XCORE 1.0, no C550 host). Public repo branch 2.20.2 is the same 2.10.0 Base lineage, not a newer SDK: 348/396 headers byte-identical to the SDK, 48 differ, 0 public headers missing (396 headers, no version.h/frontend_op)"
+    last_verified_release: "2.10.0 (SDK 3.8.2.6); public branch 2.20.2"
+    last_verified_at: "2026-11-30"
+    applies_to:
+      - wiki/languages/mctlass.md
+      - wiki/kernels/grouped-gemm.md
+      - wiki/api/mctlass-device-gemm.md
+      - wiki/api/mctlass-arch-mma.md
+      - wiki/api/mctlass-multistage.md
+      - wiki/api/mctlass-default-gemm.md
+      - wiki/api/mctlass-threadblock-mma.md
+      - wiki/api/mctlass-warp-mma.md
+      - wiki/api/mctlass-layout.md
+      - wiki/api/mctlass-epilogue.md
+      - wiki/api/mctlass-ex-linear-combination-scale.md
+      - wiki/api/mctlass-conv.md
+      - wiki/api/mctlass-reduction.md
+      - wiki/api/mctlass-public-core.md
+      - wiki/api/mctlass-public-transform.md
+      - wiki/api/mctlass-authoring-guide.md
+      - wiki/api/mctlass-example-dense-gemm.md
+      - wiki/api/mctlass-gemm-kernel-catalog.md
+      - wiki/api/mctlass-threadblock-catalog.md
+      - wiki/api/mctlass-warp-policy-catalog.md
+      - wiki/api/mctlass-cute-layer.md
+      - wiki/patterns/silent-no-launch.md
+    source_ids:
+      - repo-mctlass-readme-mx
+      - sdk-maca-3-8-2-6
+      - exp-c500-device-query
+      - doc-metax-c550-product-summary
+    notes: "Public repo is a CUTLASS 2.10.0 derivative with 393/396 headers retaining NVIDIA copyright; 348/396 are byte-identical to the SDK and 48 differ (1 whitespace-only, 47 substantive). Consumer repos bundle CuTe-era trees that are neither supersets nor linear successors of public 2.20.2 and not the SDK; SDK headers are the compile-time truth. C550 claims are family-inherited only."
+
+  - id: vs-mxcc-1.0.0-target
+    tool: mxcc
+    claim_valid_for: "mxcc 1.0.0 (MACA 3.8.2) reports compute capability 8.0 for C500"
+    last_verified_release: "1.0.0"
+    last_verified_at: "2026-11-30"
+    applies_to:
+      - wiki/languages/mxcc.md
+      - wiki/hardware/compiler-targets.md
+    source_ids:
+      - exp-c500-device-query
+    notes: "Compute capability is a MACA compatibility number; do not map it to NVIDIA SM 8.0 features."
+
+  - id: vs-tilelang-0.1.9-maca
+    tool: tilelang
+    claim_valid_for: "TileLang 0.1.9+maca on torch 2.10.0+metax3.8.2.2"
+    last_verified_release: "0.1.9+maca"
+    last_verified_at: "2026-11-30"
+    applies_to:
+      - wiki/languages/tilelang-maca.md
+      - wiki/kernels/reduction-scan.md
+    source_ids:
+      - exp-c500-device-query
+      - repo-tileops-readme
+    notes: "TileOPs-Metax may pin a different TileLang through 3rdparty/tilelang-metax, which is not initialized. The cumulative-scan regression was reproduced on 0.1.9+maca; the snapshot intends >=0.1.11, so rerun before closing it."
+
+  - id: vs-mcoplib-0.4.10-runtime
+    tool: maca
+    claim_valid_for: "Runtime mcoplib 0.4.10 (built for MACA 3.8.0.25, min 3.7.0) versus repository snapshot tags up to 0.4.16"
+    last_verified_release: "0.4.10"
+    last_verified_at: "2026-11-30"
+    applies_to:
+      - wiki/kernels/rmsnorm.md
+      - wiki/kernels/rope.md
+      - wiki/kernels/moe.md
+      - wiki/kernels/quantization.md
+    source_ids:
+      - repo-mcoplib-readme
+      - exp-c500-device-query
+      - exp-c500-mcoplib-rms-norm
+    notes: "Installed wheel is older than the repository head; API availability must be checked per op. Concrete cases: (1) the installed _C::rms_norm schema is 4-arg (no zero_centered) while public source 39511c53 binds 5 args; (2) the installed gptq_gemm exposes the 11-arg f03 schema while HEAD 39511c53 registers 7 args; (3) moe_align_block_size at 0.4.10 lacks ignore_invalid_expert. The wheel build commit 9ca2367 is absent from the public repo. Checked 2026-12-01: main and dev both point at 39511c53 (the pinned head is current main); release branches exist through mcoplib-0.4.16; 9ca2367 is not reachable from any of the 47 public refs, so the wheel build is non-public."
+
+  - id: vs-flashattn-2.25.2-branch
+    tool: maca
+    claim_valid_for: "MetaX-MACA/flashattn branch 2.25.2 (repository) versus installed flash_attn 2.6.3+metax3.8.2.2torch2.10"
+    last_verified_release: "2.25.2-branch"
+    last_verified_at: "2026-11-30"
+    applies_to:
+      - wiki/kernels/flash-attention.md
+    source_ids:
+      - repo-flashattn-readme
+      - exp-c500-device-query
+    notes: "Branch name, wheel version and upstream FA version are three different version axes."
+
+  - id: vs-mctlassex-0.1.1
+    tool: maca
+    claim_valid_for: "mctlassEx 0.1.1+metax3.8.2.2torch2.10 on MACA 3.8.2.6 / C500; other SDK/package versions are separate evidence lines"
+    last_verified_release: "0.1.1+metax3.8.2.2torch2.10"
+    last_verified_at: "2026-11-30"
+    applies_to:
+      - wiki/api/mctlass-ex-fused-moe.md
+      - wiki/api/mctlass-ex-masked-grouped-gemm.md
+      - wiki/api/mctlass-ex-scaled-gemm.md
+      - wiki/api/mctlass-ex-contiguous-grouped-gemm.md
+      - wiki/api/mctlass-ex-hc-prenorm-gemm.md
+      - wiki/patterns/silent-wrong-answer.md
+    source_ids:
+      - sdk-maca-3-8-2-6
+    notes: "Python API behavior is package-specific; pybind wrappers can silently no-op. ScaledGEMM layout rules are header- and binary-derived."

@@ -1,0 +1,14 @@
+torch 2.10.0+metax3.8.2.2
+name MetaX C500
+cc 8 0
+multi_processor_count 104
+warp_size 64
+max_threads_per_multi_processor 2048
+max_threads_per_block 1024
+shared_memory_per_multiprocessor 65536
+shared_memory_per_block 65536
+regs_per_multiprocessor 131072
+L2_cache_size 8388608
+total_memory 68283269120
+memory_clock_rate 1800000
+memory_bus_width 4096

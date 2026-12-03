@@ -1,0 +1,524 @@
+## Page-Type Schemas for MetaX KernelWiki
+## Structure follows mit-han-lab/KernelWiki (NVIDIA), extended for MACA chips,
+## repository snapshots, source commits, kernel variants and benchmark evidence.
+## Consumed by scripts/validate.py
+
+source-commit:
+  required:
+    - id
+    - repo
+    - sha
+    - parents
+    - branch
+    - date
+    - title
+    - url
+    - source_category
+    - chips
+    - tags
+    - classification
+    - inclusion_reason
+    - changed_paths
+    - captured_at
+  optional:
+    - patch_id
+    - related_kernels
+    - related_techniques
+    - artifact_dir
+    - upstream_sha
+    - notes
+    - changed_files_count
+    - changed_paths_complete
+    - body_contract
+    - notes_mode
+    - notes_source
+    - chips_disposition
+    - chips_evidence
+  constraints:
+    source_category: [upstream-code, maca-port, vendor-doc]
+    id_prefix: commit-
+    classification: [new-kernel, kernel-optimization, algorithm-change, hardware-adaptation, correctness-fix, performance-fix, refactor, test-benchmark, build-compiler, documentation, upstream-sync, irrelevant]
+    sha_length: 40
+    body_contract: [verbatim, excerpt, derived]
+    notes_mode: [reviewed, source, none, derived]
+    chips_disposition: [target, family, unknown, reviewed-override]
+
+source-doc:
+  required:
+    - id
+    - title
+    - url
+    - source_category
+    - chips
+    - tags
+    - retrieved_at
+  optional:
+    - author
+    - local_path
+    - repo
+    - repo_sha
+    - description
+    - artifact_dir
+  constraints:
+    id_prefix: doc-
+    source_category: [official-doc, repo-doc, guide, paper]
+
+source-benchmark:
+  required:
+    - id
+    - title
+    - source_category
+    - chips
+    - tags
+    - retrieved_at
+    - command
+    - environment
+    - results
+  optional:
+    - repo
+    - repo_sha
+    - artifact_dir
+    - notes
+  constraints:
+    id_prefix: bench-
+    source_category: [repo-benchmark, experiment]
+    environment_required_keys: [chip, maca_version, compiler_version, torch_version]
+    result_required_keys: [metric, unit, statistic, value]
+
+source-experiment:
+  required:
+    - id
+    - title
+    - chip
+    - maca_version
+    - compiler_version
+    - torch_version
+    - command
+    - date
+    - results
+    - artifact_dir
+  optional:
+    - driver_version
+    - notes
+    - related_kernels
+    - related_techniques
+  constraints:
+    id_prefix: exp-
+
+wiki-hardware:
+  required:
+    - id
+    - title
+    - type
+    - chips
+    - tags
+    - confidence
+    - related
+    - sources
+    - aliases
+    - evidence_basis
+  optional:
+    - reproducibility
+    - prerequisites
+    - version_sensitive
+    - performance_claims
+  constraints:
+    type: hardware
+    id_prefix: hw-
+
+wiki-technique:
+  required:
+    - id
+    - title
+    - type
+    - chips
+    - tags
+    - confidence
+    - reproducibility
+    - prerequisites
+    - related
+    - sources
+  optional:
+    - aliases
+    - symptoms
+    - evidence_basis
+    - version_sensitive
+    - artifact_dir
+  constraints:
+    type: technique
+    id_prefix: technique-
+    reproducibility_minimum: snippet
+  disallow_peer_of_artifact_dir:
+    - full_code_dir
+    - variants_dir
+    - code_path
+
+wiki-pattern:
+  required:
+    - id
+    - title
+    - type
+    - tags
+    - symptoms
+    - candidate_techniques
+    - related
+    - sources
+  optional:
+    - chips
+    - confidence
+    - version_sensitive
+  constraints:
+    type: pattern
+    id_prefix: pattern-
+
+wiki-kernel:
+  required:
+    - id
+    - title
+    - type
+    - chips
+    - tags
+    - confidence
+    - reproducibility
+    - kernel_types
+    - languages
+    - dtypes
+    - related
+    - sources
+    - variants
+    - correctness_status
+    - benchmark_status
+    - hardware_validation
+  optional:
+    - performance_claims
+    - aliases
+    - prerequisites
+    - symptoms
+    - evidence_basis
+    - version_sensitive
+    - artifact_dir
+  constraints:
+    type: kernel
+    id_prefix: kernel-
+    reproducibility_minimum: snippet
+  disallow_peer_of_artifact_dir:
+    - full_code_dir
+    - variants_dir
+    - code_path
+
+wiki-language:
+  required:
+    - id
+    - title
+    - type
+    - chips
+    - tags
+    - related
+    - sources
+    - reproducibility
+    - confidence
+  optional:
+    - architectures
+    - aliases
+    - evidence_basis
+    - version_sensitive
+  constraints:
+    type: language
+    id_prefix: lang-
+    reproducibility_minimum: snippet
+
+wiki-migration:
+  required:
+    - id
+    - title
+    - type
+    - from
+    - to
+    - chips
+    - tags
+    - related
+    - sources
+    - confidence
+    - reproducibility
+  optional:
+    - prerequisites
+    - version_sensitive
+  constraints:
+    type: migration
+    id_prefix: migration-
+
+## Nested variant record used by wiki-kernel `variants:`.
+variant:
+  required:
+    - variant_id
+    - repository
+    - source_commit
+    - code_path
+    - backend
+    - language
+    - applicability
+    - correctness
+    - performance
+    - selection
+  optional:
+    - code_sha256
+    - notes
+    - derived_from
+    - same_as
+  constraints:
+    backend: [maca, cuda, hybrid, unknown]
+    repository: [mcoplib, tileops-metax, tilekernels-metax, mcflashinfer, flashmla, flashattn, mctlass]
+    correctness_status: [verified, partial, unverified, failed, unknown]
+    benchmark_status: [benchmarked, measured-unverified, unmeasured, unknown]
+    selection_status: [preferred, supported, experimental, deprecated, unknown]
+  applicability_schema:
+    required: [chips, dtypes]
+    optional: [shape_constraints, layouts, sdks, evidence_scope]
+  correctness_schema:
+    required: [status]
+    optional: [test_sources, tolerance, notes]
+  performance_schema:
+    required: [status]
+    optional: [claims, benchmark_source]
+  selection_schema:
+    required: [status]
+    optional: [preferred_for, supersedes, notes]
+
+## Performance claim format. Every claim must bind chip, dtype, shape, metric,
+## value and a resolvable source. Claims marked `measured` must bind the full
+## environment (maca_version, compiler_version, driver_version, statistic).
+performance-claim:
+  required:
+    - chip
+    - dtype
+    - shape
+    - metric
+    - unit
+    - statistic
+    - value
+    - source_id
+    - evidence_level
+  optional:
+    - kernel_id
+    - variant_id
+    - architecture_id
+    - maca_version
+    - compiler_version
+    - driver_version
+    - layout
+    - stride
+    - alignment
+    - baseline
+    - benchmark_source
+    - source_locator
+    - batch
+    - warmup
+    - repetitions
+  constraints:
+    evidence_level: [measured, source-reported, inferred]
+    statistic: [median, mean, p95, min, max, iqr, throughput, utilization, unknown]
+    measured_requires: [maca_version, compiler_version, driver_version, statistic]
+
+## Hardware claim registry (data/hardware-profiles.yaml).
+hardware-claim:
+  required:
+    - claim_id
+    - property
+    - value
+    - unit
+    - evidence_type
+    - source_id
+    - verification
+  optional:
+    - notes
+    - source_locator
+  constraints:
+    evidence_type: [official-doc, runtime-query, compiler-doc, microbenchmark, profiler, source-report, inferred]
+    verification_status: [verified, pending, conflict, refuted]
+
+## Version claim registry (data/version-claims.yaml) — hybrid registry.
+version-claims-registry:
+  required:
+    - claims
+  claim_schema:
+    required:
+      - id
+      - tool
+      - claim_valid_for
+      - last_verified_release
+      - last_verified_at
+      - applies_to
+      - source_ids
+    optional:
+      - notes
+      - dev_branch_sha
+  constraints:
+    tool: [maca, mxcc, torch-metax, tilelang, mctlass, mcblas, mctracer, mcprofiler]
+    applies_to_required_min: 1
+    source_ids_required_min: 1
+    id_prefix: vs-
+
+version-sensitive-pointer:
+  required: [id]
+  optional: [tool, claim_valid_for, last_verified_release, last_verified_at]
+  constraints:
+    id_prefix: vs-
+
+## Artifact bundle provenance. Every bundle root under artifacts/ has one.
+artifact-bundle-provenance:
+  required:
+    - origin_url
+    - upstream_repo
+    - license
+    - retrieved_at
+    - asset_mode
+    - source_commit
+    - files
+  optional:
+    - upstream_sha
+    - derived_from
+    - size_cap_truncated
+    - license_notice
+    - notes
+  constraints:
+    asset_mode: [verbatim, extracted, derived]
+    derived_from_required_when: "asset_mode == derived"
+  files_schema:
+    required:
+      - local_path
+      - role
+      - mode
+      - sha256
+    optional:
+      - upstream_path
+      - heading_path
+      - size_cap_truncated
+    constraints:
+      role: [commit-patch, upstream-file, extracted-block, derived-source, benchmark-record, experiment-output, documentation]
+      mode: [verbatim, extracted, derived, upstream-patch]
+
+## Commit ledger row (candidates/commit-ledgers/<repo>.jsonl).
+commit-ledger-row:
+  required:
+    - repo
+    - sha
+    - parents
+    - author_date
+    - committer_date
+    - subject
+    - changed_paths
+    - patch_id
+    - is_merge
+    - classification
+    - disposition
+  optional:
+    - files_changed_count
+    - maca_evidence
+    - upstream_sync
+    - notes
+  constraints:
+    disposition: [pending, include, defer, exclude]
+
+## Candidate review record (candidates/reviewed/<repo>.yaml).
+candidate-review:
+  required:
+    - repo
+    - snapshot_sha
+    - reviewed_at
+    - total_commits
+    - included
+    - excluded
+    - deferred
+    - commits
+  commit_schema:
+    required: [sha, title, date, decision, reason]
+    optional: [classification, files, source_page, artifact_dir, body_contract,
+               notes_mode, notes_source, chips_disposition, chips_evidence]
+  constraints:
+    decision: [include, defer, exclude]
+    body_contract: [verbatim, excerpt, derived]
+    notes_mode: [reviewed, source, none, derived]
+    chips_disposition: [target, family, unknown, reviewed-override]
+
+## SDK snapshot record (sources/sdk/<version>/environment.md).
+source-sdk:
+  required:
+    - id
+    - title
+    - source_category
+    - sdk_version
+    - maca_version
+    - compiler
+    - compiler_version
+    - driver_version
+    - torch_version
+    - chips
+    - tags
+    - retrieved_at
+    - header_manifest
+    - package_versions
+  optional:
+    - notes
+    - artifact_dir
+  constraints:
+    source_category: [official-doc, repo-doc]
+    id_prefix: sdk-
+
+## Repository documentation source page (sources/repos/<repo>/...).
+source-repo:
+  required:
+    - id
+    - title
+    - repo
+    - repo_sha
+    - url
+    - source_category
+    - chips
+    - tags
+    - retrieved_at
+  optional:
+    - local_path
+    - description
+    - artifact_dir
+  constraints:
+    source_category: [repo-doc, upstream-code, maca-port]
+    id_prefix: repo-
+
+## MCTlass Base / MCTlassEx API page (wiki/api/).
+wiki-api:
+  required:
+    - id
+    - title
+    - type
+    - api_kind
+    - api_name
+    - sdk_versions
+    - chips
+    - dtypes
+    - languages
+    - tags
+    - confidence
+    - reproducibility
+    - constraints
+    - related
+    - sources
+  optional:
+    - aliases
+    - signature
+    - code_locators
+    - failure_modes
+    - version_sensitive
+    - artifact_dir
+    - notes
+    - evidence_scope
+    - evidence_basis
+  constraints:
+    type: api
+    id_prefix: api-
+    api_kind: [base-template, ex-api, python-api]
+    reproducibility_minimum: snippet
+
+## Refresh cutoff record.
+refresh-cutoff:
+  required: [cutoff_date]
+  optional: [notes, repos]

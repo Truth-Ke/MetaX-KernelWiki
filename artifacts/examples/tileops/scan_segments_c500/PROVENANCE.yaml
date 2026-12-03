@@ -1,0 +1,62 @@
+origin_url: https://github.com/MetaX-MACA/TileOPs-Metax
+upstream_repo: "MetaX-MACA/TileOPs-Metax"
+license: "MIT (TileOPs-Metax LICENSE)"
+retrieved_at: '2026-12-01'
+asset_mode: derived
+source_commit: 73995db72b31d13ef871e34c321573471c6a86a8
+package_version: "tilelang 0.1.9+maca on MACA 3.8.2.6 / torch 2.10.0+metax3.8.2.2"
+related_repo: MetaX-MACA/TileOPs-Metax
+related_sha: 73995db72b31d13ef871e34c321573471c6a86a8
+derived_from: >-
+  Results were originally transcribed from the 2026-12-01 differential run of the
+  pinned child and parent exports, without the raw console log. A later rerun of
+  the same pins with the installed tilelang 0.1.9+maca wheel preserved stdout,
+  stderr and exit codes in this bundle. repro.py remains a minimized
+  reconstruction, not the reviewer's exact script. It is a negative lab, not a
+  benchmark.
+notes: >-
+  Bundle-level asset_mode is derived because repro.py, results.txt and README.md
+  are derived. The run-*.stdout/stderr/exit files are verbatim process output
+  from the 2026-12-01 rerun; environment.txt records the host and toolchain.
+  TileLang 0.1.11/0.1.15 and C550 were not available and remain unverified.
+files:
+  - local_path: repro.py
+    role: derived-source
+    mode: derived
+    sha256: 6ee7c5df39b94fe02266692a3ccd287cee5bf464179a46a31ee4be21c587a766
+  - local_path: results.txt
+    role: experiment-output
+    mode: derived
+    sha256: 812197cf1d5acdd4a6f61f24fd5ebaf61168316666c442d51e8cd77c126c6448
+  - local_path: README.md
+    role: documentation
+    mode: derived
+    sha256: a5a80bb343daaeb4d987fa5c8bc04d0d37c89716101f9640e93bade7aec08954
+  - local_path: run-child-73995db7.stdout.txt
+    role: experiment-output
+    mode: verbatim
+    sha256: 6e3b54d221e5d49352a983499f143e3450e644a8765bc19354ffa212c73c0075
+  - local_path: run-child-73995db7.stderr.txt
+    role: experiment-output
+    mode: verbatim
+    sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  - local_path: run-child-73995db7.exit.txt
+    role: experiment-output
+    mode: verbatim
+    sha256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+  - local_path: run-parent-2c3d069a.stdout.txt
+    role: experiment-output
+    mode: verbatim
+    sha256: 67521f563716536b5f50dddb23f95913fae6e4b0fc976e00b97b7c4a8ed4a792
+  - local_path: run-parent-2c3d069a.stderr.txt
+    role: experiment-output
+    mode: verbatim
+    sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  - local_path: run-parent-2c3d069a.exit.txt
+    role: experiment-output
+    mode: verbatim
+    sha256: 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa
+  - local_path: environment.txt
+    role: documentation
+    mode: verbatim
+    sha256: 5b9ab691836eac88454f6b1c3c165f34677e451c97e7f8a5efab05ca712cb6d4

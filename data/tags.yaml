@@ -1,0 +1,293 @@
+# Controlled vocabulary for MetaX KernelWiki.
+# Every tag used in any page frontmatter must appear here.
+# The `chips`, `dtypes`, `backends`, `languages` categories are used by
+# structured filters in scripts/query.py and by scripts/validate.py.
+
+chips:
+  c500:
+    label: MetaX C500
+    family: xcore-1.0
+    status: primary
+  c550:
+    label: MetaX C550
+    family: xcore-1.0
+    status: primary
+  c600u:
+    label: MetaX C600U
+    family: xcore-2.0
+    status: adjacent
+  unknown:
+    label: Unverified chip scope
+    family: unknown
+    status: sentinel
+
+dtypes:
+  - fp32
+  - tf32
+  - fp16
+  - bf16
+  - fp8
+  - fp8-e4m3
+  - fp8-e5m2
+  - int8
+  - int4
+  - fp4
+  - uint8
+  - int32
+  - bool
+  - mixed
+  - unknown
+
+backends:
+  - maca
+  - cuda
+  - hybrid
+  - unknown
+
+languages:
+  - cuda-cpp
+  - tilelang
+  - triton
+  - python
+  - mctlass-cpp
+  - mxcc
+  - unknown
+
+tags:
+  vendor:
+    - maca
+    - metax
+    - xcore
+
+  kernel-types:
+    - gemm
+    - bmm
+    - grouped-gemm
+    - masked-grouped-gemm
+    - contiguous-grouped-gemm
+    - scaled-gemm
+    - hc-prenorm-gemm
+    - conv
+    - attention
+    - flash-attention
+    - flash-mla
+    - prefill
+    - decode
+    - mla
+    - sparse-attention
+    - paged-attention
+    - sliding-window-attention
+    - cascade-attention
+    - moe
+    - gating
+    - routing
+    - normalization
+    - rmsnorm
+    - layernorm
+    - quantization
+    - dequantization
+    - rope
+    - positional-encoding
+    - linear-attention
+    - gated-delta-net
+    - deltanet
+    - kda
+    - mamba
+    - sampling
+    - topk
+    - topp
+    - reduction
+    - scan
+    - elementwise
+    - activation
+    - silu
+    - swiglu
+    - gelu
+    - transpose
+    - copy
+    - cache
+    - kv-cache
+    - mtp
+    - indexer
+    - mhc
+    - engram
+    - all-reduce
+
+  quantization-schemes:
+    - w8a8
+    - w4a16
+    - w8a16
+    - w4a8
+    - awq
+    - gptq
+    - marlin
+    - per-tensor
+    - per-channel
+    - per-group
+    - per-token
+    - block-scale
+
+  techniques:
+    - vectorized-loads
+    - coalescing
+    - shared-memory-tiling
+    - swizzling
+    - bank-conflict-avoidance
+    - double-buffering
+    - software-pipeline
+    - async-copy
+    - persistent-kernels
+    - split-k
+    - stream-k
+    - tile-scheduling
+    - wave-mapping
+    - register-budgeting
+    - warp-shuffle
+    - wave-reduction
+    - kernel-fusion
+    - epilogue-fusion
+    - epilogue
+    - online-softmax
+    - softmax
+    - latency
+    - roofline
+    - bsm
+    - gvm
+    - layout
+    - elementwise-fusion
+    - fine-grained-quantization
+    - block-scaling
+    - per-token-quantization
+    - weight-only-quantization
+    - pack-unpack
+    - ping-pong-scheduling
+    - occupancy-tuning
+    - tail-effect
+    - load-balancing
+    - grouped-gemm-persistent
+    - thread-coarsening
+    - loop-unrolling
+    - fast-math
+    - in-place-update
+
+  hardware-features:
+    - matrix-core
+    - mma
+    - simd
+    - vector-core
+    - shared-memory
+    - l1-cache
+    - l2-cache
+    - hbm
+    - register-file
+    - barrier
+    - atomic
+    - async-dma
+    - mte
+    - peu
+    - vpg
+    - wave64
+    - xcore-1000
+    - xcore-1500
+
+  layouts:
+    - row-major
+    - column-major
+    - contiguous
+    - strided
+    - paged
+    - varlen
+    - causal
+    - non-causal
+    - gqa
+    - mha
+    - mqa
+    - ragged
+    - aligned
+    - in-place
+    - fused-add
+    - nchw
+    - nhwc
+
+  symptoms:
+    - low-occupancy
+    - low-throughput
+    - memory-bound
+    - compute-bound
+    - register-pressure
+    - shared-memory-pressure
+    - pipeline-stalls
+    - wave-tail
+    - reduction-bottleneck
+    - atomic-contention
+    - launch-bound
+    - bank-conflict
+    - uncoalesced-access
+    - slow-small-shape
+    - small-shape
+    - slow-large-shape
+    - numerical-mismatch
+    - nan-inf
+    - precision-loss
+    - compile-failure
+    - runtime-error
+
+  mctlass:
+    - mctlass
+    - mctriton
+    - mctlass-base
+    - mctlass-ex
+    - device-gemm
+    - threadblock-mma
+    - warp-mma
+    - arch-mma
+    - template-programming
+    - tensorop-layout
+    - multistage
+    - kernel-selection
+    - api-contract
+    - arch-tag
+
+  hardware:
+    - hardware
+    - power
+    - metaxlink
+    - private-memory
+    - jit
+    - stream
+    - pipeline
+    - compiler
+    - builtin
+
+  lifecycle:
+    - operator-manual
+    - version
+    - benchmarking
+    - sdk-header
+    - release-notes
+    - api-ledger
+    - compile-artifact
+    - codegen
+    - lowering
+    - autotune
+    - benchmark-suite
+    - optimization-guide
+    - profiling
+    - build
+    - test
+    - porting
+    - api
+    - limitations
+    - debugging
+    - migration
+
+  source-categories:
+    - upstream-code
+    - maca-port
+    - vendor-doc
+    - official-doc
+    - repo-doc
+    - guide
+    - paper
+    - repo-benchmark
+    - experiment

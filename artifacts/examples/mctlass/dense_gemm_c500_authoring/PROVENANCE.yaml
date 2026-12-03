@@ -1,0 +1,36 @@
+origin_url: https://developer.metax-tech.com/
+upstream_repo: "MACA SDK 3.8.2.6 installed mcTlass headers (public MetaX-MACA/mcTlass is background only)"
+license: "MetaX SDK EULA for the installed package; public mcTlass headers are BSD-3-Clause"
+retrieved_at: '2026-12-03'
+asset_mode: derived
+source_commit: ""
+package_version: "MCTLASS 2.10.0 in MACA 3.8.2.6 / KMD 2.15.9; mxcc 1.0.0 (890c70f3aa)"
+related_repo: MetaX-MACA/mcTlass
+related_sha: 3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d
+derived_from: "Authoring lab written for this wiki against the installed SDK headers at /opt/maca/include/mctlass. It expands the SDK frontend configuration (frontend_op/mctlass_splitk_parallel_gemm.h -> GemmGroupConfig -> device::MacaGemmGrouped) into explicit template arguments. The public mcTlass 2.20.2 tree is background/lineage only; the compile-time truth is the installed SDK."
+files:
+  - local_path: dense_gemm_c500.cu
+    role: derived-source
+    mode: derived
+    sha256: 7b92d2d677b8764af86caac930fb15192512d99e862406224f8a7ff9a17fb4a5
+  - local_path: README.md
+    role: documentation
+    mode: derived
+    sha256: b349a85dd70fab1834ad9892a5a09dfe7acd9268537ee5ca80f6cd1dccea1fb3
+  - local_path: results.txt
+    role: experiment-output
+    mode: derived
+    sha256: 3863772bea89908a273da9e5aa8c8380bc91919fccc07631bac064634c48ba5a
+  - local_path: compile.log
+    role: experiment-output
+    mode: derived
+    sha256: e6e8a34a094c5446adf8fbd3cbdbd48ccb741488658107b37df10e7d754b8f26
+  - local_path: probe_dense_universal_fail.cu
+    role: derived-source
+    mode: derived
+    sha256: 9605d30bb8fee32c6f3edfce8d3fec319abe3b2ab0988a190de98bd59e6d56b3
+  - local_path: probe_dense_universal_compile.log
+    role: experiment-output
+    mode: derived
+    sha256: 43439609546b63cb1f1376ae530cafa528b962372269ce866d90a77d524a44aa
+notes: "Positive lab: one-group MacaGemmGrouped (MacaGroupMmaMultistage bf16_and_fp16_tn_128x128x128) produced max_abs 1.52e-05 (FP16) and 1.13e-04 (BF16) at 256x256x256 on C500. Negative evidence: dense device::MacaGemmUniversal does not compile (3 errors in probe log), and generic device::Gemm is the prior no-op/partial lab. Shape pre-check N%4/K%8 is ours; the kernel's can_implement() validates nothing. No performance claim."

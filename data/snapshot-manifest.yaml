@@ -1,0 +1,16 @@
+snapshot_date: '2026-11-30'
+repos:
+  flashattn: 8f279843ce18cb5c1c9e695267e28060d0b6273c
+  flashmla: b246af19465084b1a97d4de480c3ea0c1b356e4c
+  gpuBenchmark: c036397faf50b02173820f4ceba61771c473c181
+  maca-samples: e6de14cc4d9248768d066a1475450ed7705fd766
+  mcflashinfer: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+  mcoplib: 39511c53f37e309128284b5fd0097cbe3ee721de
+  mctlass: 3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d
+  mctriton: eb5e9b9a7c1f3ef644dca91aafadc961a46f3615
+  mctriton-3-0: 7dd407c26568fceaca44cb894138e5202d369805
+  op_optimization: 67875de0d2f159f7380ad6471a34bf8c6551a8f1
+  tilekernels-metax: 0266ab740980de7dc03a828b8259cd73d100c2eb
+  tilelang-metax: d0232872e3c748f99ef81cd64200a5bcdb55955a
+  tileops-metax: 916221870e092fff9c2219ef7d15f2e52299e141
+  vllm-metax: 02de88f4cbfa8904c411b3835b37b363afebe405

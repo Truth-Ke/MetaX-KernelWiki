@@ -1,0 +1,287 @@
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:14:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_kernel.h:1:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tt_32x64x128.h:7:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage.h:18:
+In file included from /opt/maca/include/cute/tensor.hpp:956:
+In file included from /opt/maca/include/cute/algorithm/gemm.hpp:40:
+In file included from /opt/maca/include/cute/atom/mma_atom.hpp:1060:
+In file included from /opt/maca/include/cute/atom/mma_traits_sm80.hpp:33:
+/opt/maca/include/cute/arch/mma_sm80.hpp:334:16: warning: variable 'cc0' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  334 |     } else if (lane_id < 64) {
+      |                ^~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:352:50: note: uninitialized use occurs here
+  352 |                                                 {cc0, cc1, cc2, cc3});
+      |                                                  ^~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:334:12: note: remove the 'if' if its condition is always true
+  334 |     } else if (lane_id < 64) {
+      |            ^~~~~~~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:321:14: note: initialize the variable 'cc0' to silence this warning
+  321 |     float cc0, cc1, cc2, cc3;
+      |              ^
+      |               = 0.0
+/opt/maca/include/cute/arch/mma_sm80.hpp:334:16: warning: variable 'cc1' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  334 |     } else if (lane_id < 64) {
+      |                ^~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:352:55: note: uninitialized use occurs here
+  352 |                                                 {cc0, cc1, cc2, cc3});
+      |                                                       ^~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:334:12: note: remove the 'if' if its condition is always true
+  334 |     } else if (lane_id < 64) {
+      |            ^~~~~~~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:321:19: note: initialize the variable 'cc1' to silence this warning
+  321 |     float cc0, cc1, cc2, cc3;
+      |                   ^
+      |                    = 0.0
+/opt/maca/include/cute/arch/mma_sm80.hpp:334:16: warning: variable 'cc2' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  334 |     } else if (lane_id < 64) {
+      |                ^~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:352:60: note: uninitialized use occurs here
+  352 |                                                 {cc0, cc1, cc2, cc3});
+      |                                                            ^~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:334:12: note: remove the 'if' if its condition is always true
+  334 |     } else if (lane_id < 64) {
+      |            ^~~~~~~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:321:24: note: initialize the variable 'cc2' to silence this warning
+  321 |     float cc0, cc1, cc2, cc3;
+      |                        ^
+      |                         = 0.0
+/opt/maca/include/cute/arch/mma_sm80.hpp:334:16: warning: variable 'cc3' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  334 |     } else if (lane_id < 64) {
+      |                ^~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:352:65: note: uninitialized use occurs here
+  352 |                                                 {cc0, cc1, cc2, cc3});
+      |                                                                 ^~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:334:12: note: remove the 'if' if its condition is always true
+  334 |     } else if (lane_id < 64) {
+      |            ^~~~~~~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:321:29: note: initialize the variable 'cc3' to silence this warning
+  321 |     float cc0, cc1, cc2, cc3;
+      |                             ^
+      |                              = 0.0
+/opt/maca/include/cute/arch/mma_sm80.hpp:608:16: warning: variable 'cc0' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  608 |     } else if (lane_id < 64) {
+      |                ^~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:626:50: note: uninitialized use occurs here
+  626 |                                                 {cc0, cc1, cc2, cc3});
+      |                                                  ^~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:608:12: note: remove the 'if' if its condition is always true
+  608 |     } else if (lane_id < 64) {
+      |            ^~~~~~~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:595:14: note: initialize the variable 'cc0' to silence this warning
+  595 |     float cc0, cc1, cc2, cc3;
+      |              ^
+      |               = 0.0
+/opt/maca/include/cute/arch/mma_sm80.hpp:608:16: warning: variable 'cc1' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  608 |     } else if (lane_id < 64) {
+      |                ^~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:626:55: note: uninitialized use occurs here
+  626 |                                                 {cc0, cc1, cc2, cc3});
+      |                                                       ^~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:608:12: note: remove the 'if' if its condition is always true
+  608 |     } else if (lane_id < 64) {
+      |            ^~~~~~~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:595:19: note: initialize the variable 'cc1' to silence this warning
+  595 |     float cc0, cc1, cc2, cc3;
+      |                   ^
+      |                    = 0.0
+/opt/maca/include/cute/arch/mma_sm80.hpp:608:16: warning: variable 'cc2' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  608 |     } else if (lane_id < 64) {
+      |                ^~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:626:60: note: uninitialized use occurs here
+  626 |                                                 {cc0, cc1, cc2, cc3});
+      |                                                            ^~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:608:12: note: remove the 'if' if its condition is always true
+  608 |     } else if (lane_id < 64) {
+      |            ^~~~~~~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:595:24: note: initialize the variable 'cc2' to silence this warning
+  595 |     float cc0, cc1, cc2, cc3;
+      |                        ^
+      |                         = 0.0
+/opt/maca/include/cute/arch/mma_sm80.hpp:608:16: warning: variable 'cc3' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  608 |     } else if (lane_id < 64) {
+      |                ^~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:626:65: note: uninitialized use occurs here
+  626 |                                                 {cc0, cc1, cc2, cc3});
+      |                                                                 ^~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:608:12: note: remove the 'if' if its condition is always true
+  608 |     } else if (lane_id < 64) {
+      |            ^~~~~~~~~~~~~~~~~
+/opt/maca/include/cute/arch/mma_sm80.hpp:595:29: note: initialize the variable 'cc3' to silence this warning
+  595 |     float cc0, cc1, cc2, cc3;
+      |                             ^
+      |                              = 0.0
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:14:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_kernel.h:4:
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tt_128x256x128.h:167:9: warning: 'MMA_MNK' macro redefined [-Wmacro-redefined]
+  167 | #define MMA_MNK(m, n, k)                                                                           \
+      |         ^
+/opt/maca/include/mctlass/maca_kernel_utils.hpp:59:9: note: previous definition is here
+   59 | #define MMA_MNK(m, n, k) accum[m][n] = BUILTIN_MMA_16X16X16_I8(a[m][k], b[(k) % 2][n], accum[m][n]);
+      |         ^
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:14:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_kernel.h:10:
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_128x128x128.h:164:9: warning: 'MMA_STAGE_MNK' macro redefined [-Wmacro-redefined]
+  164 | #define MMA_STAGE_MNK(stage, m, n, k)                                                              \
+      |         ^
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_64x64x256.h:164:9: note: previous definition is here
+  164 | #define MMA_STAGE_MNK(stage, m, n, k)                                                              \
+      |         ^
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:14:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_kernel.h:12:
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_64x128x256_32x64x256.h:166:9: warning: 'MMA_MNK' macro redefined [-Wmacro-redefined]
+  166 | #define MMA_MNK(m, n, k)                                                                           \
+      |         ^
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tt_128x256x128.h:167:9: note: previous definition is here
+  167 | #define MMA_MNK(m, n, k)                                                                           \
+      |         ^
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:14:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_kernel.h:13:
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_64x128x256_64x32x256.h:152:9: warning: 'LDG_A_BSM' macro redefined [-Wmacro-redefined]
+  152 | #define LDG_A_BSM(stage, i)                                                                        \
+      |         ^
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_64x128x256_32x64x256.h:158:9: note: previous definition is here
+  158 | #define LDG_A_BSM(stage, i)                                                                        \
+      |         ^
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:14:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_kernel.h:15:
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_16x128x256.h:155:9: warning: 'LDG_B_REG' macro redefined [-Wmacro-redefined]
+  155 | #define LDG_B_REG(stage, i)                                                                        \
+      |         ^
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_32x128x256.h:155:9: note: previous definition is here
+  155 | #define LDG_B_REG(stage, i)                                                                        \
+      |         ^
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:14:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_kernel.h:15:
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_16x128x256.h:168:9: warning: 'LDG_B_STAGE' macro redefined [-Wmacro-redefined]
+  168 | #define LDG_B_STAGE(tileK, stagei, ldgi)                                                           \
+      |         ^
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_32x128x256.h:168:9: note: previous definition is here
+  168 | #define LDG_B_STAGE(tileK, stagei, ldgi)                                                           \
+      |         ^
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:14:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_kernel.h:16:
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_16x96x256.h:163:9: warning: 'MMA_STAGE_MNK' macro redefined [-Wmacro-redefined]
+  163 | #define MMA_STAGE_MNK(stage, m, n, k)                                                              \
+      |         ^
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_128x128x128.h:164:9: note: previous definition is here
+  164 | #define MMA_STAGE_MNK(stage, m, n, k)                                                              \
+      |         ^
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:14:
+In file included from /opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_kernel.h:19:
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_w8a16_tn_16x64x128.h:171:9: warning: 'MMA_STAGE_MNK' macro redefined [-Wmacro-redefined]
+  171 | #define MMA_STAGE_MNK(stage, m, n, k)                                                              \
+      |         ^
+/opt/maca/include/mctlass/gemm/threadblock/maca_mma_multistage/maca_mma_multistage_i8_tn_64x96x256.h:169:9: note: previous definition is here
+  169 | #define MMA_STAGE_MNK(stage, m, n, k)                                                              \
+      |         ^
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+/opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:74:52: error: no member named 'kMacaEpilogueReduceTag' in 'mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>'
+   74 |     static constexpr int kAccumVecSize = Epilogue::kMacaEpilogueReduceTag ?
+      |                                          ~~~~~~~~~~^
+/opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:465:28: note: in instantiation of static data member 'mctlass::gemm::kernel::MacaGemmUniversal<mctlass::gemm::threadblock::MacaMmaMultistage<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::GemmShape<64, 64, 128>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::RowMajor, 1, mctlass::Array<mctlass::half_t, 8>>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::ColumnMajor, 0, mctlass::Array<mctlass::half_t, 8>>, float, mctlass::layout::RowMajor, mctlass::gemm::threadblock::MmaPolicy<mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, mctlass::MatrixShape<0, 0>, mctlass::MatrixShape<0, 0>>, 4, false, true>, mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>, mctlass::gemm::threadblock::GemmIdentityThreadblockSwizzle<>>::kAccumVecSize' requested here
+  465 |         StoreVector output[kAccumVecSize];
+      |                            ^
+/opt/maca/include/mctlass/device_kernel.h:57:3: note: in instantiation of member function 'mctlass::gemm::kernel::MacaGemmUniversal<mctlass::gemm::threadblock::MacaMmaMultistage<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::GemmShape<64, 64, 128>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::RowMajor, 1, mctlass::Array<mctlass::half_t, 8>>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::ColumnMajor, 0, mctlass::Array<mctlass::half_t, 8>>, float, mctlass::layout::RowMajor, mctlass::gemm::threadblock::MmaPolicy<mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, mctlass::MatrixShape<0, 0>, mctlass::MatrixShape<0, 0>>, 4, false, true>, mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>, mctlass::gemm::threadblock::GemmIdentityThreadblockSwizzle<>>::operator()' requested here
+   57 |   op(params, *shared_storage);
+      |   ^
+/opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:281:45: note: in instantiation of function template specialization 'mctlass::Kernel<mctlass::gemm::kernel::MacaGemmUniversal<mctlass::gemm::threadblock::MacaMmaMultistage<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::GemmShape<64, 64, 128>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::RowMajor, 1, mctlass::Array<mctlass::half_t, 8>>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::ColumnMajor, 0, mctlass::Array<mctlass::half_t, 8>>, float, mctlass::layout::RowMajor, mctlass::gemm::threadblock::MmaPolicy<mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, mctlass::MatrixShape<0, 0>, mctlass::MatrixShape<0, 0>>, 4, false, true>, mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>, mctlass::gemm::threadblock::GemmIdentityThreadblockSwizzle<>>>' requested here
+  281 |       mcError_t result = mcFuncSetAttribute(Kernel<GemmKernel>,
+      |                                             ^
+/opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:415:21: note: in instantiation of member function 'mctlass::gemm::device::MacaGemmUniversalBase<mctlass::gemm::kernel::MacaGemmUniversal<mctlass::gemm::threadblock::MacaMmaMultistage<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::GemmShape<64, 64, 128>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::RowMajor, 1, mctlass::Array<mctlass::half_t, 8>>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::ColumnMajor, 0, mctlass::Array<mctlass::half_t, 8>>, float, mctlass::layout::RowMajor, mctlass::gemm::threadblock::MmaPolicy<mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, mctlass::MatrixShape<0, 0>, mctlass::MatrixShape<0, 0>>, 4, false, true>, mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>, mctlass::gemm::threadblock::GemmIdentityThreadblockSwizzle<>>>::initialize' requested here
+  415 |     Status status = initialize(args, workspace, stream);
+      |                     ^
+probe_dense_universal_fail.cu:62:30: note: in instantiation of member function 'mctlass::gemm::device::MacaGemmUniversalBase<mctlass::gemm::kernel::MacaGemmUniversal<mctlass::gemm::threadblock::MacaMmaMultistage<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::GemmShape<64, 64, 128>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::RowMajor, 1, mctlass::Array<mctlass::half_t, 8>>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::ColumnMajor, 0, mctlass::Array<mctlass::half_t, 8>>, float, mctlass::layout::RowMajor, mctlass::gemm::threadblock::MmaPolicy<mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, mctlass::MatrixShape<0, 0>, mctlass::MatrixShape<0, 0>>, 4, false, true>, mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>, mctlass::gemm::threadblock::GemmIdentityThreadblockSwizzle<>>>::operator()' requested here
+   62 |   mctlass::Status status = op(args, /*workspace=*/nullptr, /*stream=*/nullptr);
+      |                              ^
+In file included from probe_dense_universal_fail.cu:22:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal.h:18:
+In file included from /opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:24:
+In file included from /opt/maca/include/mctlass/gemm/kernel/maca_default_gemm_universal.h:26:
+/opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:465:28: error: reference to __host__ variable 'kAccumVecSize' in __device__ function
+  465 |         StoreVector output[kAccumVecSize];
+      |                            ^
+/opt/maca/include/mctlass/device_kernel.h:57:3: note: in instantiation of member function 'mctlass::gemm::kernel::MacaGemmUniversal<mctlass::gemm::threadblock::MacaMmaMultistage<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::GemmShape<64, 64, 128>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::RowMajor, 1, mctlass::Array<mctlass::half_t, 8>>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::ColumnMajor, 0, mctlass::Array<mctlass::half_t, 8>>, float, mctlass::layout::RowMajor, mctlass::gemm::threadblock::MmaPolicy<mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, mctlass::MatrixShape<0, 0>, mctlass::MatrixShape<0, 0>>, 4, false, true>, mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>, mctlass::gemm::threadblock::GemmIdentityThreadblockSwizzle<>>::operator()' requested here
+   57 |   op(params, *shared_storage);
+      |   ^
+/opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:281:45: note: in instantiation of function template specialization 'mctlass::Kernel<mctlass::gemm::kernel::MacaGemmUniversal<mctlass::gemm::threadblock::MacaMmaMultistage<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::GemmShape<64, 64, 128>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::RowMajor, 1, mctlass::Array<mctlass::half_t, 8>>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::ColumnMajor, 0, mctlass::Array<mctlass::half_t, 8>>, float, mctlass::layout::RowMajor, mctlass::gemm::threadblock::MmaPolicy<mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, mctlass::MatrixShape<0, 0>, mctlass::MatrixShape<0, 0>>, 4, false, true>, mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>, mctlass::gemm::threadblock::GemmIdentityThreadblockSwizzle<>>>' requested here
+  281 |       mcError_t result = mcFuncSetAttribute(Kernel<GemmKernel>,
+      |                                             ^
+/opt/maca/include/mctlass/gemm/device/maca_gemm_universal_base.h:415:21: note: in instantiation of member function 'mctlass::gemm::device::MacaGemmUniversalBase<mctlass::gemm::kernel::MacaGemmUniversal<mctlass::gemm::threadblock::MacaMmaMultistage<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::GemmShape<64, 64, 128>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::RowMajor, 1, mctlass::Array<mctlass::half_t, 8>>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::ColumnMajor, 0, mctlass::Array<mctlass::half_t, 8>>, float, mctlass::layout::RowMajor, mctlass::gemm::threadblock::MmaPolicy<mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, mctlass::MatrixShape<0, 0>, mctlass::MatrixShape<0, 0>>, 4, false, true>, mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>, mctlass::gemm::threadblock::GemmIdentityThreadblockSwizzle<>>>::initialize' requested here
+  415 |     Status status = initialize(args, workspace, stream);
+      |                     ^
+probe_dense_universal_fail.cu:62:30: note: in instantiation of member function 'mctlass::gemm::device::MacaGemmUniversalBase<mctlass::gemm::kernel::MacaGemmUniversal<mctlass::gemm::threadblock::MacaMmaMultistage<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::GemmShape<64, 64, 128>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::RowMajor, 1, mctlass::Array<mctlass::half_t, 8>>, mctlass::transform::threadblock::MacaPredicatedTileAccessIterator<mctlass::MatrixShape<128, 128>, mctlass::half_t, mctlass::layout::ColumnMajor, 0, mctlass::Array<mctlass::half_t, 8>>, float, mctlass::layout::RowMajor, mctlass::gemm::threadblock::MmaPolicy<mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, mctlass::MatrixShape<0, 0>, mctlass::MatrixShape<0, 0>>, 4, false, true>, mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>, mctlass::gemm::threadblock::GemmIdentityThreadblockSwizzle<>>>::operator()' requested here
+   62 |   mctlass::Status status = op(args, /*workspace=*/nullptr, /*stream=*/nullptr);
+      |                              ^
+/opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:74:26: note: const variable cannot be emitted on device side due to dynamic initialization
+   74 |     static constexpr int kAccumVecSize = Epilogue::kMacaEpilogueReduceTag ?
+      |                          ^
+/opt/maca/include/mctlass/gemm/kernel/maca_gemm_universal.h:478:18: error: no matching constructor for initialization of 'Epilogue' (aka 'mctlass::epilogue::threadblock::Epilogue<mctlass::gemm::GemmShape<128, 128, 128>, mctlass::gemm::warp::MacaMmaTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::half_t, mctlass::layout::RowMajor, mctlass::half_t, mctlass::layout::ColumnMajor, float, mctlass::layout::RowMajor, mctlass::gemm::warp::MmaTensorOpPolicy<mctlass::arch::Mma<gemm::GemmShape<16, 16, 16>, 32, half_t, layout::RowMajor, half_t, layout::ColumnMajor, float, layout::RowMajor, OpMultiplyAdd>, mctlass::MatrixShape<1, 1>>, 1, false, 2>, 1, mctlass::epilogue::threadblock::PredicatedTileIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>, mctlass::half_t>, mctlass::epilogue::warp::FragmentIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::Array<float, 4>, mctlass::layout::RowMajor>, mctlass::epilogue::warp::TileIteratorTensorOp<mctlass::gemm::GemmShape<64, 64, 128>, mctlass::gemm::GemmShape<16, 16, 16>, float, mctlass::layout::RowMajor>, mctlass::epilogue::threadblock::SharedLoadIterator<mctlass::epilogue::threadblock::OutputTileOptimalThreadMap<mctlass::epilogue::threadblock::OutputTileShape<128, 8, 2, 1, 1>, mctlass::epilogue::threadblock::OutputTileShape<1, 8, 1, 1, 8>, 128, 4, 16>::CompactedThreadMap, float>, mctlass::epilogue::thread::LinearCombination<mctlass::half_t, 4, float, float>, mctlass::MatrixShape<0, 8>>')
+  478 |         Epilogue epilogue(
+      |                  ^
+  479 |             shared_storage.epilogue,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~
+  480 |             tid,
+      |             ~~~~
+  481 |             warp_idx,
+      |             ~~~~~~~~~
+  482 |             lane_idx,
+      |             ~~~~~~~~~
+  483 |             params.batch_count);
+      |             ~~~~~~~~~~~~~~~~~~
+/opt/maca/include/mctlass/epilogue/threadblock/epilogue.h:219:3: note: candidate constructor not viable: requires 4 arguments, but 5 were provided
+  219 |   Epilogue(
+      |   ^
+  220 |     typename Base::SharedStorage &shared_storage,    ///< Shared storage object
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  221 |     int thread_idx,                   ///< ID of a thread within the threadblock
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  222 |     int warp_idx,                     ///< ID of warp within threadblock
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  223 |     int lane_idx                     ///< Id of thread within warp
+      |     ~~~~~~~~~~~~
+/opt/maca/include/mctlass/epilogue/threadblock/epilogue.h:132:7: note: candidate constructor (the implicit copy constructor) not viable: requires 1 argument, but 5 were provided
+  132 | class Epilogue :
+      |       ^~~~~~~~
+/opt/maca/include/mctlass/epilogue/threadblock/epilogue.h:132:7: note: candidate constructor (the implicit move constructor) not viable: requires 1 argument, but 5 were provided
+  132 | class Epilogue :
+      |       ^~~~~~~~
+16 warnings and 3 errors generated when compiling for xcore1000.
