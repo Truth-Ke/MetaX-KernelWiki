@@ -26,6 +26,14 @@ conditions and output contract.
 - **Worked query patterns** → `references/examples.md`
 - **Task contract and promotion** → `references/agent-usage.md`
 
+## Operator implementation templates
+
+- `wiki/templates/kernel-archetypes.md` — six kernel-shape cards: elementwise, row reduction, scan, GEMM, attention, MoE routing
+- `wiki/templates/operator-template-mcoplib-moe-gate.md` — mcoplib MoE gate, standalone tree + landing map, C500-validated
+- `wiki/templates/operator-template-mctlass-dense-gemm.md` — mcTlass dense GEMM, standalone tree + SDK landing map, C500-validated
+- `wiki/templates/operator-template-mcflashinfer-batch-decode.md` — McFlashInfer paged decode, standalone JIT tree + landing map, C500-validated
+- `queries/by-template.md` — generated index
+
 ## MCTlass / MCTlassEx (v2 primary route)
 
 - `wiki/languages/mctlass.md` — Base template model, public/SDK diff and layer stack

@@ -153,7 +153,8 @@ Runtime contract:
 ## Build and run
 
 Verified with `mxcc 1.0.0 (890c70f3aa)`, MACA 3.8.2.6, KMD 2.15.9, on C500
-device 2, 2026-12-03.
+physical GPU 2 (`CUDA_VISIBLE_DEVICES=2`, which renumbers it to logical 0;
+`pciBusID` 0x0e), 2026-12-03.
 
 ```bash
 cd artifacts/examples/mctlass/dense_gemm_c500_authoring
@@ -165,6 +166,11 @@ mxcc -x maca -std=c++17 -O2 -Wno-macro-redefined -I/opt/maca/include \
 CUDA_VISIBLE_DEVICES=2 ./dense_gemm_c500 fp16 256 256 256
 CUDA_VISIBLE_DEVICES=2 ./dense_gemm_c500 bf16 256 256 256
 ```
+
+The visibility filter selects physical GPU 2 and renumbers it to logical 0.
+This example does not call `mcSetDevice`; `mcGetDevice()` would report 0 while
+`mcGetDeviceProperties().pciBusID` is 0x0e. See
+`artifacts/experiments/c500-device-selection` for the mapping.
 
 `-Wno-macro-redefined` only silences the 142 macro-redefinition warnings from
 the umbrella `maca_group_mma_multistage_kernel.h`. The remaining stderr has 22

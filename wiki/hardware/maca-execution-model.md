@@ -6,7 +6,7 @@ chips: [c500, c550]
 tags: [maca, metax, xcore, hardware, wave64, peu, vpg, mte, matrix-core, shared-memory, register-file, limitations]
 confidence: source-reported
 related: [hw-c500, hw-c550, hw-memory-hierarchy, hw-matrix-compute, hw-compiler-targets]
-sources: [exp-c500-device-query, doc-metax-c500-architecture, doc-metax-c500-hw-limitations, doc-metax-kernel-optimization, doc-metax-mxmaca-language-compiler, repo-flashmla-kernel-traits, repo-flashattn-kernel-traits, repo-mctlass-readme-mx, repo-tilekernels-readme]
+sources: [exp-c500-device-query, exp-c500-device-selection, doc-metax-c500-architecture, doc-metax-c500-hw-limitations, doc-metax-kernel-optimization, doc-metax-mxmaca-language-compiler, repo-flashmla-kernel-traits, repo-flashattn-kernel-traits, repo-mctlass-readme-mx, repo-tilekernels-readme]
 aliases: [MACA execution model, AP PEU VPG, wave 64, hardware wave, logical warp]
 evidence_basis: >-
   The 104 AP count, 64-thread wave, 2048 threads/AP and 1024 threads/block are
@@ -29,6 +29,24 @@ The key distinction for kernel work is that the hardware scheduling unit on C500
 templates may still use the word "warp" with a different width. An agent must know
 which layer a width belongs to before sizing a block, writing a shuffle mask, or
 computing occupancy.
+
+## Device selection
+
+MACA selects devices in two layers, and their indices are not interchangeable:
+
+- `MACA_VISIBLE_DEVICES` / `CUDA_VISIBLE_DEVICES` filter the process's device
+  list and **renumber** the selected physical device to logical 0. On this host,
+  `MACA_VISIBLE_DEVICES=1` gives logical 0 on physical GPU 1 (`pciBusID=0x09`)
+  and `CUDA_VISIBLE_DEVICES=2` gives logical 0 on physical GPU 2
+  (`pciBusID=0x0e`).
+- `mcSetDevice(n)` selects logical device `n` inside the visible set. With a
+  one-item filter only logical 0 exists; `mcSetDevice(1)` returns
+  `mcErrorInvalidDevice`.
+
+`mcGetDevice()` returns the logical index, not the physical index. Use
+`mcGetDeviceProperties().pciBusID` or the device UUID when physical provenance
+matters, and record the visibility variables alongside the requested logical
+id. Source: `exp-c500-device-selection`.
 
 ## Hardware Model
 

@@ -1,0 +1,208 @@
+McFlashInfer paged batch-decode attention template - validation record
+======================================================================
+
+Date: 2026-12-04
+Host device: MetaX C500 (8 GPUs visible to mx-smi)
+Run device: physical GPU 6, renumbered to logical 0 via CUDA_VISIBLE_DEVICES=6
+               (torch.cuda.get_device_name(0) = "MetaX C500")
+Environment:
+  MACA / driver:        3.8.2.6 / KMD 2.15.9 (mx-smi 2.3.4)
+  Compiler:             mxcc 1.0.0 (890c70f3aa) via /opt/maca/tools/cu-bridge/bin/cucc
+  Host compiler:        g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+  Python:               3.12.11 (/opt/conda/bin/python)
+  torch:                2.10.0+metax3.8.2.2
+  Template source pin:  MetaX-MACA/McFlashInfer 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+  JIT config URI:       batch_decode_with_kv_cache_dtype_q_bf16_dtype_kv_bf16_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False
+  Build product:        build/mcflashinfer_batch_decode_template.so
+                        sha256 390bd2dbaede57787c7ff91fb52ce4bd8b22a788c4c0a45259b41ac2654ffda7
+
+------------------------------------------------------------------------
+1. Build
+------------------------------------------------------------------------
+Command:
+  cd artifacts/templates/mcflashinfer-batch-decode
+  ./build.sh
+
+Output:
+run_utc=2026-12-04T10:32:52Z
+command: ./build.sh
+cucc /mnt2/kezengxiang/inference/kerenl/MetaX-KernelWiki/artifacts/templates/mcflashinfer-batch-decode/src/batch_decode_kernel.cu
+cucc /mnt2/kezengxiang/inference/kerenl/MetaX-KernelWiki/artifacts/templates/mcflashinfer-batch-decode/src/batch_decode.cu
+cucc /mnt2/kezengxiang/inference/kerenl/MetaX-KernelWiki/artifacts/templates/mcflashinfer-batch-decode/src/batch_decode_jit_pybind.cu
+c++ link /mnt2/kezengxiang/inference/kerenl/MetaX-KernelWiki/artifacts/templates/mcflashinfer-batch-decode/build/mcflashinfer_batch_decode_template.so
+built /mnt2/kezengxiang/inference/kerenl/MetaX-KernelWiki/artifacts/templates/mcflashinfer-batch-decode/build/mcflashinfer_batch_decode_template.so
+build_exit=0
+
+Include provenance check (compiler dependency files):
+  repo_header_deps=51          (headers under .../McFlashInfer)
+  installed_flashinfer_deps=0  (headers under /opt/conda/.../flashinfer)
+
+------------------------------------------------------------------------
+2. Correctness and default negative test
+------------------------------------------------------------------------
+Command:
+  CUDA_VISIBLE_DEVICES=6 /opt/conda/bin/python tests/test_batch_decode.py
+
+Output (exit 0, PASS):
+device: MetaX C500
+CUDA_VISIBLE_DEVICES=6
+positive: max_abs=0.00390625 mean_abs=4.12947e-05 lse_max_abs=9.53674e-07 nan=False inf=False
+positive shape: {'batch': 4, 'qo_heads': 8, 'kv_heads': 2, 'head_dim': 128, 'page_size': 16, 'seq_lens': [1, 17, 33, 64], 'dtype': 'torch.bfloat16'}
+negative(host): k/v strides must be identical
+PASS
+
+Notes:
+  Tolerance is max_abs <= 0.01 for bf16 output (one ulp near 1.0 is 0.0078125).
+  The kernel returns base-2 lse; lse_max_abs above is after multiplying by ln(2)
+  and comparing with the natural-log reference.
+  The host negative case uses a v_cache slice with non-matching strides and
+  expects the binding's TORCH_CHECK "k/v strides must be identical".
+
+------------------------------------------------------------------------
+3. Opt-in GPU-fault negative control
+------------------------------------------------------------------------
+Command:
+  CUDA_VISIBLE_DEVICES=6 /opt/conda/bin/python tests/test_batch_decode.py --gpu-fault
+
+Output (exit 0, PASS; wall time about 45 s because the fault disables the
+runtime in the child process):
+device: MetaX C500
+CUDA_VISIBLE_DEVICES=6
+positive: max_abs=0.00390625 mean_abs=4.12947e-05 lse_max_abs=9.53674e-07 nan=False inf=False
+positive shape: {'batch': 4, 'qo_heads': 8, 'kv_heads': 2, 'head_dim': 128, 'page_size': 16, 'seq_lens': [1, 17, 33, 64], 'dtype': 'torch.bfloat16'}
+negative(host): k/v strides must be identical
+negative(gpu): [18:39:23.487][MCR][E]mc_runtime_api.cpp       :215 : 179908: [7fa6a83de740] mcGetDevice: Returned mcErrorIllegalAddress (exit 1)
+PASS
+gpu_fault_exit=0
+
+Notes:
+  Child sets kv_indices[0] = INT32_MAX, runs plan+run, then synchronizes.
+  The MACA runtime reports mcErrorIllegalAddress and torch raises
+  AcceleratorError: CUDA error: an illegal memory access was encountered.
+  The parent asserts child exit != 0 and a recognized error string.
+
+  Observed input-validation behavior of this kernel path (C500):
+    last_page_len = 0                -> no error; that request's output is 0
+    page id num_pages + 4096         -> no error; output contains NaN
+    page id INT32_MAX                -> illegal-address fault (above)
+  The kernel does not validate page ids or last_page_len; callers must.
+
+------------------------------------------------------------------------
+4. Benchmark
+------------------------------------------------------------------------
+Command:
+  CUDA_VISIBLE_DEVICES=6 /opt/conda/bin/python bench/bench_batch_decode.py \
+      --json /tmp/final_bench.json
+
+Summary (stderr):
+device=MetaX C500 shape=B4/Hq8/Hkv2/D128/P16 A median=0.013656 ms min=0.013624 max=0.014408 | A/A median=0.013684 ms delta=+0.21% | max_abs=0.00390625
+
+Protocol: 10 untimed warm-up runs, 20 repetitions of a 32-run burst, CUDA
+event timing on the current stream; each repetition times the same burst twice
+(A and A/A). Plan is executed once before timing and excluded.
+
+Full JSON (stdout):
+{
+  "module": "mcflashinfer_batch_decode_template",
+  "timestamp_utc": "2026-12-04T10:39:19.484304+00:00",
+  "device": "MetaX C500",
+  "cuda_visible_devices": "6",
+  "torch_version": "2.10.0+metax3.8.2.2",
+  "shape": {
+    "batch": 4,
+    "qo_heads": 8,
+    "kv_heads": 2,
+    "head_dim": 128,
+    "page_size": 16,
+    "seq_lens": [
+      1,
+      17,
+      33,
+      64
+    ],
+    "dtype": "torch.bfloat16",
+    "kv_layout": "NHD"
+  },
+  "sm_scale": 0.08838834764831843,
+  "protocol": {
+    "warmup": 10,
+    "burst": 32,
+    "rep": 20
+  },
+  "correctness": {
+    "max_abs": 0.00390625,
+    "mean_abs": 4.129465378355235e-05,
+    "has_nan": false
+  },
+  "timing_ms_per_run": {
+    "A": {
+      "median": 0.013655999675393105,
+      "mean": 0.013713199831545352,
+      "min": 0.013624000363051891,
+      "max": 0.014407999813556671,
+      "samples": [
+        0.014407999813556671,
+        0.013728000223636627,
+        0.013655999675393105,
+        0.01363999955356121,
+        0.013632000423967838,
+        0.013895999640226364,
+        0.013704000040888786,
+        0.01363999955356121,
+        0.013647999614477158,
+        0.013752000406384468,
+        0.013671999797224998,
+        0.013655999675393105,
+        0.013671999797224998,
+        0.01363999955356121,
+        0.013624000363051891,
+        0.01363999955356121,
+        0.013655999675393105,
+        0.013671999797224998,
+        0.013647999614477158,
+        0.013679999858140945
+      ]
+    },
+    "AA": {
+      "median": 0.013683999888598919,
+      "mean": 0.013683999981731176,
+      "min": 0.013608000241219997,
+      "max": 0.013783999718725681,
+      "samples": [
+        0.013783999718725681,
+        0.013671999797224998,
+        0.013616000302135944,
+        0.01369599997997284,
+        0.013687999919056892,
+        0.013752000406384468,
+        0.013679999858140945,
+        0.01369599997997284,
+        0.01372000016272068,
+        0.013671999797224998,
+        0.013632000423967838,
+        0.01369599997997284,
+        0.013647999614477158,
+        0.013655999675393105,
+        0.013608000241219997,
+        0.013655999675393105,
+        0.01369599997997284,
+        0.013712000101804733,
+        0.013679999858140945,
+        0.01372000016272068
+      ]
+    },
+    "aa_delta_median_pct": 0.2050396446352313
+  }
+}
+
+------------------------------------------------------------------------
+5. Limits
+------------------------------------------------------------------------
+- Plain Python tests/benchmark; no gtest or nvbench.
+- One fixed config (bf16, head_dim 128, page_size 16, NHD, no SWA/logits cap);
+  no AOT dispatch.
+- CUDA-core decode template: head_dim_qk must equal head_dim_vo.
+- NHD is the only layout exercised by the reference and tests.
+- enable_cuda_graph=false; no C550 run.
+- Timings are raw launch-to-launch operator time, plan excluded, no hardware
+  counters.

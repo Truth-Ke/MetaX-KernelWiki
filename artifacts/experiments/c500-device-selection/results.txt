@@ -1,0 +1,13 @@
+# explicit mcSetDevice
+mcSetDevice(0)=ok mcGetDevice=0 name=MetaX C500 pciBusID=0x08 mp=104
+mcSetDevice(1)=ok mcGetDevice=1 name=MetaX C500 pciBusID=0x09 mp=104
+mcSetDevice(2)=ok mcGetDevice=2 name=MetaX C500 pciBusID=0x0e mp=104
+mcSetDevice(3)=ok mcGetDevice=3 name=MetaX C500 pciBusID=0x11 mp=104
+# no mcSetDevice, CUDA-style visibility variables
+no_set mcGetDevice=0 name=MetaX C500 pciBusID=0x09 mp=104
+no_set mcGetDevice=0 name=MetaX C500 pciBusID=0x0e mp=104
+no_set mcGetDevice=0 name=MetaX C500 pciBusID=0x0e mp=104
+# explicit set overrides the visibility variables
+[14:52:27.034][MCR][E]mc_device.cpp            :1663: device id 1 or it's subdevice id 2147483647 not exist
+[14:52:27.034][MCR][E]mc_runtime_api.cpp       :252 : 3960081: [7f4da10fbec0] mcSetDevice: Returned mcErrorInvalidDevice
+mcSetDevice(1)=error

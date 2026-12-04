@@ -16,11 +16,11 @@ files:
   - local_path: README.md
     role: documentation
     mode: derived
-    sha256: b349a85dd70fab1834ad9892a5a09dfe7acd9268537ee5ca80f6cd1dccea1fb3
+    sha256: 8b062f965b582a6fe40b853947a2b901c7c75560adc22e9be2c9aaedfb36e46b
   - local_path: results.txt
     role: experiment-output
     mode: derived
-    sha256: 3863772bea89908a273da9e5aa8c8380bc91919fccc07631bac064634c48ba5a
+    sha256: 7ba2ac030eb5b039d10848a4ede5a3abe5af54ecf5fd32baea4f4c03fa363fbd
   - local_path: compile.log
     role: experiment-output
     mode: derived

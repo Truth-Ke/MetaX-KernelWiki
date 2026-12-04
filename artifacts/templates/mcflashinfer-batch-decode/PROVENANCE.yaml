@@ -1,0 +1,83 @@
+origin_url: https://github.com/MetaX-MACA/McFlashInfer
+upstream_repo: MetaX-MACA/McFlashInfer
+license: Apache-2.0
+retrieved_at: "2026-12-04"
+asset_mode: derived
+source_commit: 4d23f89fab846c48f40dc096a90fcb2b3ea3e006
+package_version: "MACA 3.8.2.6 / KMD 2.15.9 / mxcc 1.0.0 (890c70f3aa) / torch 2.10.0+metax3.8.2.2 / Python 3.12.11"
+generated_config: "batch_decode_with_kv_cache_dtype_q_bf16_dtype_kv_bf16_dtype_o_bf16_dtype_idx_i32_head_dim_qk_128_head_dim_vo_128_posenc_0_use_swa_False_use_logits_cap_False"
+derived_from: >-
+  JIT-generated fixed-config translation units from the McFlashInfer generator
+  (flashinfer/jit/attention/pytorch.py, gen_batch_decode_module ->
+  gen_customize_batch_decode_module) as cached under
+  /root/.cache/flashinfer/80/generated/<generated_config>/. The four source
+  files are copied unchanged from that cache. batch_decode.cu and
+  batch_decode_jit_pybind.cu are byte-identical to csrc/batch_decode.cu and
+  csrc/batch_decode_jit_pybind.cu at the pin; batch_decode_kernel.cu and
+  batch_decode_config.inc are the rendered batch_decode_kernel_inst.jinja and
+  batch_decode_customize_config.jinja for bf16 Q/K/V/O, int32 page metadata,
+  head_dim_qk=head_dim_vo=128, page_size 16, PosEncodingMode::kNone, no
+  sliding window and no logits cap. build.sh follows the cached build.ninja
+  compile flags and include set, repointed from the installed
+  flashinfer/data tree to the pinned checkout's include/ and csrc/. The cached
+  ninja link line names a nonexistent cu-bridge lib64/libcudart; build.sh
+  links the MACA runtime libraries that the installed AOT decode .so actually
+  needs (libmccompiler, libmcruntime). runtime.py, reference.py, tests and
+  benchmark are new host-side code written for this Wiki.
+files:
+  - local_path: src/batch_decode.cu
+    role: generated-source
+    mode: verbatim
+    sha256: d18e8beabe085db5a3cbc596ee0c18a59cdbf181c6867baf20c3f7f0b10cea19
+  - local_path: src/batch_decode_config.inc
+    role: generated-config
+    mode: verbatim
+    sha256: af4d5358144a90f503ca4254373d18a45784e1a9db84b3356f3a21fb7fc45645
+  - local_path: src/batch_decode_jit_pybind.cu
+    role: generated-pybind
+    mode: verbatim
+    sha256: 6b4c4fac6bad949f2d5897570dbd78c1b1974eb2640ee2f1ecdb4e9199d14296
+  - local_path: src/batch_decode_kernel.cu
+    role: generated-kernel-instantiation
+    mode: verbatim
+    sha256: b47bf907a11aa8bef803bf038b2e9fb52acbb08e26ed5cb173fc2c9d07ea6e5b
+  - local_path: build.sh
+    role: build-script
+    mode: derived
+    sha256: bbeacc64676cfaf3dd447fe6ca09cfb15acaefecf768a5090989ddbccae90349
+  - local_path: runtime.py
+    role: host-runtime
+    mode: derived
+    sha256: 5c5359efb6502e10a2e54d7f0a6f7584400c2bc0099ab43f880ba3b8b6076f94
+  - local_path: reference.py
+    role: reference-implementation
+    mode: derived
+    sha256: 9f6722ec530abade17b52b475e332ba4dd0c86a6b8472b1f23853a67dbedf026
+  - local_path: tests/test_batch_decode.py
+    role: test-script
+    mode: derived
+    sha256: 8912f2f2518d1a65aa5384d0647343d13fb79fafa14c82ebb6344facc4b82aba
+  - local_path: bench/bench_batch_decode.py
+    role: benchmark-script
+    mode: derived
+    sha256: 0555bf3678ab1991eb9afd64ac6d2476021fa0929d42d7332b9b2482aa3df285
+  - local_path: README.md
+    role: documentation
+    mode: derived
+    sha256: 39b8477ae869077da8d41c3c5d29b6aac6767d74d74306f816eea09335af489c
+  - local_path: results.txt
+    role: experiment-output
+    mode: derived
+    sha256: 53e5685e53cc41e0a70c5c67afe7d1a4c6792beedd1f18b98d2c83128b42c55d
+notes: >-
+  Build on C500 with CUDA_VISIBLE_DEVICES=6 exited 0. Positive test passed with
+  bf16 max_abs 0.00390625, mean_abs 4.12947e-05, base-2-to-natural lse max_abs
+  9.53674e-07 and no NaN/Inf at B=4, Hq=8, Hkv=2, D=128, P=16, seq_lens
+  [1,17,33,64]. The default host negative case rejects mismatched K/V strides;
+  an opt-in INT32_MAX page id faults with mcErrorIllegalAddress. Benchmark
+  (warmup 10, burst 32, rep 20, event timing) measured median 0.013656 ms,
+  min 0.013624 ms, max 0.014408 ms, A/A median 0.013684 ms (+0.21%). No
+  installed flashinfer headers appear in the compiler dependency files (0
+  under /opt/conda/.../flashinfer, 51 under the pinned checkout). Build
+  products under build/ are not shipped; build.sh recreates them. No C550
+  claim.

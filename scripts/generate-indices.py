@@ -210,6 +210,23 @@ def build_by_chip(pages):
     return "\n".join(lines)
 
 
+def build_by_template(pages):
+    items = sorted([p for p in pages if p["ptype"] == "wiki-template"],
+                   key=lambda p: p["fm"].get("id", ""))
+    lines = [MARKER, "# By operator template\n",
+             "Library-native operator implementation templates: standalone tree, landing map and "
+             "C500 validation record. Start with the kernel-archetype cards when the operator "
+             "shape is not yet fixed.\n"]
+    for p in items:
+        fm = p["fm"]
+        val = fm.get("validation") or {}
+        lines.append(f"- [`{fm.get('id')}`](../{p['path']}) — {fm.get('title')} "
+                     f"(library: {fm.get('library')}; language: {fm.get('language')}; "
+                     f"status: {val.get('status', '?')})")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def build_by_api(pages):
     apis = sorted([p for p in pages if p["ptype"] == "wiki-api"], key=lambda p: p["fm"].get("id", ""))
     lines = [MARKER, "# By API\n",
@@ -302,6 +319,7 @@ def main():
         "by-chip.md": build_by_chip,
         "by-version.md": build_by_version,
         "by-api.md": build_by_api,
+        "by-template.md": build_by_template,
         "by-sdk.md": build_by_sdk,
         "by-programming-model.md": build_by_programming_model,
     }

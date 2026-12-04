@@ -1,7 +1,7 @@
 # results.txt - dense_gemm_c500_authoring
 #
 # Date: 2026-12-03
-# GPU: MetaX C500, 8 devices visible, runs pinned with CUDA_VISIBLE_DEVICES=2
+# GPU: MetaX C500, 8 devices visible; physical GPU 2 selected with CUDA_VISIBLE_DEVICES=2 (logical 0, pciBusID 0x0e)
 # mx-smi 2.3.4; Kernel Mode Driver 2.15.9
 # MACA: 3.8.2.6 (/opt/maca/Version.txt: "Version:3.8.2.6")
 # MCTLASS headers: 2.10.0 (/opt/maca/include/mctlass/version.h)

@@ -32,6 +32,7 @@ Pages whose recorded SDK range includes this version. `sdk_versions` means obser
 - [`api-mctlass-warp-mma`](../wiki/api/mctlass-warp-mma.md) — mcTlass warp MMA
 - [`api-mctlass-warp-policy-catalog`](../wiki/api/mctlass-warp-policy-catalog.md) — mcTlass warp MMA policy and conversion catalog
 - [`exp-c500-device-query`](../sources/experiments/exp-c500-device-query.md) — C500 runtime device query (2026-11-30)
+- [`exp-c500-device-selection`](../sources/experiments/exp-c500-device-selection.md) — C500 mc runtime device selection and logical renumbering (2026-12-04)
 - [`exp-c500-gpubenchmark-matmul`](../sources/experiments/exp-c500-gpubenchmark-matmul.md) — C500 gpuBenchmark FP32 matmul measurement
 - [`exp-c500-gpubenchmark-memory`](../sources/experiments/exp-c500-gpubenchmark-memory.md) — C500 gpuBenchmark memory measurements
 - [`exp-c500-mcoplib-rms-norm`](../sources/experiments/exp-c500-mcoplib-rms-norm.md) — C500 mcoplib RMSNorm correctness and bandwidth lab (installed wheel)

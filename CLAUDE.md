@@ -30,10 +30,18 @@ Direct navigation:
    `wiki/api/mctlass-example-dense-gemm.md`.
 2. `queries/by-kernel-type.md` — kernel → pages.
 3. `queries/by-api.md` — mcTlass/mcTlassEx API → pages (generated).
-4. `queries/by-technique.md`, `by-chip.md`, `by-repo.md`, `by-language.md`,
+4. `queries/by-template.md` — library operator templates and kernel-archetype
+   cards (generated).
+5. `queries/by-technique.md`, `by-chip.md`, `by-repo.md`, `by-language.md`,
    `by-hardware-feature.md`, `by-problem.md`, `by-version.md`, `by-sdk.md`,
    `by-programming-model.md`.
-5. From any page, follow `sources:` IDs to raw evidence.
+6. From any page, follow `sources:` IDs to raw evidence.
+
+For a new operator implementation, start with
+`wiki/templates/kernel-archetypes.md`, then the library template:
+`template-mcoplib-moe-gate`, `template-mctlass-dense-gemm`, or
+`template-mcflashinfer-batch-decode`. Each template carries a standalone tree
+under `artifacts/templates/` and a landing map back to the library.
 
 ## Three layers
 
@@ -46,7 +54,8 @@ Direct navigation:
     `sources/experiments/`.
 - `wiki/` — synthesized knowledge:
   - `hardware/`, `techniques/`, `kernels/`, `patterns/`, `languages/`,
-    `migration/`, plus `api/` for MCTlass Base/Ex API records.
+    `migration/`, plus `api/` for MCTlass Base/Ex API records and
+    `templates/` for operator implementation templates.
 - `queries/` — generated cross-reference indices. Do NOT edit.
 
 Supporting: `data/` (schema, vocabulary, versions), `candidates/`
@@ -70,6 +79,7 @@ compile/benchmark records), `scripts/`.
 | wiki-language | `lang-` | `wiki/languages/` | programming model, build, limits |
 | wiki-migration | `migration-` | `wiki/migration/` | from/to, code and compile differences |
 | wiki-api | `api-` | `wiki/api/` | api_kind, api_name, sdk_versions, constraints |
+| wiki-template | `template-` | `wiki/templates/` | library, language, source pin, template path, validation |
 
 ## Variant contract
 

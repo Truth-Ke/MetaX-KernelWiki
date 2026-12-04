@@ -1,0 +1,5 @@
+# Build outputs of the standalone operator templates.
+*/build/
+*.so
+*.o
+*/bench/*.json

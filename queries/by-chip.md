@@ -113,6 +113,10 @@ C500 and C550 are one xcore1000 platform (C550 is the OAM product variant); C600
 - [`technique-vectorized-loads`](../wiki/techniques/vectorized-loads.md) — Vectorized loads and 128 B transactions (technique)
 - [`technique-wave-filling-tiles`](../wiki/techniques/wave-filling-tiles.md) — Wave-filling tile selection for GEMM and attention (technique)
 - [`technique-wave-reduction`](../wiki/techniques/wave-reduction.md) — Wave reductions with 64-lane and 16-lane shuffles (technique)
+- [`template-kernel-archetypes`](../wiki/templates/kernel-archetypes.md) — Kernel archetype cards for operator templates (template)
+- [`template-mcflashinfer-batch-decode`](../wiki/templates/operator-template-mcflashinfer-batch-decode.md) — McFlashInfer paged decode attention operator template (template)
+- [`template-mcoplib-moe-gate`](../wiki/templates/operator-template-mcoplib-moe-gate.md) — mcoplib MoE gate operator template (template)
+- [`template-mctlass-dense-gemm`](../wiki/templates/operator-template-mctlass-dense-gemm.md) — mcTlass dense GEMM operator template (template)
 
 ### Evidence pages (provenance)
 
@@ -208,6 +212,7 @@ C500 and C550 are one xcore1000 platform (C550 is the OAM product variant); C600
 - [`doc-metax-trace-report`](../sources/docs/metax-trace-report.md) — MACA trace/profiling workflow (mcTracer, CycleTrace, mcProfiler) (source-doc)
 - [`doc-tileops-dense-gemm-maca`](../sources/docs/tileops-dense-gemm-maca.md) — TileOPs-Metax dense GEMM paths and MACA selection (source-doc)
 - [`exp-c500-device-query`](../sources/experiments/exp-c500-device-query.md) — C500 runtime device query (2026-11-30) (source-experiment)
+- [`exp-c500-device-selection`](../sources/experiments/exp-c500-device-selection.md) — C500 mc runtime device selection and logical renumbering (2026-12-04) (source-experiment)
 - [`exp-c500-gpubenchmark-matmul`](../sources/experiments/exp-c500-gpubenchmark-matmul.md) — C500 gpuBenchmark FP32 matmul measurement (source-experiment)
 - [`exp-c500-gpubenchmark-memory`](../sources/experiments/exp-c500-gpubenchmark-memory.md) — C500 gpuBenchmark memory measurements (source-experiment)
 - [`exp-c500-mcoplib-rms-norm`](../sources/experiments/exp-c500-mcoplib-rms-norm.md) — C500 mcoplib RMSNorm correctness and bandwidth lab (installed wheel) (source-experiment)

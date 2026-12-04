@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 _sync_commits.log
+artifacts/experiments/c500-device-selection/probe_device
+artifacts/examples/mctlass/dense_gemm_c500_authoring/dense_gemm_c500

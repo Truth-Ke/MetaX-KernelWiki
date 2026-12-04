@@ -1,0 +1,137 @@
+# results.txt - mctlass-dense-gemm operator template
+#
+# Date: 2026-12-04
+# GPU: 8x MetaX C500 visible; physical GPU 5 selected with
+#      CUDA_VISIBLE_DEVICES=5 (renumbered to logical 0; mx-smi bus-id
+#      0000:38:00.0). The binary does not call mcSetDevice.
+# mx-smi 2.3.4; Kernel Mode Driver 2.15.9
+# MACA: 3.8.2.6 (/opt/maca/Version.txt: "Version:3.8.2.6")
+# MCTLASS headers: 2.10.0 (/opt/maca/include/mctlass/version.h)
+# mxcc: 1.0.0 (890c70f3aa), Target: x86_64-unknown-linux-gnu
+# Host: Ubuntu 22.04.3 LTS, Linux 5.15.0-119-generic x86_64; gcc 11.4.0
+# Python 3.12.11 (test and bench drivers)
+# No torch: the reference is the CPU float loop inside src/dense_gemm.cu.
+
+## Build - ./build.sh, exit 0
+
+$ ./build.sh
+stdout: (empty)
+stderr: 269 lines; summary line "6 warnings generated when compiling for host."
+        full log: compile.log
+exit: 0
+
+## Correctness runs (built from this bundle) - all exit 0
+
+### ./build/dense_gemm fp16 256 256 256
+dtype=fp16 M=256 N=256 K=256 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=1.52215e-05 rmse=4.73522e-06 C[0]=-0.008202 C[1,1]=0.023209 C[last]=-0.006401
+result=PASS
+EXIT=0
+
+### ./build/dense_gemm bf16 256 256 256
+dtype=bf16 M=256 N=256 K=256 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=0.000112534 rmse=3.74205e-05 C[0]=-0.008240 C[1,1]=0.023193 C[last]=-0.006409
+result=PASS
+EXIT=0
+
+### ./build/dense_gemm fp16 160 192 160
+dtype=fp16 M=160 N=192 K=160 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=1.42232e-05 rmse=3.84831e-06 C[0]=0.018600 C[1,1]=-0.013397 C[last]=-0.013802
+result=PASS
+EXIT=0
+
+### ./build/dense_gemm bf16 128 128 128
+dtype=bf16 M=128 N=128 K=128 sizeof(Element)=2 sizeof(Gemm)=160
+tile=128x128x128 warp=64x64x128 instr=16x16x16 stages=2 alignA=4 alignB=4 threads=256
+workspace=0 can_implement=0
+initialize=0
+run=0
+sync=0 (no error)
+max_abs=8.01086e-05 rmse=2.45454e-05 C[0]=-0.017822 C[1,1]=0.009644 C[last]=0.005219
+result=PASS
+EXIT=0
+
+### Guarded tail shapes - exit 6 before any device work
+
+$ ./build/dense_gemm fp16 128 134 128
+unsupported shape M=128 N=134 K=128: selected 128x128x128 kernel requires N%4==0 and K%8==0 (got N%4=2, K%8=0)
+EXIT=6
+
+$ ./build/dense_gemm bf16 128 128 132
+unsupported shape M=128 N=128 K=132: selected 128x128x128 kernel requires N%4==0 and K%8==0 (got N%4=0, K%8=4)
+EXIT=6
+
+## Test suite - ./tests/test_dense_gemm.py, exit 0
+
+[PASS] fp16 128x128x128 exit=0
+[PASS] fp16 160x192x160 exit=0
+[PASS] fp16 256x256x256 exit=0
+[PASS] bf16 128x128x128 exit=0
+[PASS] bf16 160x192x160 exit=0
+[PASS] bf16 256x256x256 exit=0
+[PASS] reject fp16 128x134x128 exit=6 documented_error=True
+[PASS] reject bf16 128x128x132 exit=6 documented_error=True
+tests=8 failures=0
+
+## Benchmark - ./bench/bench_dense_gemm.py --json /tmp/dense_gemm_bench.json, exit 0
+
+stdout (JSON):
+{
+  "chip": "c500",
+  "device": "physical GPU 5 via CUDA_VISIBLE_DEVICES=5 (logical 0)",
+  "shape": {
+    "M": 4096,
+    "N": 4096,
+    "K": 4096
+  },
+  "bench_iters": 100,
+  "warmup_iters": 5,
+  "results": {
+    "fp16": {
+      "bench_iters": 100,
+      "bench_total_ms": 84.284,
+      "bench_ms": 0.8428,
+      "gflops": 163067.17
+    },
+    "bf16": {
+      "bench_iters": 100,
+      "bench_total_ms": 164.076,
+      "bench_ms": 1.6408,
+      "gflops": 83765.27
+    }
+  }
+}
+exit: 0
+wall time: 1.4 s (including host allocation of the 4096-sized inputs)
+
+Repeat run (same command without --json): fp16 84.025 ms total /
+163568.45 GFLOPS; bf16 164.171 ms total / 83716.95 GFLOPS.
+
+## Notes
+
+- The benchmark runs 5 untimed warm-up calls, then times 100 back-to-back
+  calls between one mcEvent pair on the default stream. GFLOPS is
+  2*M*N*K / (bench_ms * 1e-3) / 1e9.
+- Bench mode prints result=SKIP: the O(M*N*K) CPU reference is deliberately
+  not run at 4096^3. Correctness for this binary is the test suite above,
+  which exercises the unchanged PASS/FAIL path on small shapes.
+- The observed 2x FP16-vs-BF16 gap is reported as measured, not explained;
+  no instruction-rate or peak-throughput claim is made.
+- Environment: MACA 3.8.2.6, MCTLASS 2.10.0, KMD 2.15.9, mxcc 1.0.0
+  (890c70f3aa), C500 physical GPU 5 (CUDA_VISIBLE_DEVICES=5, logical 0,
+  mx-smi bus-id 0000:38:00.0), 2026-12-04.

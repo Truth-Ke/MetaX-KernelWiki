@@ -1,0 +1,21 @@
+origin_url: ""
+upstream_repo: "Local experiment on a MetaX C500 host with the installed MACA 3.8.2.6 runtime"
+license: "CC-BY-4.0 for documentation; Apache-2.0 for source"
+retrieved_at: "2026-12-04"
+asset_mode: derived
+source_commit: ""
+package_version: "MACA 3.8.2.6 / KMD 2.15.9; mxcc 1.0.0 (890c70f3aa)"
+files:
+  - local_path: probe_device.cu
+    role: derived-source
+    mode: derived
+    sha256: a1e52fdef64ddaa8969af1fa863c2e8da0a0f4dc715744830114a8d0860faace
+  - local_path: run.sh
+    role: experiment-runner
+    mode: derived
+    sha256: b4edebd8f130342342cacc9dbf48fc1ccf56e52e1096c258076467531bb05c03
+  - local_path: results.txt
+    role: experiment-output
+    mode: derived
+    sha256: 44a34f9a73765b791ec4d402cae557f70edd60db565f7888dbef91a09315281c
+notes: "Device-selection probe. Explicit mcSetDevice(0..3) maps to physical 0/1/2/3 (pciBusID 0x08/0x09/0x0e/0x11). MACA_VISIBLE_DEVICES=1 and CUDA_VISIBLE_DEVICES=2 select physical 1 and 2 and renumber the selected device to logical 0; mcGetDevice reports logical 0. With a one-item filter, mcSetDevice(1) returns mcErrorInvalidDevice. No performance claim."

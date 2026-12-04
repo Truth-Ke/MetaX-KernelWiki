@@ -1,0 +1,51 @@
+origin_url: https://github.com/MetaX-MACA/mcoplib
+upstream_repo: MetaX-MACA/mcoplib
+license: Apache-2.0
+retrieved_at: '2026-12-04'
+asset_mode: derived
+source_commit: 39511c53f37e309128284b5fd0097cbe3ee721de
+related_repo: MetaX-MACA/mcoplib
+related_sha: 39511c53f37e309128284b5fd0097cbe3ee721de
+derived_from: "op/fused_moe_gate_deepseek.cu and kernel/fused_moe_gate_deepseek.cuh at the pinned commit; removed mcoplib debug trace/dump includes; added standalone pybind and build script."
+files:
+  - local_path: src/fused_moe_gate.cu
+    role: derived-source
+    mode: derived
+    sha256: fe806c3c0ac1a6a241584bcccb02efb9dfef4d98a6ca11c86e5d054f35db13d6
+  - local_path: src/fused_moe_gate_kernel.cuh
+    role: derived-source
+    mode: verbatim
+    sha256: 2cbd4be35a42853a0c2f7e29f32bb509c4afde00baa755aedc9df495b81929a3
+  - local_path: src/fused_moe_gate.h
+    role: derived-source
+    mode: derived
+    sha256: ca3590969cd4be72a81bd6679d157757aaeeb83ce131ee4cd5621734807a2de3
+  - local_path: src/pybind.cpp
+    role: derived-source
+    mode: derived
+    sha256: cb5b54bd3f172c90ab1f9802e2114cddc187efbf281651423dd5c941e5ec7217
+  - local_path: reference.py
+    role: reference
+    mode: derived
+    sha256: d24a82ea9e3f57297384014f2c9d85806c91981a9d9f5f531b43483fca0cddfd
+  - local_path: tests/test_fused_moe_gate.py
+    role: test
+    mode: derived
+    sha256: fc178daa38853fab090fa2f246fa08dae7cb783f41f1083560ae48c21c30e1e3
+  - local_path: bench/bench_fused_moe_gate.py
+    role: benchmark
+    mode: derived
+    sha256: b14e649e12ba1899414a0b5a7e74cde1a6708acf4d3c94821e82b78adcc1516f
+  - local_path: build.sh
+    role: build
+    mode: derived
+    sha256: 20990d9c5fc5ae88fd1d1e795d8deba92a77184429178d2f6fe29f18979a268b
+  - local_path: README.md
+    role: documentation
+    mode: derived
+    sha256: 485e26ef9671092f6a12ebc93a61a63ef3f519d1ca74c2fc07f98bba65e7a762
+  - local_path: results.txt
+    role: experiment-output
+    mode: derived
+    sha256: d30fa7980776753bd4f30f2805dfc208a8b45289b84c9f602248b6c517f925dc
+notes: "Standalone C500 extraction of the mcoplib DeepSeek MoE gate. Kernel math and launch table unchanged; debug plumbing removed. Correctness and benchmark results are in results.txt."

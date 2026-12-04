@@ -518,6 +518,37 @@ wiki-api:
     api_kind: [base-template, ex-api, python-api]
     reproducibility_minimum: snippet
 
+## Operator implementation template page (wiki/templates/).
+wiki-template:
+  required:
+    - id
+    - title
+    - type
+    - library
+    - language
+    - chips
+    - tags
+    - template_path
+    - source_repo
+    - source_commit
+    - source_paths
+    - validation
+    - related
+    - sources
+  optional:
+    - dtypes
+    - confidence
+    - evidence_basis
+    - landing_paths
+    - version_sensitive
+  constraints:
+    type: template
+    id_prefix: template-
+    # `shared`/`mixed` are sentinels for the cross-library kernel-archetype
+    # card page; a library template uses its own library and language.
+    library: [mcoplib, mctlass, mcflashinfer, shared]
+    language: [cuda-cpp, mctlass-cpp, python, mixed]
+
 ## Refresh cutoff record.
 refresh-cutoff:
   required: [cutoff_date]

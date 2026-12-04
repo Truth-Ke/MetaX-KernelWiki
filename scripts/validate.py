@@ -628,6 +628,29 @@ def check_artifacts(rep, git, skip_git):
                     rep.error(prov_path, f"sha256 mismatch for {f.get('local_path')}")
 
 
+def check_templates(rep, pages):
+    for page in pages:
+        if page["ptype"] != "wiki-template":
+            continue
+        fm, path = page["fm"], page["path"]
+        template_path = WIKI_ROOT / str(fm.get("template_path", ""))
+        if not template_path.is_dir():
+            rep.error(path, f"template_path is not a directory: {fm.get('template_path')!r}")
+        validation = fm.get("validation")
+        if not isinstance(validation, dict):
+            rep.error(path, "validation must be a mapping")
+            continue
+        status = validation.get("status")
+        if status not in ("verified", "partial", "unverified"):
+            rep.error(path, f"validation.status {status!r} is not verified|partial|unverified")
+        chip = validation.get("chip")
+        if chip and str(chip) not in [str(c) for c in as_list(fm.get("chips"))]:
+            rep.error(path, f"validation.chip {chip!r} is not in chips")
+        commit = str(fm.get("source_commit", ""))
+        if commit and not SHA_RE.match(commit):
+            rep.error(path, f"source_commit is not a full SHA: {commit!r}")
+
+
 def check_reviewed(rep, repos):
     reviewed_dir = WIKI_ROOT / "candidates" / "reviewed"
     pages_dir = WIKI_ROOT / "sources" / "commits"
@@ -990,6 +1013,7 @@ def main():
     check_aliases(rep, all_ids)
     check_queries(rep)
     check_artifacts(rep, git, args.skip_git)
+    check_templates(rep, all_records)
     check_ledgers(rep, repos)
     check_reviewed(rep, repos)
     check_repo_snapshots(rep, repos, args.skip_git)

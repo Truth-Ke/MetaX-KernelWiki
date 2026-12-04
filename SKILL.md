@@ -38,6 +38,7 @@ commands, stop condition, output contract) is in `references/workflows.md`.
 | Task | Recipe | Done when |
 |---|---|---|
 | Find an implementation | [select-implementation](references/workflows.md#select-implementation) | One API or variant is named with constraints and status; or the refusal plus a fallback rung |
+| Write a new operator | `wiki/templates/kernel-archetypes.md` + a library template | A standalone tree builds, passes its reference test, and has a landing map |
 | Get exact code | [trace-code](references/workflows.md#trace-code) | Commit URL, file URL, hash status and line range are cited |
 | Debug a wrong result | [debug-wrong-answer](references/workflows.md#debug-wrong-answer) | A contract clause or commit explains it, or it is marked unconfirmed with a discriminating test |
 | Optimize a kernel | [optimize-kernel](references/workflows.md#optimize-kernel) | Confirmed causes are separated from hypotheses and one measurement plan is chosen |
@@ -76,6 +77,17 @@ routing` and the frontmatter variant ledger. On long kernel pages, jump to the
 contract/selection section first. Then run
 `get_code.py --kernel <id> --list-variants`. Recipe:
 `references/workflows.md#select-implementation`.
+
+### Write a new operator
+
+Start with `wiki/templates/kernel-archetypes.md` to pick the kernel shape
+(elementwise, row reduction, scan, GEMM, attention, MoE routing), then the
+library template that matches the target: `wiki/templates/operator-template-mcoplib-moe-gate.md`,
+`wiki/templates/operator-template-mctlass-dense-gemm.md`, or
+`wiki/templates/operator-template-mcflashinfer-batch-decode.md`. Each template
+has a standalone tree under `artifacts/templates/`, a reference/test/benchmark
+driver, and a landing map back to the library paths. The template page's
+`validation` block records the C500 evidence and the exact commands.
 
 ### Get exact code
 

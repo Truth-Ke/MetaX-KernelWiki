@@ -1,0 +1,76 @@
+# results.txt - mcoplib-moe-gate template
+#
+# Date: 2026-12-04
+# GPU: MetaX C500, physical GPU 4 selected with CUDA_VISIBLE_DEVICES=4
+#      (logical 0; the visibility filter renumbers the physical device).
+# MACA: 3.8.2.6; cucc 1.0.0 (890c70f3aa); torch 2.10.0+metax3.8.2.2
+# Source: MetaX-MACA/mcoplib @ 39511c53f37e309128284b5fd0097cbe3ee721de
+#
+# The build/run below were executed from this directory. The mcoplib package
+# was not rebuilt; the standalone module links against libtorch_python and
+# libmcruntime.
+
+## Build
+
+$ bash build.sh
+built /mnt2/kezengxiang/inference/kerenl/MetaX-KernelWiki/artifacts/templates/mcoplib-moe-gate/build/mcoplib_moe_gate_template.so
+exit: 0
+
+## Test
+
+$ CUDA_VISIBLE_DEVICES=4 python3 -m pytest tests/test_fused_moe_gate.py -q
+........                                                                 [100%]
+8 passed in 12.46s
+
+Cases: 16 tokens; experts 256/320/384/448; top-k 8; groups 8/1; top-k groups
+4/1; FP16/BF16/FP32; scale 1.0/1.5/3.0/5.5/10.5; unsupported top-k 7 and
+int32 input rejected.
+
+## Benchmark
+
+$ CUDA_VISIBLE_DEVICES=4 python3 bench/bench_fused_moe_gate.py --json bench/bench_result.json
+{
+  "operator": "fused_moe_gate_deepseek",
+  "shape": {
+    "tokens": 4096,
+    "experts": 256,
+    "topk": 8,
+    "num_expert_group": 8,
+    "topk_group": 4
+  },
+  "dtype": "bfloat16",
+  "scale": 1.0,
+  "burst": 32,
+  "rep": 20,
+  "op": {
+    "median_ms": 0.12123999744653702,
+    "min_ms": 0.12104000151157379,
+    "max_ms": 0.12144000083208084
+  },
+  "aa": {
+    "median_ms": 0.12126800045371056,
+    "min_ms": 0.12104800343513489,
+    "max_ms": 0.12215200066566467
+  },
+  "reference": {
+    "median_ms": 0.45497600734233856,
+    "min_ms": 0.44677600264549255,
+    "max_ms": 0.4567840099334717
+  },
+  "speedup_median": 3.7526890211538357,
+  "device": "MetaX C500",
+  "cuda_visible_devices": "4"
+}
+
+The input and output tensors are allocated once; only the kernel call is timed.
+The reference allocates its outputs on every call, so the 3.75x ratio is
+illustrative, not a tuned-library comparison. The A/A median differs by
+0.000028 ms, below 1% of the kernel median.
+
+## Notes
+
+- The kernel is one block per token with block size = expert count.
+- `float64` is accepted by the dispatch macro but the kernel prints
+  `fused_moegate_topk unsupported double type.` and returns without writing;
+  only FP16/BF16/FP32 were tested.
+- C500 only; C550 was not run and C600U is a different target.

@@ -11,7 +11,7 @@ dtypes: [fp16, bf16]
 languages: [mctlass-cpp]
 tags: [mctlass, mctlass-base, device-gemm, grouped-gemm, template-programming, api-contract, compile-artifact]
 confidence: verified
-evidence_basis: "Compiled with mxcc 1.0.0 (MACA 3.8.2.6) and ran on C500 device 2 on 2026-12-03: FP16 256x256x256 max_abs 1.52215e-05, BF16 max_abs 1.12534e-04, both exit 0. The dense device::MacaGemmUniversal blocker is a captured compile failure (exit 1, 3 errors). Header locators are from /opt/maca/include/mctlass; no public-tree line is used as compile truth."
+evidence_basis: "Compiled with mxcc 1.0.0 (MACA 3.8.2.6) and ran on C500 physical GPU 2 on 2026-12-03 (selected with CUDA_VISIBLE_DEVICES=2, which renumbers it to logical 0; pciBusID 0x0e): FP16 256x256x256 max_abs 1.52215e-05, BF16 max_abs 1.12534e-04, both exit 0. The dense device::MacaGemmUniversal blocker is a captured compile failure (exit 1, 3 errors). Header locators are from /opt/maca/include/mctlass; no public-tree line is used as compile truth."
 reproducibility: runnable
 constraints:
   - "Dense use requires problem_count=1 and a single problem in host_problem_sizes; multi-group scheduling is not exercised."
@@ -22,7 +22,7 @@ constraints:
   - "Workspace is 0 bytes. lda/ldb/ldc/ldd and threadblock_count are stored in Params but not read by this specialization; grid_x=N/128, grid_y=M/128 come from host_problem_sizes."
   - "device::MacaGemmUniversal is not a fallback: its dense kernel does not compile against the SDK's classic epilogue (3 errors)."
 related: [lang-mctlass, api-mctlass-authoring-guide, api-mctlass-device-gemm, api-mctlass-default-gemm, api-mctlass-multistage, api-mctlass-threadblock-mma, api-mctlass-epilogue, kernel-grouped-gemm, technique-shared-memory-tiling, technique-mctlass-optimization-map]
-sources: [sdk-maca-3-8-2-6, exp-c500-mctlass-base-gemm-mismatch, doc-mcoplib-gemm-tn-configure, repo-mctlass-readme-mx]
+sources: [sdk-maca-3-8-2-6, exp-c500-mctlass-base-gemm-mismatch, exp-c500-device-selection, doc-mcoplib-gemm-tn-configure, repo-mctlass-readme-mx]
 artifact_dir: artifacts/examples/mctlass/dense_gemm_c500_authoring
 version_sensitive: vs-mctlass-2.20.2-xcore1
 ---
@@ -34,7 +34,8 @@ version_sensitive: vs-mctlass-2.20.2-xcore1
 > that actually executes is `MacaGroupMmaMultistage<128x128x128, 64x64x128,
 > RowMajor, ColumnMajor, half|bfloat16>` plus
 > `MacaGroupGemmEpilogueDirectStore<128x128x128, half|bfloat16, RowMajor>`.
-> Measured on C500 device 2: FP16 `256x256x256` max_abs `1.52215e-05`,
+> Measured on C500 physical GPU 2 (logical 0 under `CUDA_VISIBLE_DEVICES=2`):
+> FP16 `256x256x256` max_abs `1.52215e-05`,
 > BF16 max_abs `1.12534e-04`, both `exit 0`.
 >
 > Two nearby "dense" APIs are **not** usable in SDK 2.10.0: generic
@@ -253,7 +254,8 @@ int main(int argc, char** argv) {
 
 ## Build and run
 
-Verified with `mxcc 1.0.0 (890c70f3aa)`, MACA 3.8.2.6, KMD 2.15.9, C500 device 2,
+Verified with `mxcc 1.0.0 (890c70f3aa)`, MACA 3.8.2.6, KMD 2.15.9, C500
+physical GPU 2 (`CUDA_VISIBLE_DEVICES=2`, logical 0, `pciBusID` 0x0e),
 2026-12-03:
 
 ```bash
@@ -266,6 +268,11 @@ mxcc -x maca -std=c++17 -O2 -Wno-macro-redefined -I/opt/maca/include \
 CUDA_VISIBLE_DEVICES=2 ./dense_gemm_c500 fp16 256 256 256
 CUDA_VISIBLE_DEVICES=2 ./dense_gemm_c500 bf16 256 256 256
 ```
+
+`CUDA_VISIBLE_DEVICES=2` selects physical GPU 2 and renumbers it to logical 0.
+This example does not call `mcSetDevice`, so `mcGetDevice()` would report 0
+while `mcGetDeviceProperties().pciBusID` is `0x0e` (physical 2). Record the
+bus id/UUID when physical provenance matters; see `exp-c500-device-selection`.
 
 Observed (exact, FP16):
 
@@ -422,7 +429,8 @@ the closest complete, executing source skeleton for a dense FP16/BF16 GEMM.
   `/opt/maca/include/mctlass/version.h` (2.10.0).
 - Frontend selection: `doc-mcoplib-gemm-tn-configure` and
   `/opt/maca/include/mctlass/frontend_op/mctlass_splitk_parallel_gemm.h:331-361,527-661`.
-- Environment: MACA 3.8.2.6, KMD 2.15.9, mxcc 1.0.0 (890c70f3aa), C500 device 2,
+- Environment: MACA 3.8.2.6, KMD 2.15.9, mxcc 1.0.0 (890c70f3aa), C500 physical
+  GPU 2 (`CUDA_VISIBLE_DEVICES=2`, logical 0, `pciBusID` 0x0e),
   2026-12-03.
 
 ## Verbatim anchor
