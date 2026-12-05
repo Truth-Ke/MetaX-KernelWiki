@@ -119,7 +119,7 @@ call or bad CLI, 2 initialize, 3 run, 4 numeric mismatch, 5 synchronize,
 | `Arguments`, `initialize`, `run` | `gemm/device/maca_gemm_grouped_base.h` (grid from `host_problem_sizes`, 0-byte workspace) | [`api-mctlass-device-gemm`](../api/mctlass-device-gemm.md) |
 | kernel selection | `gemm/kernel/maca_default_gemm_grouped.h`, `gemm/kernel/maca_default_group_gemm.h` | [`api-mctlass-gemm-kernel-catalog`](../api/mctlass-gemm-kernel-catalog.md) |
 | threadblock MMA | `gemm/threadblock/maca_group_mma_multistage/maca_group_mma_multistage_bf16_and_fp16_tn_128x128x128.h` | [`api-mctlass-threadblock-mma`](../api/mctlass-threadblock-mma.md) |
-| epilogue | `epilogue/threadblock/maca_group_epilogue_direct_store/maca_group_epilogue_direct_store_fp16_and_bf16_tn_128x128x128.h` | [`api-mctlass-epilogue`](../api-mctlass-epilogue.md) |
+| epilogue | `epilogue/threadblock/maca_group_epilogue_direct_store/maca_group_epilogue_direct_store_fp16_and_bf16_tn_128x128x128.h` | [`api-mctlass-epilogue`](../api/mctlass-epilogue.md) |
 | SDK frontend choice | `frontend_op/mctlass_splitk_parallel_gemm.h` (TN FP16/BF16 -> `GEMM_*_TN_128X128X128`) | `doc-mcoplib-gemm-tn-configure` |
 | public repo locator | `include/mctlass/gemm/device/gemm_grouped.h` at `3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d` | [`lang-mctlass`](../languages/mctlass.md) |
 
