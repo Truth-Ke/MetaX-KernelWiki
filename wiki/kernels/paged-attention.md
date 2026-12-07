@@ -490,3 +490,13 @@ source-read at this pin, not runtime-verified.
 - `repo-flashattn-kvcache-contract` — paged/append/dequant gates at the pin.
 - `exp-c500-device-query` — C500 runtime properties.
 - `sdk-maca-3-8-2-6` — compile-time environment and C550 absence.
+
+## Worked template
+
+The [BF16 grouped split-KV decode template](../../artifacts/templates/standalone-decode-attention/README.md)
+uses a contiguous KV cache. It was rebuilt on C500, passed the independent
+reference and KDA benchmark evidence check, and measured 28.42× on its main
+workload against its task baseline. See the
+[replay record](../../artifacts/templates/standalone-decode-attention/replay-c500/benchmark.json).
+The paged variants in this page have different cache-addressing and mask
+contracts.

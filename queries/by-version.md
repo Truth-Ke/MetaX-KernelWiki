@@ -42,8 +42,6 @@ Version-sensitive knowledge. A page is only valid within the recorded range.
 - page: [`wiki/api/mctlass-authoring-guide.md`](../wiki/api/mctlass-authoring-guide.md)
 - page: [`wiki/api/mctlass-example-dense-gemm.md`](../wiki/api/mctlass-example-dense-gemm.md)
 - page: [`wiki/api/mctlass-gemm-kernel-catalog.md`](../wiki/api/mctlass-gemm-kernel-catalog.md)
-- page: [`wiki/api/mctlass-threadblock-catalog.md`](../wiki/api/mctlass-threadblock-catalog.md)
-- page: [`wiki/api/mctlass-warp-policy-catalog.md`](../wiki/api/mctlass-warp-policy-catalog.md)
 - page: [`wiki/api/mctlass-cute-layer.md`](../wiki/api/mctlass-cute-layer.md)
 - page: [`wiki/patterns/silent-no-launch.md`](../wiki/patterns/silent-no-launch.md)
 

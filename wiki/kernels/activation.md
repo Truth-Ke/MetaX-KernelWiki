@@ -1059,3 +1059,11 @@ FP8-granularity traps; `pattern-silent-no-launch` for gated/no-op entries.
   SwiGLU forward kernel (threads 512 when `with_pos_to_expert`).
 - `commit-mcflashinfer-4d23f89fab84` — McFlashInfer snapshot head.
 - `commit-mctlass-3d125cdd2ae2` — mcTlass public snapshot head.
+
+## Worked template
+
+The [BF16 SwiGLU template](../../artifacts/templates/standalone-swiglu/README.md)
+uses an aligned vec8 fast SiLU path. It was rebuilt on C500, passed the
+independent reference and KDA benchmark evidence check, and measured 2.84× on
+its main workload against its task baseline. See the
+[replay record](../../artifacts/templates/standalone-swiglu/replay-c500/benchmark.json).

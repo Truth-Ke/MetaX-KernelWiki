@@ -9,7 +9,7 @@ reproducibility: snippet
 kernel_types: [convolution]
 languages: [cuda-cpp]
 dtypes: [fp32]
-related: [template-kernel-archetypes, template-standalone-stencil-conv, technique-shared-memory-tiling, api-mctlass-conv]
+related: [template-kernel-archetypes, technique-shared-memory-tiling, api-mctlass-conv]
 sources: [sdk-maca-3-8-2-6]
 variants: []
 correctness_status: verified
@@ -39,3 +39,10 @@ Test a border output and a non-multiple of the tile dimensions. Use asymmetric
 weights and nonzero bias so a flipped filter, missing padding, or omitted bias
 fails independently. Round-8 `conv2d-3x3-fp32/run_001` measured the tiled path
 against the task's scalar SIMT baseline. See [archetype](../templates/kernel-archetypes.md#stencil-and-direct-convolution).
+
+## Worked template
+
+The [FP32 NCHW 3x3 template](../../artifacts/templates/standalone-stencil-conv/README.md)
+was rebuilt on C500, passed the independent reference and KDA benchmark
+evidence check, and measured 8.36× on its main workload against its task
+baseline. See the [replay record](../../artifacts/templates/standalone-stencil-conv/replay-c500/benchmark.json).

@@ -22,7 +22,7 @@ constraints:
   - "Stages, ThreadblockSwizzle and IsGroupWiseQuant do not change the shipped dense/grouped kernels: the specializations hard-code their own stage count, and the MACA run() derives its own grid."
   - "Every Maca* device wrapper returns workspace size 0; there is no split-K workspace and no split-K implementation on these paths. batch_count is a batch dimension."
   - "C550 claims are family-inherited from C500 (same XCORE 1.0); no C550 compile or run exists."
-related: [api-mctlass-device-gemm, api-mctlass-default-gemm, api-mctlass-threadblock-catalog, api-mctlass-threadblock-mma, api-mctlass-warp-mma, api-mctlass-arch-mma, api-mctlass-multistage, api-mctlass-epilogue, api-mctlass-layout, api-mctlass-example-dense-gemm, api-mctlass-ex-scaled-gemm, api-mctlass-ex-contiguous-grouped-gemm, lang-mctlass, lang-mxcc, migration-cutlass-to-mctlass, kernel-dense-gemm, kernel-grouped-gemm, kernel-quantization, technique-swizzling, technique-shared-memory-tiling, technique-register-budgeting, technique-epilogue-fusion, technique-split-k, technique-persistent-kernels, technique-grouped-gemm-persistent, technique-dispatch-cost-model, technique-wave-filling-tiles, technique-software-pipeline, technique-vectorized-loads, technique-occupancy-tuning, technique-mctlass-optimization-map, pattern-silent-wrong-answer, pattern-silent-no-launch]
+related: [api-mctlass-device-gemm, api-mctlass-default-gemm, api-mctlass-threadblock-mma, api-mctlass-threadblock-mma, api-mctlass-warp-mma, api-mctlass-arch-mma, api-mctlass-multistage, api-mctlass-epilogue, api-mctlass-layout, api-mctlass-example-dense-gemm, api-mctlass-ex-scaled-gemm, api-mctlass-ex-contiguous-grouped-gemm, lang-mctlass, lang-mxcc, migration-cutlass-to-mctlass, kernel-dense-gemm, kernel-grouped-gemm, kernel-quantization, technique-swizzling, technique-shared-memory-tiling, technique-register-budgeting, technique-epilogue-fusion, technique-split-k, technique-persistent-kernels, technique-grouped-gemm-persistent, technique-dispatch-cost-model, technique-wave-filling-tiles, technique-software-pipeline, technique-vectorized-loads, technique-occupancy-tuning, technique-mctlass-optimization-map, pattern-silent-wrong-answer, pattern-silent-no-launch]
 sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme, exp-c500-mctlass-base-gemm-mismatch, doc-mcoplib-code-structure, repo-vllm-metax-python-api-ops]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 aliases: [mctlass-authoring, mctlass-operator-guide]
@@ -41,7 +41,7 @@ aliases: [mctlass-authoring, mctlass-operator-guide]
 > Every rule below is header- or symbol-derived unless marked otherwise.
 
 This page is the operating manual. The catalogs (`api-mctlass-default-gemm`,
-`api-mctlass-threadblock-catalog`, `api-mctlass-gemm-kernel-catalog`,
+`api-mctlass-threadblock-mma`, `api-mctlass-gemm-kernel-catalog`,
 `api-mctlass-epilogue`, `api-mctlass-layout`) describe what each template does;
 this page says what to instantiate, what to write on the host, how to build it,
 and which knobs are dead.
@@ -756,7 +756,7 @@ CuTe atoms (`kernel_traits.h`) instead. Do not treat it as the SDK path in §4.
 - The vendored files are a trimmed older fork (745-line `mma_multistage.h` vs
   6,121 public / 6,157 SDK). Use the vendor locators in
   `api-mctlass-threadblock-mma`, `api-mctlass-warp-mma` and
-  `api-mctlass-threadblock-catalog`, never the public/SDK ranges.
+  `api-mctlass-threadblock-mma`, never the public/SDK ranges.
 - McFlashInfer `3rdparty/mcTlass` @ `4d23f89` (include root
   `3rdparty/mcTlass/include/mctlass/`) is a third lineage (92-file device+kernel
   slice: 21 identical / 51 changed / 20 added vs public+SDK) and is not a Maca
@@ -835,7 +835,7 @@ CuTe atoms (`kernel_traits.h`) instead. Do not treat it as the SDK path in §4.
 
 Worked example and compile probe: `api-mctlass-example-dense-gemm`; Python
 W8A8 API: `api-mctlass-ex-scaled-gemm`. Template catalogs:
-`api-mctlass-default-gemm`, `api-mctlass-threadblock-catalog`,
+`api-mctlass-default-gemm`, `api-mctlass-threadblock-mma`,
 `api-mctlass-gemm-kernel-catalog`, `api-mctlass-threadblock-mma`,
 `api-mctlass-warp-mma`, `api-mctlass-arch-mma`, `api-mctlass-epilogue`,
 `api-mctlass-layout`, `api-mctlass-multistage`. Build and model:

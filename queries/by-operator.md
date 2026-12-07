@@ -6,16 +6,11 @@
 ## conv2d
 
 - `conv2d-direct-nchw-3x3` [kernel-stencil-conv](../wiki/kernels/stencil-conv.md)
-- [`template-standalone-stencil-conv`](../wiki/templates/operator-template-standalone-stencil-conv.md) — Standalone FP32 NCHW 3x3 cross-correlation
 
 ## cumprod
 
 - `cumprod-row-fp32` [kernel-reduction-scan](../wiki/kernels/reduction-scan.md)
 - [`template-standalone-row-ops`](../wiki/templates/operator-template-standalone-row-ops.md) — Standalone masked softmax and inclusive cumprod
-
-## decode-attention
-
-- [`template-standalone-decode-attention`](../wiki/templates/operator-template-standalone-decode-attention.md) — Standalone BF16 grouped split-KV decode with a contiguous KV cache
 
 ## gemm
 
@@ -65,7 +60,6 @@
 ## scatter-add
 
 - `scatter-add-rows-fp32` [kernel-gather-scatter](../wiki/kernels/gather-scatter.md)
-- [`template-standalone-scatter-add`](../wiki/templates/operator-template-standalone-scatter-add.md) — Standalone FP32 scatter-add with repeated int32 indices
 
 ## segmented-scan
 
@@ -73,10 +67,6 @@
   - Variants: `scan-tileops-segmented-c500`, `scan-tileops-pre-segment`
 - `scan-multi-segment` [kernel-reduction-scan](../wiki/kernels/reduction-scan.md)
   - Variants: `scan-tileops-segmented-c500`, `scan-tileops-pre-segment`
-
-## swiglu
-
-- [`template-standalone-swiglu`](../wiki/templates/operator-template-standalone-swiglu.md) — Standalone BF16 SwiGLU, aligned vec8 fast SiLU
 
 ## transpose
 

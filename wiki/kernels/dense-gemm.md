@@ -354,6 +354,66 @@ performance_claims:
     baseline: "torch.matmul 12.053 TFLOPS at 0.0223 ms; TileLang is 0.576x"
     benchmark_source: "artifacts/examples/tilelang/bf16_gemm_512/gemm_bf16_512.py"
     source_locator: "artifacts/examples/tilelang/bf16_gemm_512/run_bf16.log, TFLOPS line"
+  - chip: c500
+    dtype: bf16
+    shape: "M=8192,N=8192,K=8192"
+    metric: throughput
+    unit: TFLOPS
+    statistic: median
+    value: 225.45
+    source_id: exp-c500-dense-bf16-tflops
+    evidence_level: measured
+    maca_version: "3.8.2.6"
+    compiler_version: "mxcc 1.0.0 (890c70f3aa)"
+    driver_version: "KMD 2.15.9"
+    baseline: "torch.mm with preallocated output; A/A 0.09%"
+    benchmark_source: "artifacts/experiments/c500-dense-gemm/measure.py"
+    source_locator: "artifacts/experiments/c500-dense-gemm/results.json, BF16 8192 row"
+  - chip: c500
+    dtype: fp16
+    shape: "M=8192,N=8192,K=8192"
+    metric: throughput
+    unit: TFLOPS
+    statistic: median
+    value: 225.84
+    source_id: exp-c500-dense-bf16-tflops
+    evidence_level: measured
+    maca_version: "3.8.2.6"
+    compiler_version: "mxcc 1.0.0 (890c70f3aa)"
+    driver_version: "KMD 2.15.9"
+    baseline: "torch.mm with preallocated output; A/A 0.03%"
+    benchmark_source: "artifacts/experiments/c500-dense-gemm/measure.py"
+    source_locator: "artifacts/experiments/c500-dense-gemm/results.json, FP16 8192 row"
+  - chip: c500
+    dtype: bf16
+    shape: "M=4096,N=4096,K=4096"
+    metric: throughput
+    unit: TFLOPS
+    statistic: median
+    value: 37.53
+    source_id: exp-c500-dense-bf16-tflops
+    evidence_level: measured
+    maca_version: "3.8.2.6"
+    compiler_version: "mxcc 1.0.0 (890c70f3aa)"
+    driver_version: "KMD 2.15.9"
+    baseline: "64x64x64 TileLang, 128 threads, 2 stages; A/A 0.04%"
+    benchmark_source: "artifacts/experiments/c500-dense-gemm/measure.py"
+    source_locator: "artifacts/experiments/c500-dense-gemm/results.json, BF16 4096 row"
+  - chip: c500
+    dtype: fp16
+    shape: "M=4096,N=4096,K=4096"
+    metric: throughput
+    unit: TFLOPS
+    statistic: median
+    value: 37.34
+    source_id: exp-c500-dense-bf16-tflops
+    evidence_level: measured
+    maca_version: "3.8.2.6"
+    compiler_version: "mxcc 1.0.0 (890c70f3aa)"
+    driver_version: "KMD 2.15.9"
+    baseline: "64x64x64 TileLang, 128 threads, 2 stages; A/A 0.09%"
+    benchmark_source: "artifacts/experiments/c500-dense-gemm/measure.py"
+    source_locator: "artifacts/experiments/c500-dense-gemm/results.json, FP16 4096 row"
 ---
 
 # Dense GEMM (BF16/FP8)
@@ -891,6 +951,19 @@ results above are prior recorded runs.
 
 ## Performance
 
+### C500 torch and TileLang sweep (2026-12-05)
+
+On one C500 at 1125 MHz, `torch.mm` with a preallocated output reached
+225.45 BF16 and 225.84 FP16 TFLOPS at 8192³. The 64×64×64 TileLang kernel
+reached 37.53 BF16 and 37.34 FP16 TFLOPS at 4096³. The mcTlass dense template
+measured 163.07 FP16 and 83.77 BF16 TFLOPS at 4096³ with its recorded
+event-pair benchmark. These are path- and protocol-specific measurements; see
+[the sweep](../../sources/experiments/exp-c500-dense-bf16-tflops.md) and the
+[mcTlass template](../templates/operator-template-mctlass-dense-gemm.md) for
+the exact commands, clock readings, A/A controls and timing drift.
+
+### Earlier TileLang 512³ lab
+
 The earlier TileLang 512³ lab measured:
 
 - median 0.0387 ms = 6.944 TFLOPS (mean), one shape, tile 64/64/64, 128
@@ -907,8 +980,9 @@ The mcTriton 256³ FP16 lab measured 0.02022 ms (median, inferred 32×32×32,
 `num_stages=2` and ~0.01894 ms at the build default 3. It is FP16, not BF16, and
 does not measure a library kernel.
 
-No TileOPs, mcoplib, mcTlass, McFlashInfer or flashattn dense variant has a
-recorded benchmark result. The harnesses exist:
+Apart from the mcTlass template above, no TileOPs, mcoplib, mcTlass,
+McFlashInfer or flashattn **variant** has a recorded benchmark result in this
+snapshot. The harnesses exist:
 
 - TileOPs `benchmarks/ops/bench_gemm.py` has a MACA branch that runs
   `bench.Runner(op, case).compare_torch()`.

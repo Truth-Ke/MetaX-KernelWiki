@@ -83,7 +83,7 @@ contract/selection section first. Then run
 ```bash
 python3 scripts/query.py 'conv2d 3x3 fp32' --intent write --route cuda-cpp --chip c500 --compact
 python3 scripts/get_page.py kernel-stencil-conv --summary
-python3 scripts/get_code.py --template template-standalone-stencil-conv
+python3 scripts/get_code.py --template template-standalone-row-ops
 ```
 
 Use `queries/by-operator.md` for the contract and `queries/by-template.md` for

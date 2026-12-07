@@ -21,10 +21,8 @@ MCTlass Base and MCTlassEx API records. Prefer MCTlassEx before writing a new ke
 - [`api-mctlass-public-core`](../wiki/api/mctlass-public-core.md) — mctlass core utilities: Matrix, Array/SubbyteReference, TensorRef/TensorView, scalar numerics, conversion, functional, platform (sdk: 3.8.2.6; chips: c500, c550)
 - [`api-mctlass-public-transform`](../wiki/api/mctlass-public-transform.md) — mctlass::transform::threadblock tile/vector iterators and pitch-linear thread maps (sdk: 3.8.2.6; chips: c500, c550)
 - [`api-mctlass-reduction`](../wiki/api/mctlass-reduction.md) — mctlass::reduction::device::TensorReduction (sdk: 3.8.2.6; chips: c500, c550)
-- [`api-mctlass-threadblock-catalog`](../wiki/api/mctlass-threadblock-catalog.md) — mctlass::gemm::threadblock (class catalog) (sdk: 3.8.2.6; chips: c500, c550)
 - [`api-mctlass-threadblock-mma`](../wiki/api/mctlass-threadblock-mma.md) — mctlass::gemm::threadblock::MmaMultistage (sdk: 3.8.2.6; chips: c500, c550)
 - [`api-mctlass-warp-mma`](../wiki/api/mctlass-warp-mma.md) — mctlass::gemm::warp::MmaTensorOp (sdk: 3.8.2.6; chips: c500, c550)
-- [`api-mctlass-warp-policy-catalog`](../wiki/api/mctlass-warp-policy-catalog.md) — mctlass::gemm::warp::{MmaTensorOpPolicy, MmaSimtPolicy, MmaTensorOp, MmaTensorOpFastF32, MmaComplexTensorOp, MmaGaussianComplexTensorOp, MmaSimt, MmaTensorOpWmma, SparseMmaTensorOp, MmaWithReductionTensorOp, MmaPlanarComplex, MmaTensorOpFragmentIterator, DefaultMma*} (sdk: 3.8.2.6; chips: c500, c550)
 
 ## ex-api
 

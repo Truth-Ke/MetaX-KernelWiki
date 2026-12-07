@@ -2,8 +2,8 @@
 
 **Agent-first 的 MetaX / MACA Kernel 知识库与优化工作流**，架构对齐
 [mit-han-lab/KernelWiki](https://github.com/mit-han-lab/KernelWiki)：
-三层 `sources/` → `wiki/` → `queries/`，七类知识页
-（hardware / techniques / kernels / patterns / languages / migration / api），
+三层 `sources/` → `wiki/` → `queries/`，八类知识页
+（hardware / techniques / kernels / patterns / languages / migration / api / templates），
 加上 `data/`、`candidates/`、`artifacts/`、`scripts/` 和 `SKILL.md`。
 
 它不是面向人的 GPU 教程集合，也不是七个仓库的代码镜像。它是一个
@@ -13,10 +13,10 @@
 
 ## 交付状态（2026-12-03）
 
-- 105 个知识页（hardware / techniques / kernels / patterns / languages /
-  migration / api），140 个 source 证据页；新增 dense GEMM、activation、
-  KV-cache、reduction scan 四个 kernel 页、13 个 debugging pattern（pattern
-  总数 24）和 6 个 technique（wave filling、dispatch cost、host/device
+- 109 个知识页（不含 templates；hardware / techniques / kernels / patterns /
+  languages / migration / api），143 个 source 证据页；新增 dense GEMM、
+  activation、KV-cache、reduction scan 四个 kernel 页、14 个 debugging
+  pattern（pattern 总数 25）和 6 个 technique（wave filling、dispatch cost、host/device
   geometry、MoE align、stride/empty-state、top-k vectorization）；
 - mcTlass 深读新增 11 页：kernel/threadblock/warp-policy 三个 catalog、
   conv/reduction、authoring guide、compile-verified dense example、
@@ -35,7 +35,7 @@
   benchmark”闭环的 Variant，不制造虚假推荐；
 - 1,894 条 Commit Ledger，88 个重要 Commit Source Page（含 merge 的
   first-parent 完整路径）；
-- 8 个 artifact bundle，其中新增 C500 上实际编译并跑通的 FP16/BF16 dense
+- 20 个 artifact bundle，其中新增 C500 上实际编译并跑通的 FP16/BF16 dense
   GEMM 示例（`artifacts/examples/mctlass/dense_gemm_c500_authoring/`，
   FP16 max_abs 1.52e-05、BF16 max_abs 1.13e-04，均 exit 0）；
 - 1 个 mcoplib RMSNorm 正确性/带宽实验（C500，59/59 通过，峰值 1341 GB/s，
@@ -110,8 +110,8 @@ MetaX-KernelWiki/
 │                            # reviewed/*.yaml（收录决策）
 │                            # mctlass-ex-api-ledger.yaml
 ├── sources/                 # sdk/, repos/, commits/, docs/, benchmarks/, experiments/
-├── artifacts/               # commits/, kernels/, examples/, docs/, compile/,
-│                            # profiles/
+├── artifacts/               # compile/, docs/, examples/, experiments/,
+│                            # templates/
 ├── wiki/                    # hardware/ techniques/ kernels/ patterns/
 │                            # languages/ migration/ api/
 ├── queries/                 # 自动生成，不要手改

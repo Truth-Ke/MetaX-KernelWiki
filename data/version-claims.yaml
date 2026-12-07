@@ -27,8 +27,6 @@ claims:
       - wiki/api/mctlass-authoring-guide.md
       - wiki/api/mctlass-example-dense-gemm.md
       - wiki/api/mctlass-gemm-kernel-catalog.md
-      - wiki/api/mctlass-threadblock-catalog.md
-      - wiki/api/mctlass-warp-policy-catalog.md
       - wiki/api/mctlass-cute-layer.md
       - wiki/patterns/silent-no-launch.md
     source_ids:

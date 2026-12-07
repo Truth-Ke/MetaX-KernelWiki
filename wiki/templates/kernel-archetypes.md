@@ -64,13 +64,13 @@ and the GEMM card uses mcTlass `3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d`.
 | Card | Worked template | C500 evidence |
 |---|---|---|
 | GEMM | `template-mctlass-dense-gemm` | compile + run |
-| Attention | [Contiguous decode](operator-template-standalone-decode-attention.md), `template-mcflashinfer-batch-decode` | CUDA-C++ contiguous or paged library run |
+| Attention | [Contiguous decode](../kernels/paged-attention.md#worked-template), `template-mcflashinfer-batch-decode` | CUDA-C++ contiguous or paged library run |
 | MoE routing | `template-mcoplib-moe-gate` | run |
-| Elementwise | [SwiGLU](operator-template-standalone-swiglu.md) | archived C500 run |
+| Elementwise | [SwiGLU](../kernels/activation.md#worked-template) | archived C500 run |
 | Row reduction | [Masked softmax](operator-template-standalone-row-ops.md) | round-10 C500 replay |
 | Scan / recurrent | [Inclusive cumprod](operator-template-standalone-row-ops.md) | round-10 C500 replay |
-| Stencil / convolution | [Direct Conv2d](operator-template-standalone-stencil-conv.md) | archived C500 run |
-| Gather / scatter | [Scatter-add](operator-template-standalone-scatter-add.md) | archived C500 run |
+| Stencil / convolution | [Direct Conv2d](../kernels/stencil-conv.md#worked-template) | archived C500 run |
+| Gather / scatter | [Scatter-add](../kernels/gather-scatter.md#worked-template) | archived C500 run |
 | Transpose / layout | [Tiled transpose](../kernels/transpose.md) | round-6 |
 
 ## Stencil and direct convolution

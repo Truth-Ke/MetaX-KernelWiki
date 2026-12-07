@@ -28,7 +28,7 @@ conditions and output contract.
 
 ## Operator implementation templates
 
-- `wiki/templates/kernel-archetypes.md` — six kernel-shape cards: elementwise, row reduction, scan, GEMM, attention, MoE routing
+- `wiki/templates/kernel-archetypes.md` — nine kernel-shape cards: elementwise, row reduction, scan, GEMM, attention, MoE routing, stencil/convolution, gather/scatter, transpose
 - `wiki/templates/operator-template-mcoplib-moe-gate.md` — mcoplib MoE gate, standalone tree + landing map, C500-validated
 - `wiki/templates/operator-template-mctlass-dense-gemm.md` — mcTlass dense GEMM, standalone tree + SDK landing map, C500-validated
 - `wiki/templates/operator-template-mcflashinfer-batch-decode.md` — McFlashInfer paged decode, standalone JIT tree + landing map, C500-validated
@@ -44,10 +44,8 @@ conditions and output contract.
 - `wiki/api/mctlass-device-gemm.md` — device GEMM API and arguments
 - `wiki/api/mctlass-default-gemm.md` — default kernel selection
 - `wiki/api/mctlass-gemm-kernel-catalog.md` — every kernel class and Maca* factory
-- `wiki/api/mctlass-threadblock-mma.md` — CTA tile, mainloop, shared memory
-- `wiki/api/mctlass-threadblock-catalog.md` — threadblock classes and per-shape specializations
-- `wiki/api/mctlass-warp-mma.md` — warp tile and fragments
-- `wiki/api/mctlass-warp-policy-catalog.md` — warp MMA policies and conversion
+- `wiki/api/mctlass-threadblock-mma.md` — CTA tile, mainloop, class catalog and per-shape specializations
+- `wiki/api/mctlass-warp-mma.md` — warp tile, fragments, policies and conversions
 - `wiki/api/mctlass-arch-mma.md` — MACA builtins and MMA mapping
 - `wiki/api/mctlass-layout.md` — row/column/tensor-op layouts and transform iterators
 - `wiki/api/mctlass-public-transform.md` — public transform iterators, predicates and thread maps

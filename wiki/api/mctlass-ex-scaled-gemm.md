@@ -20,7 +20,7 @@ constraints:
   - "W8A16: A bf16, B int8, C bf16, b_scales bf16; TNT only. K%16==0; group_size None/0 = per-channel, else group_size <= 128 and multiple of 16."
   - "W4A16: A bf16, B quint4x2 (pack_factor=2), C bf16, b_scales bf16; TNT only; same K and group-size rule as W8A16."
   - "FP8 blockwise: A/B fp8_e4m3fn, C bf16; batch_size only 1; is_scale_a_1d only 1D; B scales 1D or 2D. Scale-layout normalization runs only when torch reports arch 80 or 86."
-  - "AZP: azp/azp_adj are accepted by the Python signature and mapped to descriptor pointers, but the shipped 3.8.2.6 libmctlassEx.so contains no AZP epilogue instantiation (ScaleBiasKind 1100..2111); treat AZP as unavailable in this build. The vLLM-MetaX consumer does call AZP on wheel 0.1.1+metax3.10.1.3torch2.13; that wheel has no lab here."
+  - "AZP: azp/azp_adj are accepted by the Python signature and mapped to descriptor pointers, but the shipped 3.8.2.6 libmctlassEx.so contains no AZP epilogue instantiation (ScaleBiasKind 1100..2111); treat AZP as unavailable in this build. The vLLM-MetaX consumer does call AZP on wheel 0.1.1+metax3.10.1.3torch2.13; that wheel has no local verification here."
   - "Consumer alignment: vLLM-MetaX asserts `b.shape[0] % 16 == 0 and b.shape[1] % 16 == 0` only in the AZP entry (`_python_api_ops.py:992`); the plain `cutlass_scaled_mm` entry has no alignment assert. The SDK Python and header selectors check K%16 only."
   - "Consumer output dtype: vLLM-MetaX accepts bf16 or fp16 C (`_python_api_ops.py:961,993`), while the recorded MACA consumers pass bf16; the upstream port record marks FP16 output and asymmetric-without-bias as failures (`tests/upstream_test_ports.toml:295-300`)."
   - "Not an mcoplib consumer: no mcoplib file calls mctlassGemmScale or mctlassEx ScaledGEMM. Its three scale-bearing artifacts use Base MacaDefaultMaskedGroupedGemm, Ex mctlassContiguousGroupedGemm and Ex mctlassMoeGemm; only ScaleBiasKind enum values are shared."
@@ -483,7 +483,7 @@ applied by the executor, not by `MacaLinearCombinationScale`.
   `/opt/maca/lib/mctlassEx_xcore1500.mcfb` only; there is no xcore1008,
   xcore1089 or xcore1600 mctlassEx fatbin. C550 has no separate target/blob;
   treat it as xcore1000 family-inherited. C600 code is compiled (Sm86) but has
-  no lab.
+  no local test.
 
 ## Split-K, SBO, and modes
 

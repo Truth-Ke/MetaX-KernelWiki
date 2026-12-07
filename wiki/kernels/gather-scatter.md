@@ -9,7 +9,7 @@ reproducibility: snippet
 kernel_types: [reduction]
 languages: [cuda-cpp]
 dtypes: [fp32]
-related: [template-kernel-archetypes, template-standalone-scatter-add, pattern-atomic-contention]
+related: [template-kernel-archetypes, pattern-atomic-contention]
 sources: [sdk-maca-3-8-2-6]
 variants: []
 correctness_status: verified
@@ -39,3 +39,10 @@ Cover duplicates, a single hot index, untouched output rows and an odd column
 count. Compare with `np.add.at` using the contract's tolerance. Round-8
 `scatter-add-rows-fp32/run_001` verifies the standalone hybrid dispatch.
 See [archetype](../templates/kernel-archetypes.md#gather-and-scatter).
+
+## Worked template
+
+The [FP32 scatter-add template](../../artifacts/templates/standalone-scatter-add/README.md)
+was rebuilt on C500, passed the independent reference and KDA benchmark
+evidence check, and measured 1.44× on its main workload against its task
+baseline. See the [replay record](../../artifacts/templates/standalone-scatter-add/replay-c500/benchmark.json).

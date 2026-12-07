@@ -21,10 +21,8 @@ Three primary routes plus the CUDA-compatible C++ fallback. Do not translate low
 - [`api-mctlass-public-core`](../wiki/api/mctlass-public-core.md) — mcTlass public core utilities
 - [`api-mctlass-public-transform`](../wiki/api/mctlass-public-transform.md) — mcTlass transform iterators and thread maps
 - [`api-mctlass-reduction`](../wiki/api/mctlass-reduction.md) — mcTlass reduction (TensorReduction, ReduceSplitK, thread/CTA reductions)
-- [`api-mctlass-threadblock-catalog`](../wiki/api/mctlass-threadblock-catalog.md) — mcTlass threadblock operator catalog
 - [`api-mctlass-threadblock-mma`](../wiki/api/mctlass-threadblock-mma.md) — mcTlass threadblock MMA mainloop
 - [`api-mctlass-warp-mma`](../wiki/api/mctlass-warp-mma.md) — mcTlass warp MMA
-- [`api-mctlass-warp-policy-catalog`](../wiki/api/mctlass-warp-policy-catalog.md) — mcTlass warp MMA policy and conversion catalog
 - [`lang-mctlass`](../wiki/languages/mctlass.md) — mcTlass C++ template model
 
 ## mctlass-ex
