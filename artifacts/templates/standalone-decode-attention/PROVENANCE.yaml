@@ -3,6 +3,7 @@ upstream_repo: metax-eval
 license: See archived task source
 retrieved_at: '2026-12-05'
 asset_mode: derived
+derived_from: "Standalone contiguous-KV decode task tree imported from metax-eval round-8 evidence/attention-decode-bf16."
 source_commit: 31fda2e9093e0d05fce715f8bae6e9324b151a15
 files:
 - local_path: README.md

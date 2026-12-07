@@ -15,4 +15,8 @@ files:
     role: experiment-output
     mode: derived
     sha256: e2030fe76dbe6346d833d428546a67e9fed6ec60eb2fd500c7139e5fa84259db
+  - local_path: README.md
+    role: documentation
+    mode: derived
+    sha256: 223f323ab5fc297655d45a189b6f2f8abead0d60f8c5bd861ac2212eec5bb7a5
 notes: "Vector-add numbers reproduce exactly. Matmul 0.02022 ms reproduces with inferred num_stages=2; the build default ns=3 is ~6% faster. max_abs and mean-rel are seed/metric dependent."

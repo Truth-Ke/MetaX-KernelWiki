@@ -3,6 +3,7 @@ upstream_repo: MetaX-KernelWiki
 license: MIT
 retrieved_at: '2026-12-05'
 asset_mode: derived
+derived_from: "Standalone BF16 GEMM/RMSNorm-backward task tree imported from the metax-eval round-10 replay and kept as a runnable template."
 source_commit: ''
 files:
 - local_path: README.md

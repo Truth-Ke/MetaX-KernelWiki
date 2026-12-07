@@ -3,6 +3,7 @@ upstream_repo: "Local experiment on a MetaX C500 host with the installed MACA 3.
 license: "CC-BY-4.0 for documentation; Apache-2.0 for source"
 retrieved_at: "2026-12-04"
 asset_mode: derived
+derived_from: "Device-selection probe source and run script written for this wiki against the installed MACA 3.8.2.6 runtime."
 source_commit: ""
 package_version: "MACA 3.8.2.6 / KMD 2.15.9; mxcc 1.0.0 (890c70f3aa)"
 files:

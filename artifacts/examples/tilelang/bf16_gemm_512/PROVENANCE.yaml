@@ -31,4 +31,8 @@ files:
     role: experiment-output
     mode: derived
     sha256: 8c1085387a689fcb6ea992d71b41c2119350407f1d7a2dbd8ade2f73993a79ee
+  - local_path: README.md
+    role: documentation
+    mode: derived
+    sha256: e30aa4ff7a3848e792825b536ebc71ba1c74e1b6bf4a2566776133fdedf00bba
 notes: "Cold-cache numbers reproduce; warm-cache JIT is faster and not comparable. One shape, one package version, one host."

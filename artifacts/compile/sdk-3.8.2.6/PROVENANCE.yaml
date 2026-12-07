@@ -1,0 +1,30 @@
+origin_url: "local:/opt/maca"
+upstream_repo: "Installed MACA SDK 3.8.2.6"
+license: "MetaX SDK EULA; raw version and property captures only"
+retrieved_at: '2026-11-30'
+asset_mode: extracted
+source_commit: ""
+package_version: "MACA 3.8.2.6; KMD 2.15.9; mxcc 1.0.0 (890c70f3aa); torch 2.10.0+metax3.8.2.2"
+derived_from: "Captured from the installed SDK and the local C500 host; no upstream source is copied."
+files:
+  - local_path: mx-smi-show-memory.txt
+    role: experiment-output
+    mode: extracted
+    sha256: 4dfc0e86555e7656ca8506e8553f66448dad162484ea25aa567a9c1a3a9236cd
+  - local_path: mx-smi-show-version.txt
+    role: experiment-output
+    mode: extracted
+    sha256: 01cc1baf25cb6fa8d4a86c4050add69052c5b0edaee160f3fe3af7deaba9375a
+  - local_path: mxcc-version.txt
+    role: experiment-output
+    mode: extracted
+    sha256: 169c506883eefac0b87e6b5f9970f42b65118e9ea188d7681e294383d333ea7d
+  - local_path: package-versions.txt
+    role: experiment-output
+    mode: extracted
+    sha256: 8c3087feaab7c5bf40e35a0a86e646a830ac761322d43a0c24298a1b8b8c15fe
+  - local_path: torch-info.txt
+    role: experiment-output
+    mode: extracted
+    sha256: 23461a70f1162a878313e0585866993f7f65f1997f8c884cecac7379a3f292d6
+notes: "Raw environment captures used by expanded device-query, c500 and mxcc pages. Not a performance benchmark."

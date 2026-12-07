@@ -21,4 +21,8 @@ files:
     role: experiment-output
     mode: derived
     sha256: 9dce419425bff3e3c4e280c7d77b6fdd12101ec7b7e7a3bdcbaa965c087a7b1f
+  - local_path: README.md
+    role: documentation
+    mode: derived
+    sha256: a82240c7ad0186557a926f671a5a5fc86e3d1c4f1df2328911072b1ed059afe8
 notes: "Negative result only: generic device::Gemm returned Status::kSuccess but produced incomplete output. Do not use as a reference implementation."
