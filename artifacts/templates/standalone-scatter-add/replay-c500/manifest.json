@@ -1,0 +1,18 @@
+{
+  "run_id": "run_001",
+  "candidate_id": "candidate_001",
+  "variant": "hybrid_dispatch",
+  "source_sha256": "db357976b91c052949182758d6af73147873a48eca1fbd3560bb6d10b977aff4",
+  "binary_sha256": "402ad555221fc9e726e05c980fb99824ba30c91a9d75f6780231a2c62330f895",
+  "build_command": "/opt/maca/tools/cu-bridge/bin/cucc src/kernel.cu -o runs/run_001/build/runner --maca-path=/opt/maca -lmcruntime -O3",
+  "compiler": "cucc 1.0.0",
+  "sdk_version": "3.8.2.6",
+  "device": {
+    "visibility": "CUDA_VISIBLE_DEVICES=5",
+    "pci_bus_id": "0000:38:00.0"
+  },
+  "source_files": [
+    "src/kernel.cu"
+  ],
+  "binary_size": 148800
+}

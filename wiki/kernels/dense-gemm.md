@@ -43,11 +43,13 @@ related:
   - kernel-moe
   - kernel-sampling
   - api-mctlass-device-gemm
+  - template-mctlass-dense-gemm
   - api-mctlass-ex-scaled-gemm
   - kernel-mctlass-integration
   - pattern-split-k-accumulation-drift
   - pattern-silent-wrong-answer
 sources:
+  - exp-c500-dense-bf16-tflops
   - repo-tileops-readme
   - commit-tileops-metax-294267db590b
   - doc-tileops-dense-gemm-maca
@@ -70,6 +72,17 @@ sources:
   - repo-vllm-metax-hc-prenorm
   - repo-flashmla-kernel-traits
   - repo-flashattn-kernel-traits
+contracts:
+  - contract_id: gemm-standalone-row-bf16
+    operator: gemm
+    operator_aliases: [dense gemm, bf16 tiled gemm]
+    routes: [cuda-cpp]
+    semantics: Multiply row-major A[M,K] and B[K,N], accumulate in FP32, round C once to BF16.
+    match: {dtype: bf16, layout: row-major, accumulation: fp32, bias: false}
+    fields:
+      reference: FP32 matrix multiply with a single BF16 RNE cast.
+    pending: [shape, tile, vector_alignment]
+    boundary: Standalone round-10 contract. Library variants have their own layouts and evidence.
 variants:
   - variant_id: dense-tileops-maca
     repository: tileops-metax
@@ -352,13 +365,33 @@ is preferred over both TMA and cp.async on a MACA device. Its in-repo tests were
 not run for this page and no benchmark result exists, so it is `supported`, not
 `preferred`.
 
-The only measured dense BF16 GEMM on C500 in this corpus is a one-shape TileLang
+The earlier measured dense BF16 GEMM on C500 is a one-shape TileLang
 lab (512³), not a library kernel. The generic mcTlass Base `device::Gemm` is a
 failure on C500, and mctlassEx `ScaledGEMM` has no BF16×BF16 path at all.
 
 Quantized dense GEMM is out of scope here: W8A8/W8A16/W4A16/FP8 blockwise use
 `api-mctlass-ex-scaled-gemm`. Masked and contiguous grouped GEMM use
 `kernel-grouped-gemm` / `api-mctlass-ex-masked-grouped-gemm`.
+
+
+## mcTlass dense GEMM template
+
+Use the [runnable FP16/BF16 template](../templates/operator-template-mctlass-dense-gemm.md)
+for the one-group `MacaGemmGrouped` route on the installed C500 SDK. Its host
+driver and shape guards are ready to adapt. Use the
+[API example](../api/mctlass-example-dense-gemm.md) for the dispatch and
+instantiation details, and the
+[standalone CUDA-C++ template](../templates/operator-template-standalone-bf16-training.md)
+when writing a BF16 implementation outside mcTlass.
+
+## C500 dense GEMM throughput
+
+On a single C500 at 1125 MHz, the largest observed torch results were
+225.45 TFLOPS for BF16 and 225.84 TFLOPS for FP16 at 8192³. The tested
+64×64×64 TileLang implementation reached 37.53 BF16 and 37.34 FP16 TFLOPS
+at 4096³. These are path- and protocol-specific measurements. See the
+[full sweep](../../sources/experiments/exp-c500-dense-bf16-tflops.md) for
+sizes, sampled correctness, clock readings and timing drift.
 
 ## Operator Contract
 
@@ -858,7 +891,7 @@ results above are prior recorded runs.
 
 ## Performance
 
-Only the TileLang 512³ lab has a measured dense BF16 result on C500:
+The earlier TileLang 512³ lab measured:
 
 - median 0.0387 ms = 6.944 TFLOPS (mean), one shape, tile 64/64/64, 128
   threads, 2 stages;
@@ -930,7 +963,7 @@ not MetaX chips. Do not map `Sm80` to C500 or `Sm90` to C600.
   kernels, build targets, tests and benchmark configs.
 - `exp-c500-mctlass-base-gemm-mismatch` — the negative C500 lab for the generic
   mcTlass `device::Gemm`.
-- `exp-c500-tilelang-bf16-gemm` — the one measured C500 BF16 dense GEMM
+- `exp-c500-tilelang-bf16-gemm` — the earlier single-shape C500 BF16 dense GEMM
   (512³), with the cold-cache latency and throughput.
 - `exp-c500-mctriton-vector-add-matmul` — the FP16 256³ Triton lab and the
   `llvm.mxc.mma` lowering evidence.

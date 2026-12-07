@@ -125,3 +125,103 @@ tests:
     question: "operator schema drift installed wheel vs HEAD"
     filters: {}
     expected: [pattern-op-schema-drift]
+  - id: write-conv
+    question: conv2d convolution 3x3 fp32
+    filters: {intent: write, route: cuda-cpp, chip: c500}
+    top: [kernel-stencil-conv]
+  - id: write-transpose
+    question: transpose 2d tiled
+    filters: {intent: write, route: cuda-cpp, chip: c500}
+    top: [kernel-transpose]
+    diagnostic: No standalone worked tree is recorded
+  - id: write-scatter
+    question: scatter add atomics duplicates
+    filters: {intent: write, route: cuda-cpp}
+    top: [kernel-gather-scatter]
+  - id: write-softmax
+    question: masked softmax
+    filters: {intent: write, route: cuda-cpp}
+    top: [template-kernel-archetypes]
+  - id: write-rmsnorm-backward
+    question: rmsnorm backward gradient
+    filters: {intent: write, route: cuda-cpp, operator: rmsnorm-backward, contract: "dtype=bf16", strict: true}
+    top: [kernel-rmsnorm]
+    contract: rmsnorm-backward
+  - id: reuse-mctlass-conv
+    question: conv2d convolution
+    filters: {intent: reuse, route: mctlass, type: api}
+    top: [api-mctlass-conv]
+  - id: write-unknown
+    question: zzzzznotfound
+    filters: {intent: write, route: cuda-cpp, strict: true}
+    exit: 3
+    empty: true
+    diagnostic: No operator contract identified
+  - id: write-conflicting-route
+    question: conv2d
+    filters: {intent: write, route: tilelang, operator: conv2d, strict: true}
+    exit: 3
+    empty: true
+    diagnostic: No operator contract satisfies
+  # Recurrent campaign queries. Require a relevant starting point in the first
+  # screen while allowing API and mechanism pages to coexist.
+  - id: rsi-softmax-bf16
+    question: softmax bf16
+    filters: {chip: c500}
+    expected: [technique-wave-reduction]
+    within: 3
+  - id: rsi-softmax-worked
+    question: masked softmax fp32 C500
+    filters: {chip: c500}
+    expected: [template-standalone-row-ops]
+    within: 3
+  - id: rsi-layer-norm
+    question: flashattn layer norm forward
+    filters: {chip: c500}
+    expected: [technique-wave-reduction]
+    within: 3
+  - id: rsi-sparse-offsets
+    question: block sparse attention offsets
+    filters: {chip: c500}
+    expected: [pattern-int-overflow]
+    within: 3
+  - id: rsi-sparse-offsets-index
+    question: block sparse attention index offsets
+    filters: {chip: c500}
+    expected: [pattern-int-overflow]
+    within: 3
+  - id: rsi-mctlass-kernel
+    question: mctlass dense gemm
+    filters: {chip: c500}
+    expected: [kernel-dense-gemm]
+    within: 3
+  - id: rsi-mctlass-template
+    question: mcTlass dense GEMM template C500 bf16
+    filters: {chip: c500}
+    expected: [template-mctlass-dense-gemm]
+    within: 3
+  - id: rsi-mctlass-bf16
+    question: mctlass dense gemm bf16
+    filters: {chip: c500}
+    expected: [template-mctlass-dense-gemm]
+    within: 3
+  - id: rsi-build-replay
+    question: cucc concurrent compiler build reproducibility
+    filters: {chip: c500}
+    expected: [pattern-build-reproducibility]
+    within: 3
+  - id: rsi-campaign-evidence
+    question: campaign evidence stage log freeze provenance
+    filters: {chip: c500}
+    expected: [pattern-build-reproducibility]
+    within: 3
+  - id: rsi-paged-decode
+    question: paged batch decode attention McFlashInfer C500
+    filters: {chip: c500}
+    expected: [template-mcflashinfer-batch-decode]
+    within: 3
+  - id: rsi-adjacent-kv-contract
+    question: KV cache page table stride
+    filters: {chip: c500}
+    expected: [kernel-kv-cache, pattern-cache-layout-mismatch]
+    within: 3

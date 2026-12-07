@@ -22,19 +22,19 @@ files:
   - local_path: build.sh
     role: build-script
     mode: derived
-    sha256: 163982a9bc61787655d0f6a45908d5535500e065b4ceb0d94efa6cfca6debd00
+    sha256: 477fa6ff171531b946989bf164c93bb094cff9045745515b80005ce3a575e7c3
   - local_path: tests/test_dense_gemm.py
     role: test-script
     mode: derived
-    sha256: 8ec9864c8459040c0338a1eabd41ba7e2228c9f5c0da0666a9084d81139a9493
+    sha256: 3212e1b821ad2cbe73d4d1955af26e1e40c935f73fda5ff74c8194a7017eba26
   - local_path: bench/bench_dense_gemm.py
     role: benchmark-script
     mode: derived
-    sha256: d6823046e937c5286d725dd1b2528fd6ab7ea55b2ef2ecd3c74d84f043431bae
+    sha256: 3733b441045a73a57244c7263d337ff8372861ad898845340fc08cc6377d75e2
   - local_path: README.md
     role: documentation
     mode: derived
-    sha256: 8a22c38b704183be823df56e7c6c89f305d8c22cb7ea49e465b254b61c92ce35
+    sha256: 8da4c8ae25a121d0d87b97df13fd8029315ca4b7cdac818b43506aa6cb2afabd
   - local_path: results.txt
     role: experiment-output
     mode: derived

@@ -124,6 +124,7 @@ Technique → chips, confidence, reproducibility, source count.
 - chips: c500, c550, c600u
 - confidence: source-reported; reproducibility: snippet
 - sources: 9
+- used by kernel pages: `kernel-stencil-conv`
 
 ## Software pipelining and multistage mainloops (`technique-software-pipeline`)
 
@@ -153,6 +154,7 @@ Technique → chips, confidence, reproducibility, source count.
 - chips: c500, c550, c600u
 - confidence: source-reported; reproducibility: snippet
 - sources: 8
+- used by kernel pages: `kernel-transpose`
 
 ## Tail-effect reduction (`technique-tail-effect`)
 
@@ -190,10 +192,10 @@ Technique → chips, confidence, reproducibility, source count.
 - confidence: source-reported; reproducibility: snippet
 - sources: 4
 
-## Wave reductions with 64-lane and 16-lane shuffles (`technique-wave-reduction`)
+## Wave reductions with 64-lane and 16-lane shuffles: softmax and normalization (`technique-wave-reduction`)
 
 - path: `wiki/techniques/wave-reduction.md`
 - chips: c500, c550, c600u
 - confidence: source-reported; reproducibility: snippet
-- sources: 7
+- sources: 8
 - used by kernel pages: `kernel-reduction-scan`

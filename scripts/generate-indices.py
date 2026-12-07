@@ -214,7 +214,7 @@ def build_by_template(pages):
     items = sorted([p for p in pages if p["ptype"] == "wiki-template"],
                    key=lambda p: p["fm"].get("id", ""))
     lines = [MARKER, "# By operator template\n",
-             "Library-native operator implementation templates: standalone tree, landing map and "
+             "Operator implementation templates: code tree, applicability and "
              "C500 validation record. Start with the kernel-archetype cards when the operator "
              "shape is not yet fixed.\n"]
     for p in items:
@@ -224,6 +224,46 @@ def build_by_template(pages):
                      f"(library: {fm.get('library')}; language: {fm.get('language')}; "
                      f"status: {val.get('status', '?')})")
     lines.append("")
+    return "\n".join(lines)
+
+
+def operator_entries(pages):
+    contracts, templates = defaultdict(list), defaultdict(list)
+    for page in pages:
+        fm = page["fm"]
+        for contract in fm.get("contracts", []):
+            contracts[contract["operator"]].append((page, contract))
+        if page["ptype"] == "wiki-template":
+            for operator in fm.get("operators", []):
+                templates[operator].append(page)
+    return contracts, templates
+
+
+def build_by_operator(pages):
+    contracts, templates = operator_entries(pages)
+    lines = [MARKER, "# By operator\n"]
+    for operator in sorted(contracts.keys() | templates.keys()):
+        lines.append(f"## {operator}\n")
+        for page, contract in contracts.get(operator, []):
+            lines.append(f"- `{contract['contract_id']}` [{page['fm']['id']}](../{page['path']})")
+            if contract.get("variants"):
+                lines.append("  - Variants: " + ", ".join(f"`{v}`" for v in contract["variants"]))
+        lines.extend(page_line(page) for page in templates.get(operator, []))
+        lines.append("")
+    return "\n".join(lines)
+
+
+def build_coverage_gaps(pages):
+    contracts, templates = operator_entries(pages)
+    targets = load_yaml(WIKI_ROOT / "data" / "operator-coverage.yaml", {})
+    lines = [MARKER, "# Operator coverage gaps\n",
+             "| Target operator | Contract | Kernel page | Standalone worked tree |",
+             "|---|---|---|---|"]
+    for operator in sorted(targets.get("operators", [])):
+        entries = contracts.get(operator, [])
+        cells = (bool(entries), any(p["ptype"] == "wiki-kernel" for p, _ in entries),
+                 any(p["fm"].get("library") == "standalone" for p in templates.get(operator, [])))
+        lines.append(f"| `{operator}` | " + " | ".join("yes" if cell else "gap" for cell in cells) + " |")
     return "\n".join(lines)
 
 
@@ -320,6 +360,8 @@ def main():
         "by-version.md": build_by_version,
         "by-api.md": build_by_api,
         "by-template.md": build_by_template,
+        "by-operator.md": build_by_operator,
+        "coverage-gaps.md": build_coverage_gaps,
         "by-sdk.md": build_by_sdk,
         "by-programming-model.md": build_by_programming_model,
     }

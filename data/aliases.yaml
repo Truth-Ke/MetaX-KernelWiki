@@ -16,6 +16,13 @@ aliases:
   C600: c600u
 
   # Kernel families
+  conv2d: kernel-stencil-conv
+  convolution: kernel-stencil-conv
+  stencil: kernel-stencil-conv
+  scatter-add: kernel-gather-scatter
+  index-add: kernel-gather-scatter
+  transpose-2d: kernel-transpose
+  masked-softmax: template-kernel-archetypes
   rms_norm: rmsnorm
   rms-norm: rmsnorm
   "rms norm": rmsnorm

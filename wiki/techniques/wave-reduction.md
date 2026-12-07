@@ -1,9 +1,9 @@
 ---
 id: technique-wave-reduction
-title: Wave reductions with 64-lane and 16-lane shuffles
+title: "Wave reductions with 64-lane and 16-lane shuffles: softmax and normalization"
 type: technique
 chips: [c500, c550, c600u]
-tags: [maca, wave-reduction, warp-shuffle, reduction, wave64, shared-memory, barrier, attention, normalization, quantization]
+tags: [maca, wave-reduction, warp-shuffle, reduction, wave64, shared-memory, barrier, attention, softmax, normalization, quantization]
 confidence: source-reported
 reproducibility: snippet
 prerequisites:
@@ -14,6 +14,8 @@ related:
   - technique-split-k
   - technique-fine-grained-quantization
   - technique-vectorized-loads
+  - template-standalone-row-ops
+  - kernel-rmsnorm
 sources:
   - doc-metax-mxmaca-language-compiler
   - doc-metax-kernel-optimization
@@ -22,6 +24,7 @@ sources:
   - doc-mcoplib-c500-optimization-guide
   - exp-c500-device-query
   - repo-mcoplib-readme
+  - repo-flashattn-readme
 symptoms:
   - reduction-bottleneck
   - numerical-mismatch
@@ -31,6 +34,36 @@ evidence_basis: "Runtime wave query, vendor guides, and verbatim mcoplib reducti
 ---
 
 # Wave reductions with 64-lane and 16-lane shuffles
+
+## Row reductions in softmax and normalization
+
+Pick the reduction state from the operator contract, then pick the lane group
+and number of rows per block. A small row can use a subgroup per row. Wider
+rows can pool partial results in shared memory. Measure both few-row and
+many-row shapes, since they expose different launch and bandwidth limits.
+
+| Row operation | Reduction state | Boundary to verify |
+|---|---|---|
+| Masked softmax | Max of kept logits, then sum of shifted exponentials | Define the all-masked result in the contract. Keep masked lanes out of both reductions and test a non-aligned tail. |
+| LayerNorm forward | Mean and variance before normalization and affine transform | Test nearly constant rows with a stable reference. Epsilon and the centering step are part of the contract. |
+| RMSNorm | Mean square in forward. The backward path adds a dot product and may aggregate weight gradients across rows. | Test the backward output and weight gradient separately. Recheck traffic and register pressure when changing the vector width. |
+| Per-row quantization | Absmax followed by a scale and convert pass | Define the scale and output for an all-zero row. |
+
+The [C500 worked template](../templates/operator-template-standalone-row-ops.md)
+uses a block reduction for **FP32 masked softmax** with at least one kept element
+per row. For BF16 softmax, accumulate max and sum in FP32 as a starting point
+and test the chosen input and output conversions. The FP32 replay covers
+FP32 buffers only.
+
+### FlashAttn Layer Norm forward source
+
+At FlashAttn `8f279843ce18cb5c1c9e695267e28060d0b6273c`,
+`csrc/layer_norm/ln_api.cpp` selects a forward launcher by hidden size and
+dtype tuple. Follow `csrc/layer_norm/ln_fwd_kernels.cuh` and `ln.h` for the
+reduction and output conversion. The v20 C500 campaign measures a standalone
+forward port. See the [improvement record](../../docs/kernelwiki-improvement-plan-2026-12.md)
+for the evidence locator. The repository also includes dropout, residual and
+backward paths with their own contracts.
 
 ## Problem
 
@@ -129,8 +162,10 @@ strategy, and cross-block reductions that need atomics.
 ## Code example
 
 Verbatim excerpt from mcoplib `op/moe_swiglu_dq.cu:88-101` at commit
-`39511c53f37e309128284b5fd0097cbe3ee721de`. It is a full 64-lane absmax helper;
-the `__shfl_down_sync_16` macro is defined by the consumer's headers.
+`39511c53f37e309128284b5fd0097cbe3ee721de`. This absmax helper assumes a
+full 64-lane wave with every lane participating. In a standalone C500
+translation unit, expand `__shfl_down_sync_16(mask, v, delta)` to
+`__shfl_down_sync(mask, v, delta, 16)` and use the MACA 64-bit mask.
 
 ```cpp
 // 64-lane full-warp absmax reduction: fast intra-16 steps then merge 4 groups

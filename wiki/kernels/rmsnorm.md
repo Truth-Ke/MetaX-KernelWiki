@@ -34,6 +34,17 @@ sources:
   - exp-c500-mcoplib-rms-norm
 version_sensitive: vs-mcoplib-0.4.10-runtime
 contracts:
+  - contract_id: rmsnorm-backward
+    operator: rmsnorm-backward
+    operator_aliases: [rmsnorm backward, rmsnorm gradient]
+    routes: [cuda-cpp]
+    semantics: Compute grad_x and grad_weight for weighted RMSNorm without residual.
+    match: {layout: row-major, dtype: bf16, epsilon_value: 0.00001, reduction_dtype: fp32, grad_weight_dtype: fp32}
+    fields:
+      grad_x: One BF16 round-to-nearest-even after FP32 reduction.
+      grad_weight: FP32 token-axis sum, independent of the grad_x rounding.
+    pending: [input_stride, saved_rms, hidden_size]
+    boundary: Standalone round-10 task contract for contiguous tensors. Validation data below covers forward implementations.
   - contract_id: rmsnorm-textbook
     operator: rmsnorm
     operator_aliases: [rms-norm, rms_norm, rmsnorm]
@@ -293,9 +304,21 @@ performance_claims:
     variant_id: rmsnorm-mcoplib-qk
     source_locator: "case F, qk_rms_norm, L609-698"
     baseline: "285 GB/s before the rewrite"
+summary: Find forward plain, fused-add and Q/K RMSNorm contracts, plus the standalone backward contract. Existing device runs apply to forward variants. Check layout, epsilon, affine weight and output dtypes for the selected contract.
 ---
 
 # RMSNorm and fused-add RMSNorm on MACA
+
+## Standalone backward contract
+
+For each row t, `r[t] = sqrt(mean(x[t,:]^2) + eps)` and
+`a[t,j] = w[j] * grad_y[t,j]`. Then
+`grad_x[t,j] = a[t,j]/r[t] - x[t,j]*sum_h(a[t,h]*x[t,h])/(H*r[t]^3)` and
+`grad_weight[j] = sum_t(grad_y[t,j]*x[t,j]/r[t])`. Round-10 specifies
+contiguous BF16 inputs, epsilon 1e-5, FP32 reductions, one BF16 RNE cast on
+grad_x and FP32 grad_weight. Validate each gradient independently. Negative
+controls omit the second grad_x term, ignore w, or omit x/r in grad_weight.
+The forward evidence on this page covers different contracts.
 
 > **Verdict.** For plain BF16 RMSNorm on C500 with no residual, start with
 > `rmsnorm-mcoplib-vllm-c`: it has the most source test coverage and one

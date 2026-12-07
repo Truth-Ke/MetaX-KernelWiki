@@ -22,7 +22,7 @@ reproducibility: snippet
 kernel_types: [paged-attention, attention, decode]
 languages: [cuda-cpp, tilelang]
 dtypes: [fp16, bf16, fp32, fp8-e4m3, fp8-e5m2]
-related: [kernel-flash-attention, kernel-flashmla, kernel-kv-cache, kernel-rope]
+related: [kernel-flash-attention, kernel-flashmla, kernel-kv-cache, kernel-rope, pattern-int-overflow, template-mcflashinfer-batch-decode]
 sources:
   - doc-mcoplib-operator-manual
   - repo-mcoplib-readme
@@ -190,6 +190,12 @@ performance_claims: []
 ---
 
 # Paged attention (decode and prefill) on MACA
+
+For a runnable library starting point, see the
+[McFlashInfer batch decode template](../templates/operator-template-mcflashinfer-batch-decode.md).
+For block tables, see
+[block sparse attention index offsets](../patterns/int-overflow.md#block-sparse-attention-index-offsets)
+for stride units, pointer bounds and index width.
 
 ## Operator Contract
 

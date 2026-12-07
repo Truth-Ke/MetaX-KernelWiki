@@ -23,3 +23,25 @@ Rules:
 - The ledger is complete; the reviewed list is deliberately selective.
 - Ledger rows are append-only for a frozen ref. When the snapshot advances,
   run `scripts/sync-commits.py --since <old-cutoff>` and review new rows.
+
+## Task discoveries
+
+A task may append a record to its own `wiki_candidates.jsonl` for a reusable
+variant, pattern, technique or template. Each line has `page_id`, `kind`,
+`claim`, `evidence`, `source_hash`, `shape`, `chip` and `sdk`. Evidence
+identifies the archive revision, formal run, and file or symbol. The archive
+operator reviews entries by `page_id + claim + source_hash`. Promote facts
+with a pinned source and a scoped validation result. Keep deferred entries
+here with the missing evidence or scope.
+
+When reviewing campaign handoffs, read `evidence_refs` and `scope` alongside
+the task-local format above. Use the most specific evidence for the claim:
+pinned source for API behavior, a run with its inputs for measured results,
+and a counterexample when the same technique fails under another scope.
+Update the closest existing page first. A trial on another shape, dtype, chip,
+SDK or operator supports transfer only for the dimension and conditions
+actually tested. Retrieve-and-read tests measure page discovery.
+
+The [round-9 fused MLA experiment](../sources/experiments/exp-c500-mcoplib-mla-offset.md)
+shows a promoted defect with an independent reference, affected shapes and the
+candidate's validation record.

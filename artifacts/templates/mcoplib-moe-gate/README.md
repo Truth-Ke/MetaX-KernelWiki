@@ -50,7 +50,7 @@ the pybind object against `libtorch_python` and `libmcruntime`.
 ## Test
 
 ```bash
-CUDA_VISIBLE_DEVICES=4 python3 -m pytest tests/test_fused_moe_gate.py -q
+python3 -m pytest tests/test_fused_moe_gate.py -q
 ```
 
 Result: `8 passed` in 12.46 s on C500. The cases cover expert counts 256, 320,
@@ -60,7 +60,7 @@ Result: `8 passed` in 12.46 s on C500. The cases cover expert counts 256, 320,
 ## Benchmark
 
 ```bash
-CUDA_VISIBLE_DEVICES=4 python3 bench/bench_fused_moe_gate.py \
+python3 bench/bench_fused_moe_gate.py \
   --json bench/bench_result.json
 ```
 

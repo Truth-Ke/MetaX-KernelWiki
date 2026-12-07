@@ -1,0 +1,1416 @@
+{
+  "run_id": "run_003",
+  "candidate_id": "candidate_003",
+  "unit": "ms",
+  "baseline_class": "simt-reference",
+  "comparison": "same source/build/binary/environment/workload; both arms in one binary, one process, ABBA windows and one shared burst; one XCORE boost-class region",
+  "source_sha256": "04becd3eaa8d598dbd3c520a50c696f4c9a7eb4bf62bb477ace1eef71a8df0b3",
+  "binary_sha256": "96aaa6a361c42c8288ce808b7a01a1b08d410263708164fe063b767bffffb12a",
+  "correctness_run": "run_003",
+  "correctness_binary_sha256": "96aaa6a361c42c8288ce808b7a01a1b08d410263708164fe063b767bffffb12a",
+  "workloads": [
+    {
+      "name": "main",
+      "median_ms": 0.150000006,
+      "min_ms": 0.149664,
+      "max_ms": 0.150432006,
+      "samples": [
+        0.150319993,
+        0.150432006,
+        0.149759993,
+        0.149759993,
+        0.149792001,
+        0.150255993,
+        0.150143996,
+        0.150000006,
+        0.150192007,
+        0.149664,
+        0.149759993,
+        0.149951994
+      ],
+      "baseline_median_ms": 0.446848005,
+      "baseline_min_ms": 0.446336001,
+      "baseline_max_ms": 0.447328001,
+      "baseline_samples": [
+        0.446368009,
+        0.446943998,
+        0.446864009,
+        0.447183996,
+        0.447328001,
+        0.446575999,
+        0.446880013,
+        0.446848005,
+        0.446559995,
+        0.446336001,
+        0.446592003,
+        0.446848005
+      ],
+      "aa_measured_pct": 0.128123979,
+      "aa_threshold_pct": 3.0,
+      "speedup": 2.978986580840537,
+      "burst": 16,
+      "burst_candidate_min": 16,
+      "burst_baseline_min": 8,
+      "kernel_launches_per_call": {
+        "candidate": 1,
+        "baseline": 1
+      },
+      "clock_before_mhz": 1125.0,
+      "clock_after_mhz": 1125.0,
+      "clock_spread_pct": 0.0,
+      "window_ms": [
+        2.405119896,
+        2.406912088,
+        2.396159887,
+        2.396159887,
+        2.39667201,
+        2.404095888,
+        2.402303934,
+        2.400000095,
+        2.403072119,
+        2.394623995,
+        2.396159887,
+        2.399231911
+      ],
+      "baseline_window_ms": [
+        7.141888142,
+        7.151103973,
+        7.149824142,
+        7.154943943,
+        7.15724802,
+        7.145215988,
+        7.150080204,
+        7.149568081,
+        7.144959927,
+        7.141376019,
+        7.14547205,
+        7.149568081
+      ],
+      "candidate_variant": "vec8_fast",
+      "baseline_variant": "baseline",
+      "groups": 6,
+      "attempts": 1,
+      "warmup_ms": 1526.816776276,
+      "numel": 33554432,
+      "pci_bus_id": "0000:3c:00.0"
+    },
+    {
+      "name": "guard_t1",
+      "median_ms": 0.00381925,
+      "min_ms": 0.0038155,
+      "max_ms": 0.00382975,
+      "samples": [
+        0.00382525,
+        0.00381925,
+        0.00381775,
+        0.0038155,
+        0.00381775,
+        0.00381875,
+        0.00382,
+        0.00382725,
+        0.0038185,
+        0.00381575,
+        0.0038195,
+        0.00382975
+      ],
+      "baseline_median_ms": 0.005011,
+      "baseline_min_ms": 0.00498425,
+      "baseline_max_ms": 0.00505575,
+      "baseline_samples": [
+        0.00498425,
+        0.0049995,
+        0.005005,
+        0.00501375,
+        0.00499175,
+        0.0050265,
+        0.00505375,
+        0.005011,
+        0.00505575,
+        0.00499425,
+        0.0050195,
+        0.005007
+      ],
+      "aa_measured_pct": 0.693742706,
+      "aa_threshold_pct": 3.0,
+      "speedup": 1.3120377037376447,
+      "burst": 1024,
+      "burst_candidate_min": 1024,
+      "burst_baseline_min": 512,
+      "kernel_launches_per_call": {
+        "candidate": 1,
+        "baseline": 1
+      },
+      "clock_before_mhz": 1125.0,
+      "clock_after_mhz": 1125.0,
+      "clock_spread_pct": 0.0,
+      "window_ms": [
+        3.917056084,
+        3.910912037,
+        3.909375906,
+        3.907072067,
+        3.909375906,
+        3.910399914,
+        3.911679983,
+        3.919104099,
+        3.910144091,
+        3.90732789,
+        3.911168098,
+        3.921664
+      ],
+      "baseline_window_ms": [
+        5.103871822,
+        5.119487762,
+        5.125120163,
+        5.134079933,
+        5.111551762,
+        5.147136211,
+        5.175039768,
+        5.13126421,
+        5.177087784,
+        5.1141119,
+        5.139967918,
+        5.127168179
+      ],
+      "candidate_variant": "vec8_fast",
+      "baseline_variant": "baseline",
+      "groups": 6,
+      "attempts": 1,
+      "warmup_ms": 1501.528320312,
+      "numel": 4096,
+      "pci_bus_id": "0000:3c:00.0"
+    },
+    {
+      "name": "guard_h7168",
+      "median_ms": 0.029727999,
+      "min_ms": 0.02964,
+      "max_ms": 0.029874001,
+      "samples": [
+        0.02964,
+        0.029697999,
+        0.029713999,
+        0.029772,
+        0.029851999,
+        0.029680001,
+        0.029794,
+        0.029722,
+        0.029874001,
+        0.029727999,
+        0.029678,
+        0.029734001
+      ],
+      "baseline_median_ms": 0.05838,
+      "baseline_min_ms": 0.058182001,
+      "baseline_max_ms": 0.058538001,
+      "baseline_samples": [
+        0.05852,
+        0.058451999,
+        0.058295999,
+        0.058371998,
+        0.058474001,
+        0.058370002,
+        0.058486,
+        0.058182001,
+        0.05838,
+        0.058196001,
+        0.058538001,
+        0.05824
+      ],
+      "aa_measured_pct": 0.3156731,
+      "aa_threshold_pct": 3.0,
+      "speedup": 1.9638052329051814,
+      "burst": 128,
+      "burst_candidate_min": 128,
+      "burst_baseline_min": 64,
+      "kernel_launches_per_call": {
+        "candidate": 1,
+        "baseline": 1
+      },
+      "clock_before_mhz": 1125.0,
+      "clock_after_mhz": 1125.0,
+      "clock_spread_pct": 0.0,
+      "window_ms": [
+        3.79392004,
+        3.801343918,
+        3.803391933,
+        3.81081605,
+        3.821055889,
+        3.799040079,
+        3.813632011,
+        3.804415941,
+        3.823872089,
+        3.805183887,
+        3.798784018,
+        3.805952072
+      ],
+      "baseline_window_ms": [
+        7.490560055,
+        7.481855869,
+        7.461887836,
+        7.471615791,
+        7.48467207,
+        7.471360207,
+        7.486207962,
+        7.447296143,
+        7.472640038,
+        7.449088097,
+        7.492864132,
+        7.45472002
+      ],
+      "candidate_variant": "vec8_fast",
+      "baseline_variant": "baseline",
+      "groups": 6,
+      "attempts": 1,
+      "warmup_ms": 1540.891639709,
+      "numel": 3670016,
+      "pci_bus_id": "0000:3c:00.0"
+    },
+    {
+      "name": "guard_h37",
+      "median_ms": 0.0036455,
+      "min_ms": 0.0036345,
+      "max_ms": 0.0036635,
+      "samples": [
+        0.003644,
+        0.00364375,
+        0.0036345,
+        0.0036455,
+        0.00365525,
+        0.00365225,
+        0.003638,
+        0.0036635,
+        0.00364625,
+        0.00364075,
+        0.003635,
+        0.00364725
+      ],
+      "baseline_median_ms": 0.00369825,
+      "baseline_min_ms": 0.003692,
+      "baseline_max_ms": 0.00371325,
+      "baseline_samples": [
+        0.00369475,
+        0.00369775,
+        0.003692,
+        0.00370425,
+        0.00369825,
+        0.00370475,
+        0.0036965,
+        0.00370175,
+        0.003697,
+        0.00369825,
+        0.0037015,
+        0.00371325
+      ],
+      "aa_measured_pct": 0.302193706,
+      "aa_threshold_pct": 5.0,
+      "speedup": 1.0144698943903443,
+      "burst": 1024,
+      "burst_candidate_min": 1024,
+      "burst_baseline_min": 1024,
+      "kernel_launches_per_call": {
+        "candidate": 1,
+        "baseline": 1
+      },
+      "clock_before_mhz": 1125.0,
+      "clock_after_mhz": 1125.0,
+      "clock_spread_pct": 0.0,
+      "window_ms": [
+        3.731456041,
+        3.73119998,
+        3.721728086,
+        3.732991934,
+        3.74297595,
+        3.739903927,
+        3.725311995,
+        3.751424074,
+        3.733760118,
+        3.728127956,
+        3.722239971,
+        3.734783888
+      ],
+      "baseline_window_ms": [
+        3.783423901,
+        3.786495924,
+        3.780607939,
+        3.793152094,
+        3.787008047,
+        3.793663979,
+        3.785216093,
+        3.790591955,
+        3.785727978,
+        3.787008047,
+        3.790335894,
+        3.802367926
+      ],
+      "candidate_variant": "vec8_fast",
+      "baseline_variant": "baseline",
+      "groups": 6,
+      "attempts": 1,
+      "warmup_ms": 1505.117949486,
+      "numel": 1221,
+      "pci_bus_id": "0000:3c:00.0"
+    },
+    {
+      "name": "guard_t65536",
+      "median_ms": 0.284992009,
+      "min_ms": 0.284287989,
+      "max_ms": 0.286559999,
+      "samples": [
+        0.285567999,
+        0.284960002,
+        0.284992009,
+        0.28540799,
+        0.284704,
+        0.284319997,
+        0.286559999,
+        0.285535991,
+        0.284960002,
+        0.28512001,
+        0.284671992,
+        0.284287989
+      ],
+      "baseline_median_ms": 0.883040011,
+      "baseline_min_ms": 0.882016003,
+      "baseline_max_ms": 0.884159982,
+      "baseline_samples": [
+        0.884159982,
+        0.882752001,
+        0.883360028,
+        0.882016003,
+        0.883040011,
+        0.882304013,
+        0.882016003,
+        0.882528007,
+        0.882399976,
+        0.883615971,
+        0.883135974,
+        0.883360028
+      ],
+      "aa_measured_pct": 0.145855826,
+      "aa_threshold_pct": 3.0,
+      "speedup": 3.0984728803396027,
+      "burst": 8,
+      "burst_candidate_min": 8,
+      "burst_baseline_min": 4,
+      "kernel_launches_per_call": {
+        "candidate": 1,
+        "baseline": 1
+      },
+      "clock_before_mhz": 1125.0,
+      "clock_after_mhz": 1125.0,
+      "clock_spread_pct": 0.0,
+      "window_ms": [
+        2.284543991,
+        2.279680014,
+        2.279936075,
+        2.283263922,
+        2.277631998,
+        2.274559975,
+        2.292479992,
+        2.28428793,
+        2.279680014,
+        2.280960083,
+        2.277375937,
+        2.274303913
+      ],
+      "baseline_window_ms": [
+        7.073279858,
+        7.06201601,
+        7.066880226,
+        7.056128025,
+        7.064320087,
+        7.058432102,
+        7.056128025,
+        7.060224056,
+        7.05919981,
+        7.068927765,
+        7.065087795,
+        7.066880226
+      ],
+      "candidate_variant": "vec8_fast",
+      "baseline_variant": "baseline",
+      "groups": 6,
+      "attempts": 1,
+      "warmup_ms": 1538.291702271,
+      "numel": 67108864,
+      "pci_bus_id": "0000:3c:00.0"
+    }
+  ],
+  "device": {
+    "visibility": "CUDA_VISIBLE_DEVICES=7",
+    "pci_bus_id": "0000:3c:00.0",
+    "runtime_pci_bus_id": "0000:3c:00.0"
+  },
+  "clock": {
+    "main": {
+      "before": {
+        "timestamp": "2026-12-04T20:46:59Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      },
+      "after": {
+        "timestamp": "2026-12-04T20:46:59Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      }
+    },
+    "guard_t1": {
+      "before": {
+        "timestamp": "2026-12-04T20:47:01Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      },
+      "after": {
+        "timestamp": "2026-12-04T20:47:02Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      }
+    },
+    "guard_h7168": {
+      "before": {
+        "timestamp": "2026-12-04T20:47:04Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      },
+      "after": {
+        "timestamp": "2026-12-04T20:47:04Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      }
+    },
+    "guard_h37": {
+      "before": {
+        "timestamp": "2026-12-04T20:47:06Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      },
+      "after": {
+        "timestamp": "2026-12-04T20:47:07Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      }
+    },
+    "guard_t65536": {
+      "before": {
+        "timestamp": "2026-12-04T20:47:08Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      },
+      "after": {
+        "timestamp": "2026-12-04T20:47:09Z",
+        "devices": [
+          {
+            "index": "0",
+            "model": "MXC500",
+            "pci_bus_id": "0000:08:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "1",
+            "model": "MXC500",
+            "pci_bus_id": "0000:09:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "2",
+            "model": "MXC500",
+            "pci_bus_id": "0000:0e:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "3",
+            "model": "MXC500",
+            "pci_bus_id": "0000:11:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "4",
+            "model": "MXC500",
+            "pci_bus_id": "0000:32:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "5",
+            "model": "MXC500",
+            "pci_bus_id": "0000:38:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "6",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3b:00.0",
+            "xcore_mhz": 428,
+            "xcore_state": "idle",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          },
+          {
+            "index": "7",
+            "model": "MXC500",
+            "pci_bus_id": "0000:3c:00.0",
+            "xcore_mhz": 1125,
+            "xcore_state": "boost",
+            "mc_mhz": 1800,
+            "vpue_mhz": 535,
+            "vpud_mhz": 525
+          }
+        ],
+        "selected_device": {
+          "index": "7",
+          "model": "MXC500",
+          "pci_bus_id": "0000:3c:00.0",
+          "xcore_mhz": 1125,
+          "xcore_state": "boost",
+          "mc_mhz": 1800,
+          "vpue_mhz": 535,
+          "vpud_mhz": 525,
+          "visibility": "CUDA_VISIBLE_DEVICES=7"
+        }
+      }
+    }
+  },
+  "valid": true
+}

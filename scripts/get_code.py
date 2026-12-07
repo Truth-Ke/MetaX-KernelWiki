@@ -24,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import (  # noqa: E402
     iter_pages,
+    load_yaml,
     repo_commit_url,
     repo_file_url,
     repo_local_path,
@@ -155,9 +156,47 @@ def print_hash_mismatch(actual_sha, code_sha256, stream=None):
           f"does not match file at commit; actual {actual_sha}", file=stream)
 
 
+def read_template(args):
+    page = next((p for p in iter_pages("wiki:template") if p["fm"].get("id") == args.template), None)
+    if not page:
+        raise ValueError(f"Template not found: {args.template}")
+    base = (WIKI_ROOT / page["fm"]["template_path"]).resolve()
+    if not base.is_relative_to((WIKI_ROOT / "artifacts/templates").resolve()):
+        raise ValueError("Template path is outside artifacts/templates")
+    provenance = load_yaml(base / "PROVENANCE.yaml", {})
+    entries = {f["local_path"]: f["sha256"] for f in provenance.get("files", [])}
+    if not entries:
+        raise ValueError("Template has no pinned file manifest")
+    result = {"template": args.template, "tree": str(base.relative_to(WIKI_ROOT)),
+              "source_commit": provenance.get("source_commit")}
+    if args.path:
+        path = (base / args.path).resolve()
+        if args.path not in entries or not path.is_relative_to(base):
+            raise ValueError(f"File is not declared in template provenance: {args.path}")
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != entries[args.path]:
+            raise ValueError(f"Template source hash mismatch: {args.path}")
+        content = data.decode("utf-8")
+        if args.lines:
+            start, end = parse_lines(args.lines)
+            content = "".join(content.splitlines(keepends=True)[start - 1:end])
+        if args.output:
+            Path(args.output).write_text(content, encoding="utf-8")
+        result.update(path=args.path, sha256=entries[args.path], source=content)
+    else:
+        result["files"] = sorted(entries)
+    if args.as_json:
+        print(json.dumps(result, indent=2))
+    elif args.path and not args.output:
+        sys.stdout.write(result["source"])
+    elif not args.path:
+        print("\n".join(f"{result['tree']}/{name}" for name in result["files"]))
+
+
 def main():
     ap = argparse.ArgumentParser(description="Read pinned kernel source")
     ap.add_argument("--kernel", help="Kernel page id, e.g. kernel-rmsnorm")
+    ap.add_argument("--template", help="Template page id; list pinned files or read --path")
     ap.add_argument("--variant", help="Variant id (default: highest-ranked by selection status)")
     ap.add_argument("--chip", help="With --kernel and no --variant, restrict to "
                                    "variants whose applicability lists this chip, e.g. c550")
@@ -169,6 +208,12 @@ def main():
     ap.add_argument("--json", action="store_true", dest="as_json")
     ap.add_argument("--output", help="Write source body to this file")
     args = ap.parse_args()
+    if args.template:
+        try:
+            read_template(args)
+        except (ValueError, OSError) as exc:
+            ap.error(str(exc))
+        return
 
     code_sha256 = None
     if args.kernel:

@@ -1,0 +1,19 @@
+origin_url: local:MetaX-KernelWiki/artifacts/experiments/c500-dense-gemm
+upstream_repo: MetaX-KernelWiki
+license: MIT
+retrieved_at: '2026-12-05'
+asset_mode: derived
+source_commit: ''
+files:
+- local_path: measure.py
+  role: source
+  mode: derived
+  sha256: b70c569251871ae318866cfdbfe03e6ed2404e1d54830beca6e472d1df37107d
+- local_path: results.json
+  role: measurement
+  mode: derived
+  sha256: 0028b515db25a581800a73fac5ee14a48d2e771b1c36689918c5e9e2a19b0f68
+- local_path: tilelang_gemm.py
+  role: source
+  mode: derived
+  sha256: 8df05bd0948258b45e892b7bce214de43f88923f629a785544d5e8c2f8dba92c

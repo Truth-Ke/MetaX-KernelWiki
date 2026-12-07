@@ -75,8 +75,8 @@ recreates it.
 cd artifacts/templates/mctlass-dense-gemm
 ./build.sh
 
-CUDA_VISIBLE_DEVICES=5 ./build/dense_gemm fp16 256 256 256
-CUDA_VISIBLE_DEVICES=5 ./build/dense_gemm bf16 256 256 256
+./build/dense_gemm fp16 256 256 256
+./build/dense_gemm bf16 256 256 256
 
 ./tests/test_dense_gemm.py
 ./bench/bench_dense_gemm.py --json /tmp/dense_gemm_bench.json
@@ -92,10 +92,10 @@ mxcc -x maca -std=c++17 -O2 -Wno-macro-redefined -I/opt/maca/include \
 
 Exit codes of the binary: `0` pass, `1` MACA call failure or bad CLI, `2`
 initialize failure, `3` run failure, `4` numeric mismatch, `5` synchronize
-failure, `6` rejected shape (`N%4!=0` or `K%8!=0`). The test driver requires
-`CUDA_VISIBLE_DEVICES=5` (physical GPU 5 renumbered to logical 0) and no
-pytest; `bench_dense_gemm.py` sets it and writes progress to stderr so stdout
-is one JSON document.
+failure, `6` rejected shape (`N%4!=0` or `K%8!=0`). The commands inherit
+caller-selected visibility and use logical device 0. The test driver uses
+plain Python. The bench writes progress to stderr and JSON to stdout.
+Override `MACA_PATH` and `MXCC` when using another SDK installation.
 
 ## Landing map
 
@@ -121,7 +121,7 @@ about the kernel.
 
 | Seam | Where | What changes |
 |---|---|---|
-| dtype | `run_dense_gemm<mctlass::half_t>` / `<mctlass::bfloat16_t>` | A, B and C must share one element type. Any other type has no matching partial specialization. |
+| dtype | `run_dense_gemm<mctlass::half_t>` / `<mctlass::bfloat16_t>` | A/B/C are dtype-tied in this bundle. The device API has a separate `ElementC` parameter; a separate v20 campaign (external task record, not this bundle) used BF16 inputs with FP32 output. Recheck the output contract and epilogue specialization before changing C. |
 | tile / warp / instruction | the `DenseGemm` alias | In MCTLASS 2.10.0 the only dense-capable FP16/BF16 specialization is 128x128x128 CTA, 64x64x128 warp, 16x16x16 MMA. Changing these selects the empty primary `MacaMmaMultistage`; `assert_specialization` fails the build. Treat the tile as fixed, not tunable. |
 | epilogue | `LinearCombination<Element, 4, float, float>` and the `Params(alpha, beta)` | `kCount=4` gives 64-bit stores; alpha/beta are runtime. A bias/activation epilogue needs a new `Epilogue` type plus a matching kernel specialization; it is not a drop-in. |
 | shape pre-check | the `N % 4` / `K % 8` guard in `run_dense_gemm` | Keep it unless tails are retested. The kernel's `can_implement()` returns `kSuccess` unconditionally; `N=134` was wrong by 0.0486 and `N=127` trapped in the authoring lab. `M` has no multiple-of-128 requirement. |

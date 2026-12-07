@@ -28,6 +28,7 @@ languages: [cuda-cpp]
 dtypes: [fp16, bf16]
 related: [kernel-flash-attention, kernel-paged-attention, kernel-kv-cache, kernel-rope, kernel-rmsnorm, kernel-mctlass-integration, pattern-attention-merge-empty-state, pattern-strided-layout-misread]
 sources:
+  - exp-c500-mcoplib-mla-offset
   - doc-mcoplib-operator-manual
   - repo-flashmla-readme
   - repo-flashmla-kernel-traits
@@ -172,7 +173,7 @@ variants:
         - unit_test/test_fused_mla_absorb_rope.py
         - unit_test/test_fused_mla_absorb_rope_deepseek.py
       tolerance: "entry-specific; tests compare against torch MLA/RoPE references"
-      notes: "This is the MLA pre/post-processing family, not a paged MLA attention kernel. Two accuracy fixes (d63f1b4, d664aeb) touch fused_mla_impl.cuh."
+      notes: "This is the MLA pre/post-processing family, not a paged MLA attention kernel. Two accuracy fixes (d63f1b4, d664aeb) touch fused_mla_impl.cuh. The pinned absorb path can overflow 32-bit q_input in large token/head shapes; see exp-c500-mcoplib-mla-offset for the 64-bit archived candidate and evidence."
     performance:
       status: unmeasured
       claims: []
@@ -214,6 +215,7 @@ correctness_status: partial
 benchmark_status: unmeasured
 hardware_validation: source-reported
 performance_claims: []
+summary: Routes FlashMLA and mcoplib fused MLA by operator contract, chip and evidence. For pinned mcoplib absorb preprocessing, see the round-9 32-bit offset experiment before using large token/head products.
 ---
 
 # FlashMLA and MLA decode on MACA
@@ -482,6 +484,11 @@ No variant is preferred: none has both a passing correctness run and a
 benchmark run.
 
 ## Known Issues
+
+On the pinned mcoplib fused MLA absorb path, the BMM and RoPE q_input
+addresses can wrap in 32 bits. The round-9 64-bit candidate passed the
+independent reference on the affected contract shapes. See the
+[C500 offset experiment](../../sources/experiments/exp-c500-mcoplib-mla-offset.md).
 
 - **FP8 KV is rejected** by FlashMLA at the API level; sparse FP8 is also
   rejected. This is a hard restriction, not a missing tuning option.

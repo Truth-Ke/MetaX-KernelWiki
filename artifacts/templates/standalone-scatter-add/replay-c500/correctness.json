@@ -1,0 +1,180 @@
+{
+  "run_id": "run_001",
+  "candidate_id": "candidate_001",
+  "tolerance_basis": "fp32 scatter-add with unspecified add order against a float64 reference: atol=1e-2, rtol=1e-2. Freeze before candidate timing.",
+  "tolerances": {
+    "atol": 0.01,
+    "rtol": 0.01
+  },
+  "source_sha256": "db357976b91c052949182758d6af73147873a48eca1fbd3560bb6d10b977aff4",
+  "binary_sha256": "402ad555221fc9e726e05c980fb99824ba30c91a9d75f6780231a2c62330f895",
+  "pass": true,
+  "workloads": [
+    {
+      "name": "main",
+      "T": 65536,
+      "D": 128,
+      "C": 8192,
+      "pass": true,
+      "max_abs": 5.234032869338989e-07,
+      "max_rel": 0.022332506203473945,
+      "rmse": 3.439236514509419e-08,
+      "cosine": 0.9999999999999982,
+      "normalized_margin": 2.1710344720182386e-05,
+      "non_finite": 0,
+      "path": "vec2",
+      "launches": 2
+    },
+    {
+      "name": "guard_t1",
+      "T": 1,
+      "D": 128,
+      "C": 8192,
+      "pass": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "rmse": 0.0,
+      "cosine": 1.0,
+      "normalized_margin": 0.0,
+      "non_finite": 0,
+      "path": "vec2",
+      "launches": 2
+    },
+    {
+      "name": "guard_dup",
+      "T": 65536,
+      "D": 64,
+      "C": 1,
+      "pass": true,
+      "max_abs": 8.10259734862484e-07,
+      "max_rel": 8.049638429830471e-06,
+      "rmse": 3.23382436470745e-07,
+      "cosine": 0.999999999999784,
+      "normalized_margin": 4.53235097847042e-05,
+      "non_finite": 0,
+      "path": "shared",
+      "launches": 2
+    },
+    {
+      "name": "guard_sparse",
+      "T": 100000,
+      "D": 32,
+      "C": 100000,
+      "pass": true,
+      "max_abs": 4.172325134277344e-07,
+      "max_rel": 0.0033594624860022394,
+      "rmse": 1.4788905927616137e-08,
+      "cosine": 0.9999999999999996,
+      "normalized_margin": 1.5620025255407618e-05,
+      "non_finite": 0,
+      "path": "vec2",
+      "launches": 2
+    },
+    {
+      "name": "guard_d7",
+      "T": 4096,
+      "D": 7,
+      "C": 37,
+      "pass": true,
+      "max_abs": 6.636837497353554e-07,
+      "max_rel": 8.409201530987e-06,
+      "rmse": 1.2082048636225347e-07,
+      "cosine": 0.9999999999999787,
+      "normalized_margin": 2.959754404827198e-05,
+      "non_finite": 0,
+      "path": "scalar",
+      "launches": 2
+    }
+  ],
+  "baseline_workloads": [
+    {
+      "name": "main",
+      "pass": true,
+      "max_abs": 5.811452865600586e-07,
+      "max_rel": 0.009259259259259259,
+      "rmse": 3.4419982724045935e-08,
+      "cosine": 0.9999999999999992,
+      "normalized_margin": 2.3983106594891257e-05,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_t1",
+      "pass": true,
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "rmse": 0.0,
+      "cosine": 1.0,
+      "normalized_margin": 0.0,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_dup",
+      "pass": true,
+      "max_abs": 1.0004409404018588e-05,
+      "max_rel": 0.00010531656953034698,
+      "rmse": 2.434418189064075e-06,
+      "cosine": 0.9999999999888443,
+      "normalized_margin": 0.0005603226192626654,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_sparse",
+      "pass": true,
+      "max_abs": 3.5762786865234375e-07,
+      "max_rel": 0.0011198208286674132,
+      "rmse": 1.4766272695632987e-08,
+      "cosine": 0.9999999999999996,
+      "normalized_margin": 1.482758499001199e-05,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_d7",
+      "pass": true,
+      "max_abs": 4.839093890041113e-07,
+      "max_rel": 1.6191872208821685e-05,
+      "rmse": 1.1905021687516783e-07,
+      "cosine": 0.9999999999999799,
+      "normalized_margin": 2.1577462167254605e-05,
+      "non_finite": 0
+    }
+  ],
+  "negatives": [
+    {
+      "name": "last_wins",
+      "rejected": true,
+      "evidence": "normalized_margin=80.1092 max_abs=3.05568 non_finite=0",
+      "normalized_margin": 80.10915710224003,
+      "max_abs": 3.0556835755705833
+    },
+    {
+      "name": "idx_plus1",
+      "rejected": true,
+      "evidence": "normalized_margin=298.363 max_abs=4.28987 non_finite=0",
+      "normalized_margin": 298.36311362655493,
+      "max_abs": 4.289869397878647
+    },
+    {
+      "name": "no_zero",
+      "rejected": true,
+      "evidence": "normalized_margin=250 max_abs=2.5 non_finite=0",
+      "normalized_margin": 250.0,
+      "max_abs": 2.5000012405216694
+    }
+  ],
+  "invariants": [
+    {
+      "name": "inputs_unchanged",
+      "pass": true
+    },
+    {
+      "name": "repeat_calls_within_tolerance",
+      "pass": true,
+      "evidence": "margin=2.46295e-05 max_abs=7.15256e-07"
+    }
+  ],
+  "device": {
+    "visibility": "CUDA_VISIBLE_DEVICES=5",
+    "pci_bus_id": "0000:38:00.0",
+    "runtime_pci_bus_id": "0x38"
+  }
+}

@@ -17,6 +17,7 @@
 - [`kernel-dense-gemm`](../wiki/kernels/dense-gemm.md) — Dense GEMM (BF16/FP8) — source-reported
 - [`kernel-flash-attention`](../wiki/kernels/flash-attention.md) — FlashAttention-2 forward and backward on MACA — source-reported
 - [`kernel-flashmla`](../wiki/kernels/flashmla.md) — FlashMLA and MLA decode on MACA — source-reported
+- [`kernel-gather-scatter`](../wiki/kernels/gather-scatter.md) — Row gather and standalone scatter-add — source-reported
 - [`kernel-grouped-gemm`](../wiki/kernels/grouped-gemm.md) — Grouped GEMM and masked grouped GEMM on MACA — source-reported
 - [`kernel-kv-cache`](../wiki/kernels/kv-cache.md) — KV-cache write, reshape and FP8 layout on MACA — source-reported
 - [`kernel-linear-attention`](../wiki/kernels/linear-attention.md) — Linear attention (DeltaNet, GDN, KDA, GLA) on MACA — source-reported
@@ -27,6 +28,8 @@
 - [`kernel-rmsnorm`](../wiki/kernels/rmsnorm.md) — RMSNorm and fused-add RMSNorm on MACA — source-reported
 - [`kernel-rope`](../wiki/kernels/rope.md) — Rotary Position Embedding (RoPE) on MACA — source-reported
 - [`kernel-sampling`](../wiki/kernels/sampling.md) — Sampling and top-k selection on MACA — inferred
+- [`kernel-stencil-conv`](../wiki/kernels/stencil-conv.md) — Standalone direct Conv2d stencil — source-reported
+- [`kernel-transpose`](../wiki/kernels/transpose.md) — Standalone tiled 2D transpose — source-reported
 
 ## mctlass-cpp
 

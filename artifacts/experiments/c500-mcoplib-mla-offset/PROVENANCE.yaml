@@ -1,0 +1,12 @@
+origin_url: local:metax-eval/round-9/evidence
+upstream_repo: metax-eval
+license: See archived task source
+retrieved_at: '2026-12-05'
+asset_mode: extracted
+source_commit: 39e6b202ca285f0e04fd3b5c1314ceae2e3cce50
+files:
+- local_path: overflow-correctness.json
+  upstream_path: round-9/evidence/runs/run_003/correctness.json
+  role: overflow-workloads
+  mode: extracted
+  sha256: c5c9cb98cfb5391809937af87db4ea43bc8e65e4c12ef82145dd190733d45e95

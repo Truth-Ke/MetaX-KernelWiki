@@ -1,0 +1,43 @@
+origin_url: local:MetaX-KernelWiki/artifacts/templates/standalone-row-ops
+upstream_repo: MetaX-KernelWiki
+license: MIT
+retrieved_at: '2026-12-05'
+asset_mode: derived
+source_commit: ''
+files:
+- local_path: README.md
+  role: documentation
+  mode: derived
+  sha256: 40455960f8ab617f912a7782895ac084352241209d389b82b9946535cc98a0ee
+- local_path: build.sh
+  role: source
+  mode: derived
+  sha256: bf96c5169ae02406896c8aa3180bcc06b61b47995d1f1ab7f2032a6075567419
+- local_path: kernels.cu
+  role: source
+  mode: derived
+  sha256: 3783501c38dbcedf844ba19c14192033cc9f02f3627ee553f248b9a731c5d7ec
+- local_path: replay-c500/cumprod-benchmark.json
+  role: c500-replay-evidence
+  mode: derived
+  sha256: 308a69a1d70e519ec9edb69ac96086c890cdb1213b5c9ff201c2dfd475928a42
+- local_path: replay-c500/cumprod-results.json
+  role: c500-replay-evidence
+  mode: derived
+  sha256: 22373f7a579eccd7c199293d84c756bda11e5f4879878db77d5f5569f7aefe01
+- local_path: replay-c500/softmax-benchmark.json
+  role: c500-replay-evidence
+  mode: derived
+  sha256: 3472abe03e9800b45c4f478a02647ed067a138608a34c87981db88b8cd771098
+- local_path: replay-c500/softmax-results.json
+  role: c500-replay-evidence
+  mode: derived
+  sha256: 7c705be2cf682043c7a8c05fd3f4c0aadecae76a61378de9ea72e4fb6fca5a49
+- local_path: replay-c500/cumprod-kda.json
+  role: kda-check
+  mode: extracted
+  sha256: 7bbdeb6fff8731b317df4efa15cb0c3c2b959b9dc67b2b6fc63e249d8cb3de57
+- local_path: replay-c500/softmax-kda.json
+  role: kda-check
+  mode: extracted
+  sha256: adff767f994182eec248ed6ae43854b6fa6d04c84910f16974424199da31d2eb

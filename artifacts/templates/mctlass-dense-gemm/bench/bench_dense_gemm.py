@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Benchmark the mcTlass dense GEMM template on C500 physical GPU 5.
+"""Benchmark the mcTlass dense GEMM template on the caller's logical GPU 0.
 
 Runs FP16 and BF16 at 4096x4096x4096 with 100 timed iterations (5 warm-up
 calls inside the binary) and writes a JSON report to stdout; ``--json PATH``
@@ -25,13 +25,10 @@ BENCH_RE = re.compile(r"bench_iters=(\d+) bench_total_ms=([0-9.]+) bench_ms=([0-
 
 
 def run_bench(dtype):
-    env = dict(os.environ)
-    env["CUDA_VISIBLE_DEVICES"] = "5"
     proc = subprocess.run(
         [str(BINARY), dtype, str(M), str(N), str(K), str(BENCH_ITERS)],
         capture_output=True,
         text=True,
-        env=env,
     )
     match = BENCH_RE.search(proc.stdout)
     if proc.returncode != 0 or match is None:
@@ -63,7 +60,9 @@ def main():
 
     report = {
         "chip": "c500",
-        "device": "physical GPU 5 via CUDA_VISIBLE_DEVICES=5 (logical 0)",
+        "device": "logical 0",
+        "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+        "maca_visible_devices": os.environ.get("MACA_VISIBLE_DEVICES"),
         "shape": {"M": M, "N": N, "K": K},
         "bench_iters": BENCH_ITERS,
         "warmup_iters": 5,

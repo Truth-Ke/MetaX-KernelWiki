@@ -1,0 +1,43 @@
+origin_url: local:MetaX-KernelWiki/artifacts/templates/standalone-bf16-training
+upstream_repo: MetaX-KernelWiki
+license: MIT
+retrieved_at: '2026-12-05'
+asset_mode: derived
+source_commit: ''
+files:
+- local_path: README.md
+  role: documentation
+  mode: derived
+  sha256: 51023dfd4bf46fcc229980733f39cdf3ff04696b230fc933ba2f270abfd89aba
+- local_path: build.sh
+  role: source
+  mode: derived
+  sha256: bf96c5169ae02406896c8aa3180bcc06b61b47995d1f1ab7f2032a6075567419
+- local_path: kernels.cu
+  role: source
+  mode: derived
+  sha256: 9ff441fd83f217ddd9caedf875afeb87a5d4b4611970d1a3ccc94542c71e9c7e
+- local_path: replay-c500/gemm-benchmark.json
+  role: c500-replay-evidence
+  mode: derived
+  sha256: 4027edcf29059b3cec04c4686146fe9674f7302d6ab009a79bb366ebc184cd70
+- local_path: replay-c500/gemm-results.json
+  role: c500-replay-evidence
+  mode: derived
+  sha256: 3e1690de2e815aaf4dcc1fe1cfefccde89481ab66689d470b5487b5d4deb80e9
+- local_path: replay-c500/rms-benchmark.json
+  role: c500-replay-evidence
+  mode: derived
+  sha256: d2fcfb82b51761e52372afad532952a821aa580096c05dbf35f6c36285551e92
+- local_path: replay-c500/rms-results.json
+  role: c500-replay-evidence
+  mode: derived
+  sha256: 9d3be6ed1b21ff8279ce875dae6b2adea165009bad9547f8de2e92dc22ec7b4f
+- local_path: replay-c500/gemm-kda.json
+  role: kda-check
+  mode: extracted
+  sha256: d89473faf839d080d3a21771c8e588f979cf5f410470a9d8ef15bc35ee96c8e0
+- local_path: replay-c500/rms-kda.json
+  role: kda-check
+  mode: extracted
+  sha256: b480797f05ed5c60c231f2eb82a0d419a744759df4d1ff465bdae7f0de0f206c

@@ -21,6 +21,10 @@
 
 - [`kernel-grouped-gemm`](../wiki/kernels/grouped-gemm.md) — Grouped GEMM and masked grouped GEMM on MACA (chips: c500, c550, unknown; correctness: partial; benchmark: unmeasured)
 
+## convolution
+
+- [`kernel-stencil-conv`](../wiki/kernels/stencil-conv.md) — Standalone direct Conv2d stencil (chips: c500; correctness: verified; benchmark: benchmarked)
+
 ## decode
 
 - [`kernel-flashmla`](../wiki/kernels/flashmla.md) — FlashMLA and MLA decode on MACA (chips: c500, c550, unknown; correctness: partial; benchmark: unmeasured)
@@ -122,6 +126,7 @@
 
 ## reduction
 
+- [`kernel-gather-scatter`](../wiki/kernels/gather-scatter.md) — Row gather and standalone scatter-add (chips: c500; correctness: verified; benchmark: benchmarked)
 - [`kernel-reduction-scan`](../wiki/kernels/reduction-scan.md) — Cumulative scan (cumsum/cumprod) on TileOPs-MACA (chips: c500, c550; correctness: failed; benchmark: unmeasured)
 - [`kernel-sampling`](../wiki/kernels/sampling.md) — Sampling and top-k selection on MACA (chips: c500, c550; correctness: partial; benchmark: unmeasured)
 
@@ -169,3 +174,7 @@
 ## topp
 
 - [`kernel-sampling`](../wiki/kernels/sampling.md) — Sampling and top-k selection on MACA (chips: c500, c550; correctness: partial; benchmark: unmeasured)
+
+## transpose
+
+- [`kernel-transpose`](../wiki/kernels/transpose.md) — Standalone tiled 2D transpose (chips: c500; correctness: verified; benchmark: benchmarked)

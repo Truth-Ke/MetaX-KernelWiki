@@ -1,0 +1,6 @@
+{
+  "benchmark": "artifacts/templates/standalone-row-ops/replay-c500/cumprod-benchmark.json",
+  "passed": true,
+  "window_floor_ms": 2.0,
+  "problems": []
+}

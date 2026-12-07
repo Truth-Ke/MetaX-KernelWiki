@@ -37,7 +37,15 @@ promotion:
 
 ## 2. Retrieve before writing
 
-1. Query the operator/kernel; read the contract and all variants.
+For standalone MACA CUDA-C++, start with
+`query.py '<operator>' --intent write --route cuda-cpp --chip c500 --compact`.
+Read the operator contract and see `queries/by-template.md` for a worked tree.
+Use `get_page.py <id> --summary` on long pages, then `--section '<heading>'`.
+Use `--intent reuse` with `--route mctlass`, `--route mcoplib`, or
+`--route mcflashinfer` for the library APIs.
+Use `--type template` when you need a runnable starting point.
+
+1. Query the operator/kernel. Read the contract and the variants relevant to the task.
 2. Query `--type api` for mcTlassEx first.
 3. Read exact code with `get_code.py`; verify commit and SHA256.
 4. Read hardware/compiler constraints for the requested chip.
@@ -84,6 +92,22 @@ The `select-implementation` recipe in `workflows.md` applies this ladder.
   warmup, compile time excluded, same environment for baseline/candidate.
 
 ## 4. Promotion back to KernelWiki
+
+Use task-local `wiki_candidates.jsonl` for reusable claims. Record `page_id`,
+`kind`, `claim`, `evidence`, `source_hash`, `shape`, `chip` and `sdk`.
+The archive operator reviews the entries using the
+[candidate guide](../candidates/README.md). For a standalone template, keep the
+pinned source, scripts, correctness and benchmark evidence in the runnable tree.
+
+When starting from a template, `get_page.py <id> --include-artifacts` lists
+the attached bundle. Tests and benchmarks should inherit the caller's device
+visibility. Use the recorded GPU number to identify a historical run.
+
+For build identity, clock-sensitive timing or campaign evidence, see
+[compiler build reproducibility](../wiki/patterns/build-reproducibility.md).
+For exact text lookup, `grep_wiki.py` uses Python regular expressions.
+Quote the pattern in the shell. Use `a|b` for alternatives and `\|` for a
+literal pipe.
 
 Only after correctness and benchmark pass:
 

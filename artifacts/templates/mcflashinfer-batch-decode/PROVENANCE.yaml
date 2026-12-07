@@ -56,15 +56,15 @@ files:
   - local_path: tests/test_batch_decode.py
     role: test-script
     mode: derived
-    sha256: 8912f2f2518d1a65aa5384d0647343d13fb79fafa14c82ebb6344facc4b82aba
+    sha256: b40ae5ec25ad5d8c8475c05df6af231ee9b33c9bb88d523228b5fde1aedb6f70
   - local_path: bench/bench_batch_decode.py
     role: benchmark-script
     mode: derived
-    sha256: 0555bf3678ab1991eb9afd64ac6d2476021fa0929d42d7332b9b2482aa3df285
+    sha256: a95e1bf514e1649fb64b8a1112ee02b4afdbeda027feafcb17b2def2691ed968
   - local_path: README.md
     role: documentation
     mode: derived
-    sha256: 39b8477ae869077da8d41c3c5d29b6aac6767d74d74306f816eea09335af489c
+    sha256: 2dfe8053cec6a5149304837db1ac0d71288234a3ee8f6b43a80a7234026924d4
   - local_path: results.txt
     role: experiment-output
     mode: derived

@@ -1,0 +1,162 @@
+{
+  "run_id": "run_003",
+  "candidate_id": "candidate_004",
+  "source_sha256": "5abe0fe670dff761275cdb30d71f635f20368ee07fea04f572dba951836113e0",
+  "binary_sha256": "ebaa1ee1388c7d22d1cd009457d25e438e199ff6a3912bfb53175ded99b14d33",
+  "tolerance_basis": "plan-v2: bf16 outputs with the baseline's fp32 accumulation; atol=2e-4, rtol=2^-7=0.0078125, gate normalized_margin<=1.5, cosine>=0.9999, non_finite=0; reference is an independent torch float32 implementation of the mcoplib unit-test logic",
+  "original_sha256": "a879014abb619de13976ea6eaa70b526ed60cacb4996a0f9d82cb7cea2585074",
+  "workloads": [
+    {
+      "name": "absorb_q1048576_h8",
+      "operator": "absorb",
+      "pass": true,
+      "max_abs": 0.25,
+      "max_rel": 2.980232283614475e+22,
+      "rmse": 0.00015743637834675042,
+      "cosine": 0.9999999998913683,
+      "normalized_margin": 0.9992006421089172,
+      "non_finite": 0,
+      "outputs": {
+        "qi": {
+          "candidate": {
+            "max_abs": 0.25,
+            "max_rel": 2.980232283614475e+22,
+            "rmse": 0.00015743637834675042,
+            "cosine": 0.9999999998913683,
+            "normalized_margin": 0.9992006421089172,
+            "non_finite": 0
+          },
+          "baseline": null,
+          "candidate_vs_baseline": {
+            "max_abs": 93.25,
+            "max_rel": 2.512499892357871e+31,
+            "rmse": 4.927112645123313,
+            "cosine": 0.8885174692253969,
+            "normalized_margin": 297159.03125,
+            "non_finite": 0
+          },
+          "pass": true
+        },
+        "ki": {
+          "candidate": {
+            "max_abs": 0.03125,
+            "max_rel": 0.0078125,
+            "rmse": 8.743570573324893e-06,
+            "cosine": 0.9999999999675039,
+            "normalized_margin": 0.9873617887496948,
+            "non_finite": 0
+          },
+          "baseline": null,
+          "candidate_vs_baseline": {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rmse": 0.0,
+            "cosine": 1.0,
+            "normalized_margin": 0.0,
+            "non_finite": 0
+          },
+          "pass": true
+        },
+        "vi": {
+          "candidate": {
+            "max_abs": 0.03125,
+            "max_rel": 0.0078125,
+            "rmse": 9.273957066271772e-06,
+            "cosine": 0.9999999999599318,
+            "normalized_margin": 0.9873617887496948,
+            "non_finite": 0
+          },
+          "baseline": null,
+          "candidate_vs_baseline": {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rmse": 0.0,
+            "cosine": 1.0,
+            "normalized_margin": 0.0,
+            "non_finite": 0
+          },
+          "pass": true
+        }
+      },
+      "inputs_unchanged": true,
+      "baseline_overflow": true,
+      "edge_case": false
+    },
+    {
+      "name": "absorb_q65536_h128",
+      "operator": "absorb",
+      "pass": true,
+      "max_abs": 0.25,
+      "max_rel": 5.960464387084965e+23,
+      "rmse": 0.000154735038949761,
+      "cosine": 0.9999999998948994,
+      "normalized_margin": 0.9992006421089172,
+      "non_finite": 0,
+      "outputs": {
+        "qi": {
+          "candidate": {
+            "max_abs": 0.25,
+            "max_rel": 5.960464387084965e+23,
+            "rmse": 0.000154735038949761,
+            "cosine": 0.9999999998948994,
+            "normalized_margin": 0.9992006421089172,
+            "non_finite": 0
+          },
+          "baseline": null,
+          "candidate_vs_baseline": {
+            "max_abs": 99.0,
+            "max_rel": 8.437500098628797e+30,
+            "rmse": 6.640801800139199,
+            "cosine": 0.8051027559246092,
+            "normalized_margin": 263615.46875,
+            "non_finite": 0
+          },
+          "pass": true
+        },
+        "ki": {
+          "candidate": {
+            "max_abs": 0.015625,
+            "max_rel": 0.007692307699471712,
+            "rmse": 6.8423817647928485e-06,
+            "cosine": 0.9999999999796879,
+            "normalized_margin": 0.9392648339271545,
+            "non_finite": 0
+          },
+          "baseline": null,
+          "candidate_vs_baseline": {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rmse": 0.0,
+            "cosine": 0.9999999999999998,
+            "normalized_margin": 0.0,
+            "non_finite": 0
+          },
+          "pass": true
+        },
+        "vi": {
+          "candidate": {
+            "max_abs": 0.015625,
+            "max_rel": 0.007692307699471712,
+            "rmse": 7.257441818028299e-06,
+            "cosine": 0.9999999999748326,
+            "normalized_margin": 0.9392648339271545,
+            "non_finite": 0
+          },
+          "baseline": null,
+          "candidate_vs_baseline": {
+            "max_abs": 0.0,
+            "max_rel": 0.0,
+            "rmse": 0.0,
+            "cosine": 1.0000000000000002,
+            "normalized_margin": 0.0,
+            "non_finite": 0
+          },
+          "pass": true
+        }
+      },
+      "inputs_unchanged": true,
+      "baseline_overflow": true,
+      "edge_case": false
+    }
+  ]
+}

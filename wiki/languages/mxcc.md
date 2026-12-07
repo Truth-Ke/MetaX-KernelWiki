@@ -67,6 +67,9 @@ device-code macro.
 
 ## Compile checks and artifacts
 
+For mismatched build hashes or a frozen benchmark replay, see
+[compiler build reproducibility](../patterns/build-reproducibility.md).
+
 - Save the exact command, `mxcc --version`, include paths and target.
 - `mxcc` does not support `-fsyntax-only` or `-dM`; a real compile is required.
 - `mctlass_ex.h` requires `-std=c++17`; without it the compile fails in cute.

@@ -69,9 +69,9 @@ adapt for a nearby problem.
 
 Do not use it as a CUDA/CUTLASS skeleton: every class on this path is
 SDK-only, and the kernel emits MACA builtins, not NVIDIA PTX. Do not use it
-for multi-group scheduling, bias/activation epilogues, split-K, INT8, FP32 or
-other layouts; those are separate specializations (or absent) in MCTLASS
-2.10.0. For the card-level mapping of a GEMM (tile, launch, reference, failure
+for multi-group scheduling, bias/activation epilogues, split-K, INT8 inputs,
+FP32 inputs or other layouts. Those require checking the MCTLASS 2.10.0
+specializations. For the card-level mapping of a GEMM (tile, launch, reference, failure
 modes), read [`template-kernel-archetypes`](kernel-archetypes.md).
 
 ## File layout
@@ -96,7 +96,7 @@ cd artifacts/templates/mctlass-dense-gemm
 ./bench/bench_dense_gemm.py --json /tmp/dense_gemm_bench.json
 ```
 
-`build.sh` runs:
+`build.sh` uses the following command with the default SDK path:
 
 ```bash
 mxcc -x maca -std=c++17 -O2 -Wno-macro-redefined -I/opt/maca/include \
@@ -104,10 +104,10 @@ mxcc -x maca -std=c++17 -O2 -Wno-macro-redefined -I/opt/maca/include \
   --maca-path=/opt/maca -lmcruntime
 ```
 
-The test and benchmark drivers select C500 physical GPU 5 with
-`CUDA_VISIBLE_DEVICES=5`, which renumbers it to logical 0. No `mcSetDevice`
-is called, so the process-local device index is 0 and physical provenance
-comes from the visibility filter. Exit codes of the binary: 0 pass, 1 MACA
+The drivers inherit the caller’s device visibility and use logical device 0.
+Set visibility before launch on shared hosts. Select the compiler using
+`MXCC`, `PATH`, or `$MACA_PATH/mxgpu_llvm/bin/mxcc`. `MACA_PATH` defaults
+to `/opt/maca`. Exit codes of the binary: 0 pass, 1 MACA
 call or bad CLI, 2 initialize, 3 run, 4 numeric mismatch, 5 synchronize,
 6 rejected shape.
 
@@ -133,7 +133,7 @@ no-op.
 
 | Seam | Where | Constraint |
 |---|---|---|
-| dtype | `run_dense_gemm<mctlass::half_t>` / `<mctlass::bfloat16_t>` | A, B, C must share one element type. Other element types have no matching dense FP16/BF16 specialization. |
+| dtype | `run_dense_gemm<mctlass::half_t>` / `<mctlass::bfloat16_t>` | A/B/C are dtype-tied in this bundle. The device API has a separate `ElementC` parameter; a separate v20 campaign (external task record, not this bundle) used BF16 inputs with FP32 output. Recheck the output contract and epilogue specialization before changing C. |
 | tile / warp / instruction | `DenseGemm` alias | 128x128x128 CTA, 64x64x128 warp, 16x16x16 MMA is the only dense-capable FP16/BF16 specialization in MCTLASS 2.10.0. A different tile selects the empty primary template; `assert_specialization` fails the build. Not a tuning knob. |
 | epilogue | `LinearCombination<Element, 4, float, float>` and `Params(alpha, beta)` | `kCount=4` gives 64-bit stores; alpha/beta are runtime. A bias or activation epilogue requires a new epilogue type and a matching kernel specialization. |
 | shape pre-check | `N%4==0` / `K%8==0` guard before allocation | Keep unless tails are retested. `can_implement()` always returns `kSuccess`; the authoring lab measured wrong tail columns at N=134 and a memory violation at N=127, and the same for K. M has no tile-multiple requirement. |
@@ -143,6 +143,11 @@ Layouts are fixed by the specialization (A `RowMajor`, B `ColumnMajor`, C
 `RowMajor`). The grouped metadata arrays and `threadblock_count` are required
 by the API but this specialization derives strides from the problem size;
 they are stored, not read.
+
+The v20 [campaign result](../../docs/kernelwiki-improvement-plan-2026-12.md)
+compares BF16-in/FP32-out with the BF16-output path under a separate output
+contract. The FP16/BF16 event-pair timings below belong to this template and
+lack a recorded clock class or A/A control.
 
 ## Validation record
 

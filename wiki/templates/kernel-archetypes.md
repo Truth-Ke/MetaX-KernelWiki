@@ -18,8 +18,19 @@ source_paths:
 validation:
   status: partial
   chip: c500
-  verified_cards: [gemm, attention, moe]
-  unverified_cards: [elementwise, row-reduction, scan]
+  verified_cards: [gemm, attention, moe, elementwise, stencil, gather-scatter, transpose, row-reduction, scan]
+  unverified_cards: []
+contracts:
+  - contract_id: masked-softmax-row-fp32
+    operator: masked-softmax
+    operator_aliases: [masked softmax, softmax masked]
+    routes: [cuda-cpp]
+    semantics: Normalize FP32 scores across the last axis using only kept entries.
+    match: {layout: row-major, dtype: fp32, mask_dtype: uint8, axis: last, all_masked: excluded}
+    fields:
+      reference: Stable softmax after setting masked positions to negative infinity.
+    pending: [hidden_size, input_stride]
+    boundary: Contract from the round-10 standalone task. At least one uint8 keep value per row is required.
 related:
   - template-mcoplib-moe-gate
   - template-mctlass-dense-gemm
@@ -42,20 +53,48 @@ and block mapping, memory layout, launch, test shapes and the failure modes that
 the shape introduces. A card is not a full implementation; the worked template
 is the code, the card is the map for adapting it.
 
-Three cards are exercised by a C500-validated template: GEMM, attention and
-MoE routing. Elementwise, row-reduction and scan are source-evidence only until
-a template exercises them. The frontmatter `source_commit` is the mcoplib pin;
+Every card in the table below has a recorded C500 evidence source. Library
+templates cover GEMM, attention and MoE routing; standalone templates cover
+elementwise, row-reduction and scan, stencil/convolution, and gather/scatter.
+Transpose has an archived round-6 run but no local worked tree. The frontmatter
+`source_commit` is the mcoplib pin;
 the attention card also uses McFlashInfer `4d23f89fab846c48f40dc096a90fcb2b3ea3e006`
 and the GEMM card uses mcTlass `3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d`.
 
 | Card | Worked template | C500 evidence |
 |---|---|---|
 | GEMM | `template-mctlass-dense-gemm` | compile + run |
-| Attention | `template-mcflashinfer-batch-decode` | run |
+| Attention | [Contiguous decode](operator-template-standalone-decode-attention.md), `template-mcflashinfer-batch-decode` | CUDA-C++ contiguous or paged library run |
 | MoE routing | `template-mcoplib-moe-gate` | run |
-| Elementwise | none yet | source only |
-| Row reduction | none yet | source only |
-| Scan / recurrent | none yet | source only |
+| Elementwise | [SwiGLU](operator-template-standalone-swiglu.md) | archived C500 run |
+| Row reduction | [Masked softmax](operator-template-standalone-row-ops.md) | round-10 C500 replay |
+| Scan / recurrent | [Inclusive cumprod](operator-template-standalone-row-ops.md) | round-10 C500 replay |
+| Stencil / convolution | [Direct Conv2d](operator-template-standalone-stencil-conv.md) | archived C500 run |
+| Gather / scatter | [Scatter-add](operator-template-standalone-scatter-add.md) | archived C500 run |
+| Transpose / layout | [Tiled transpose](../kernels/transpose.md) | round-6 |
+
+## Stencil and direct convolution
+
+Map one block to an output tile. Load the input tile plus its halo, with zero
+for padding, then synchronize before reusing the tile across outputs. Predicate
+tail stores. Compare to cross-correlation with asymmetric weights and nonzero
+bias. Test no padding, flipped weights and omitted bias as negative controls.
+Benchmark tile and tail shapes separately. See [Conv2d](../kernels/stencil-conv.md).
+
+## Gather and scatter
+
+Map adjacent lanes to adjacent columns. Zero scatter-add's destination, then
+use global atomics or combine duplicate updates in shared memory. Compare hot
+and distributed indices, including untargeted rows, with a fresh `np.add.at`
+reference. Use a fixed-order reduction if bitwise repeatability is required.
+See [scatter-add](../kernels/gather-scatter.md).
+
+## Transpose and layout
+
+Coalesce global reads and writes across a shared tile. Swizzle or pad the tile
+to reduce bank conflicts. Use independent row and column bounds for rectangles
+and partial tiles. Check odd dimensions bitwise and benchmark the aligned path
+separately from the scalar tail. See [transpose](../kernels/transpose.md).
 
 ## Elementwise and fused elementwise
 

@@ -22,6 +22,8 @@ from _common import (  # noqa: E402
     all_tags_of,
     expand_terms,
     iter_pages,
+    load_aliases,
+    load_tag_data,
     load_yaml,
 )
 from _wiki_root import WIKI_ROOT  # noqa: E402
@@ -111,11 +113,18 @@ STOPWORDS = {
 }
 
 
-def score_page(page, keywords):
+def phrase_pairs(text):
+    # Keep SDK versions intact so 3.8 does not match every longer 3.8.x build.
+    words = re.findall(r"[^\W_]+(?:\.[0-9]+)*", text.lower())
+    return set(zip(words, words[1:]))
+
+
+def score_page(page, keywords, query_pairs, qualifiers):
     fm, body = page["fm"], page["body"]
     title = str(fm.get("title", "")).lower()
     api_text = str(fm.get("api_name", "")).lower()
     tag_text = " ".join(sorted(all_tags_of(fm))).lower()
+    dtypes = {_norm(t) for t in _as_list(fm.get("dtypes"))}
     body_l = body.lower()
     variant_text = " ".join(
         " ".join(str(v.get(k, "")) for k in
@@ -140,11 +149,24 @@ def score_page(page, keywords):
                 s += 6
             if t in variant_text:
                 s += 4
+            if t in dtypes:
+                s += 4
             s += min(body_l.count(t), 3)
             best = max(best, s)
         if kw.isdigit():
             best *= 3
-        score += best
+        score += min(best, 6) if kw in qualifiers else best
+    # Adjacent terms in a title or section locate a topic more reliably than
+    # independent mentions scattered through a long catalog.
+    if query_pairs:
+        title_pairs = phrase_pairs(title) | phrase_pairs(api_text)
+        section_pairs = set()
+        for heading in re.findall(r"^#{2,3}\s+(.+)$", body, re.MULTILINE):
+            section_pairs.update(phrase_pairs(heading))
+        score += 12 * len(query_pairs & title_pairs)
+        score += 8 * len((query_pairs - title_pairs) & section_pairs)
+    if score and page["ptype"] == "wiki-template" and "template" in keywords:
+        score += 8
     # Prefer synthesized knowledge over raw source pages when relevance is close,
     # but never let the bonus turn a non-match into a match.
     if score > 0 and page["ptype"].startswith("wiki-"):
@@ -293,6 +315,54 @@ def _contract_operator_names(contract) -> set:
         names.add(_contract_norm(alias))
     names.discard("")
     return names
+
+
+def page_routes(page):
+    fm = page["fm"]
+    library = fm.get("library")
+    if library and library != "shared":
+        return {"cuda-cpp" if library == "standalone" else library}
+    routes = {route for contract in fm.get("contracts", []) for route in contract.get("routes", [])}
+    languages = set(_as_list(fm.get("languages"))) | set(_as_list(fm.get("language")))
+    languages.update(v.get("language", "") for v in fm.get("variants", []))
+    if page["ptype"] == "wiki-api" and fm.get("id", "").startswith("api-mctlass-"):
+        return {"mctlass"}
+    for language, route in (("mctlass-cpp", "mctlass"), ("tilelang", "tilelang"), ("triton", "mctriton")):
+        if language in languages:
+            routes.add(route)
+    return routes
+
+
+def author_targets(pages, query, operator):
+    """Find the most specific registered operator phrase in a write query."""
+    phrase = "-" + "-".join(re.findall(r"[\w]+", query.lower().replace("_", "-"))) + "-"
+    candidates = []
+    aliases = load_aliases()
+    for page in pages:
+        fm = page["fm"]
+        for contract in fm.get("contracts", []):
+            for name in _contract_operator_names(contract):
+                if name == operator or (not operator and f"-{name}-" in phrase):
+                    candidates.append((len(name), fm["id"], contract))
+        if not operator:
+            for name, target in aliases.items():
+                if target == fm.get("id") and f"-{name}-" in phrase:
+                    candidates.append((len(name), target, None))
+    length = max((item[0] for item in candidates), default=0)
+    targets = {}
+    for size, pid, contract in candidates:
+        if size == length or operator:
+            targets.setdefault(pid, [])
+            if contract and contract not in targets[pid]:
+                targets[pid].append(contract)
+    return targets
+
+
+INTENT_TYPES = {
+    "write": ("wiki-kernel", "wiki-template", "wiki-technique"),
+    "reuse": ("wiki-api", "wiki-kernel", "wiki-template"),
+    "debug": ("wiki-pattern", "wiki-technique", "wiki-kernel"),
+}
 
 
 def _known_contract_fields(pages) -> set:
@@ -446,6 +516,10 @@ def format_rich(page):
 def main():
     ap = argparse.ArgumentParser(description="Query MetaX KernelWiki")
     ap.add_argument("query", nargs="*", help="Free-text keywords")
+    ap.add_argument("--intent", choices=INTENT_TYPES, help="Rank the results for the current task")
+    ap.add_argument("--route", choices=("cuda-cpp", "mctlass", "mcoplib", "mcflashinfer",
+                                        "tilelang", "mctriton"),
+                    help="Target implementation path (cuda-cpp is standalone)")
     ap.add_argument("--type", help="Page type: kernel, technique, hardware, pattern, language, migration, commit, doc, benchmark, experiment")
     ap.add_argument("--tag", help="Controlled tag filter")
     ap.add_argument("--chip", help="Chip filter: c500, c550, c600u, unknown")
@@ -495,6 +569,20 @@ def main():
                 print(note, file=sys.stderr)
 
     pages = [p for p in all_pages if page_matches(p, args)]
+    operator = _contract_norm(args.operator) if args.operator else ""
+    targets = author_targets(all_pages, " ".join(args.query), operator) if args.intent == "write" else {}
+    if args.route:
+        pages = [p for p in pages if not page_routes(p) or args.route in page_routes(p)]
+    scoped_targets = set()
+    for page in pages:
+        pid = page["fm"].get("id")
+        if pid not in targets:
+            continue
+        contracts = targets[pid]
+        if not args.route or not contracts or any(
+            not c.get("routes") or args.route in c["routes"] for c in contracts
+        ):
+            scoped_targets.add(pid)
 
     contract_filter = bool(args.operator or args.contract)
     if contract_filter:
@@ -509,15 +597,20 @@ def main():
             print("Unknown contract field(s): " + ", ".join(unknown)
                   + ". Known fields: " + ", ".join(sorted(known)), file=sys.stderr)
             sys.exit(2)
-        operator = _contract_norm(args.operator) if args.operator else ""
         matched_pages = []
         for page in pages:
             entries = match_page_contracts(page, operator, constraints)
+            if args.route:
+                by_id = {c["contract_id"]: c for c in page["fm"].get("contracts", [])}
+                entries = [e for e in entries if not by_id[e["contract_id"]].get("routes")
+                           or args.route in by_id[e["contract_id"]]["routes"]]
             if entries:
                 page["_contracts"] = entries
                 matched_pages.append(page)
         pages = matched_pages
         if not pages:
+            if args.intent == "write":
+                print("[coverage] No operator contract satisfies the requested scope.", file=sys.stderr)
             if args.as_json:
                 print("[]")
             elif not args.paths_only:
@@ -530,17 +623,42 @@ def main():
     for q in args.query:
         for tok in re.split(r"\s+", q.strip()):
             if tok:
-                keywords.append(tok)
+                keywords.append(tok.lower())
 
     if keywords:
+        tags = load_tag_data()
+        scope_terms = tags["chip_ids"] | tags["dtypes"]
+        qualifiers = {kw for kw in keywords if scope_terms.intersection(expand_terms(kw))}
+        # A chip or dtype refines a topic but should not outrank its name.
+        if not set(keywords) - qualifiers - STOPWORDS:
+            qualifiers.clear()
+        query_pairs = phrase_pairs(" ".join(keywords))
         for p in pages:
-            p["_score"] = score_page(p, keywords)
-        pages = [p for p in pages if p["_score"] > 0]
+            p["_score"] = score_page(p, keywords, query_pairs, qualifiers)
+        pages = [p for p in pages if p["_score"] > 0 or p["fm"].get("id") in scoped_targets]
         pages.sort(key=lambda x: (
             0 if any(c["status"] == "exact" for c in x.get("_contracts") or []) else 1,
+            0 if x["fm"].get("id") in scoped_targets else 1,
+            0 if x["ptype"] in INTENT_TYPES.get(args.intent, ()) else 1,
             -x["_score"], x["path"]))
     else:
-        pages.sort(key=lambda x: (-x.get("_kernel_type_exact", 0), x["path"]))
+        pages.sort(key=lambda x: (x["fm"].get("id") not in scoped_targets,
+                                  -x.get("_kernel_type_exact", 0), x["path"]))
+
+    if args.intent == "write":
+        matched_targets = [p for p in pages if p["fm"].get("id") in scoped_targets]
+        matched_operators = {c["operator"] for p in matched_targets for c in targets[p["fm"]["id"]]}
+        worked = any(p["fm"].get("library") == "standalone"
+                     and matched_operators.intersection(p["fm"].get("operators", []))
+                     and page_matches(p, args) and args.route in (None, "cuda-cpp")
+                     for p in all_pages)
+        if not targets:
+            print("[coverage] No operator contract identified for this query.", file=sys.stderr)
+        elif not matched_targets:
+            print("[coverage] Operator is indexed, but has no matching page in the requested scope.", file=sys.stderr)
+        elif not worked:
+            print("[coverage] Operator guidance found. No standalone worked tree is recorded for this contract.",
+                  file=sys.stderr)
 
     total = len(pages)
     pages = pages[:max(args.limit, 0)]

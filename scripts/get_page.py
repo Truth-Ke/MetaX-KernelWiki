@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -183,15 +184,92 @@ def print_artifact_bundle(bundle):
         print(f"_{bundle['skipped']} binary/symlink file(s) skipped._")
 
 
+def headings(body):
+    fence = None
+    for index, line in enumerate(body.splitlines()):
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if marker:
+            marks, rest = marker.groups()
+            if fence is None:
+                fence = marks
+            elif marks[0] == fence[0] and len(marks) >= len(fence) and not rest.strip():
+                fence = None
+            continue
+        if fence is None and (match := re.match(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$", line)):
+            yield index, len(match[1]), match[2]
+
+
+def read_excerpt(page, args):
+    body = page["body"]
+    fm = page["fm"]
+    outline = list(headings(body))
+    metadata = {key: fm[key] for key in ("id", "title", "type", "chips", "chip", "sdk_versions",
+                                         "confidence", "hardware_validation", "sources") if key in fm}
+    if args.section:
+        matches = [i for i, heading in enumerate(outline) if heading[2].casefold() == args.section.casefold()]
+        if len(matches) != 1:
+            raise ValueError(f"Expected one section named {args.section!r}; found {len(matches)}")
+        position = matches[0]
+        start, level, _ = outline[position]
+        end = next((offset for offset, depth, _ in outline[position + 1:] if depth <= level), None)
+        body = "\n".join(body.splitlines()[start:end])
+    elif args.summary:
+        paragraphs = re.split(r"\n\s*\n", body.strip())
+        lead = next((p for p in paragraphs if p and not p.lstrip().startswith(("#", "```", "<!--", "|"))), "")
+        body = str(fm.get("summary") or lead[:480])
+        sections = [name for _, level, name in outline if level >= 2][:14]
+        if sections:
+            body += "\n\nSections: " + " | ".join(sections)
+    if args.frontmatter_only:
+        body = ""
+    elif args.body_only:
+        metadata = {}
+
+    def render(content, truncated):
+        if args.as_json:
+            return json.dumps({"path": page["path"], "frontmatter": metadata,
+                               "body": content, "truncated": truncated}, ensure_ascii=False, default=str)
+        header = "\n".join(f"{key}: {value}" for key, value in metadata.items())
+        return "\n\n".join(part for part in (header, content) if part)
+
+    limit = args.max_chars if args.max_chars is not None else (2000 if args.summary else None)
+    text = render(body.rstrip(), False) + "\n"
+    if limit is None or len(text) <= limit:
+        return text
+    if not args.as_json:
+        marker = "\n[Truncated; use --section.]\n"
+        return text[:max(0, limit - len(marker))] + marker[:limit]
+    base = render("", True) + "\n"
+    if len(base) > limit:
+        metadata.clear()
+        base = render("", True) + "\n"
+        if len(base) > limit:
+            if limit < len('{"truncated":true}\n'):
+                raise ValueError("--max-chars too small for the JSON truncation marker")
+            return '{"truncated":true}\n'
+    low, high = 0, min(len(body), limit)
+    while low < high:
+        middle = (low + high + 1) // 2
+        if len(render(body[:middle], True)) + 1 <= limit:
+            low = middle
+        else:
+            high = middle - 1
+    return render(body[:low], True) + "\n"
+
+
 def main():
     ap = argparse.ArgumentParser(description="Fetch a MetaX KernelWiki page")
     ap.add_argument("target", help="Page id or path")
+    views = ap.add_mutually_exclusive_group()
+    views.add_argument("--summary", action="store_true", help="Read a short overview and section list")
+    views.add_argument("--section", help="Read one named Markdown section")
+    ap.add_argument("--max-chars", type=int, help="Limit the total excerpt size")
     ap.add_argument("--follow-sources", action="store_true",
                     help="Show source pages referenced by the page")
     ap.add_argument("--list-sources", action="store_true",
                     help="List the page's source IDs with resolved titles/paths, then exit")
     ap.add_argument("--include-artifacts", action="store_true",
-                    help="Print the page's artifact_dir bundle (PROVENANCE.yaml first, "
+                    help="Print the page's artifact_dir or template_path bundle (PROVENANCE.yaml first, "
                          "text files capped at 200 KiB)")
     ap.add_argument("--sources-full", action="store_true",
                     help="With --follow-sources, print full source bodies")
@@ -199,15 +277,28 @@ def main():
     ap.add_argument("--frontmatter-only", action="store_true")
     ap.add_argument("--json", action="store_true", dest="as_json")
     args = ap.parse_args()
+    excerpt = args.summary or args.section or args.max_chars is not None
+    if args.max_chars is not None and args.max_chars < 1:
+        ap.error("--max-chars must be positive")
+    if excerpt and (args.follow_sources or args.list_sources or args.include_artifacts or args.sources_full):
+        ap.error("Excerpt options read one page; use source or artifact options separately")
 
     page = find_page(args.target)
     if page is None:
         print(f"No page found with id or path: {args.target}", file=sys.stderr)
         sys.exit(1)
 
+    if excerpt:
+        try:
+            sys.stdout.write(read_excerpt(page, args))
+        except ValueError as exc:
+            ap.error(str(exc))
+        return
+
     artifact_bundle = None
     if args.include_artifacts:
-        artifact_bundle = load_artifact_bundle(page["fm"].get("artifact_dir"))
+        fm = page["fm"]
+        artifact_bundle = load_artifact_bundle(fm.get("artifact_dir") or fm.get("template_path"))
 
     if args.list_sources:
         entries = list_source_entries(page)

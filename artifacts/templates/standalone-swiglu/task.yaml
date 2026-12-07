@@ -1,0 +1,88 @@
+task:
+  name: swiglu-bf16
+  objective: 'Implement the SwiGLU elementwise gate: bf16 output from silu(gate)*up with fp32 intermediates and one bf16 rounding.'
+  run_id_convention: run_000 for the environment probe; run_001+ for candidate rounds; run_dev* for development
+target:
+  platform: metax
+  chip: C500
+  device_visibility: CUDA_VISIBLE_DEVICES=7
+  sdk_version: detect
+  compiler_version: detect
+kernel:
+  operator: swiglu
+  language: cuda_cpp
+  dtype: bf16
+  layouts:
+  - gate[T,H]
+  - up[T,H]
+  - y[T,H]
+  workloads:
+  - name: main
+    T: 8192
+    H: 4096
+  - name: guard_t1
+    T: 1
+    H: 4096
+  - name: guard_h7168
+    T: 512
+    H: 7168
+  - name: guard_h37
+    T: 33
+    H: 37
+  - name: guard_t65536
+    T: 65536
+    H: 1024
+io:
+  inputs: gate[T,H] bf16, up[T,H] bf16; row-major contiguous
+  outputs: y[T,H] bf16, row-major
+  constraints: fp32 intermediate; silu(x) = x / (1 + exp(-x)); one bf16 RNE rounding; inputs unchanged
+semantics: 'For each element: y[t,h] = bf16(silu(float(gate[t,h])) * float(up[t,h])), silu(x) = x / (1 + exp(-x)). fp32 throughout the element computation.'
+baseline:
+  class: simt-reference
+  source: src/kernel.cu, scalar simt-reference in the same runner binary
+  command: bash scripts/benchmark.sh $RUN_ID
+  notes: A weak baseline is allowed only when labeled; do not call it a tuned-library comparison.
+correctness:
+  reference: independent numpy float64 implementation; no shared helper with the device path
+  comparison: full output; abs/rel, RMSE, cosine, normalized margin, non-finite count
+  tolerance_basis: 'bf16 SwiGLU with fp32 intermediates: atol=1e-2, rtol=1e-2. Freeze before candidate timing.'
+  tolerances:
+    atol: 0.01
+    rtol: 0.01
+  negatives:
+  - 'silu replaced by sigmoid (missing the x factor): must exceed the tolerance'
+  - 'gate*up (silu omitted): must exceed the tolerance'
+  - 'gate and up swapped: must exceed the tolerance'
+  invariants:
+  - inputs unchanged after the call
+  - repeat calls bit-equal on the main workload
+benchmark:
+  method: device-side events; warm-up with the measured workload; record the XCORE clock before/after each workload; ABBA windows; A/A noise; one burst per workload shared by both arms
+  unit: ms
+  windows: '>= 6 ABBA groups; each window >= 200 us, and >= 2 ms for launch-bound workloads that must hold a 3% gate'
+  aa_noise: per-workload threshold declared in docs/plan.md before the baseline and identical across runs; a measured A/A above it invalidates the run, never widens the gate
+  comparison: same source/build/binary/environment/workload and one XCORE clock state; baseline and candidate kernels in one binary, timed in one process; cross-run candidates require an in-process incumbent duel
+kda_path: /mnt2/kezengxiang/inference/kerenl/kda
+commands:
+  build: python3 "$KDA/scripts/kda.py" run --platform metax --stage build --log-dir runs/$RUN_ID/build --timeout 1800 --expect-json runs/$RUN_ID/build/manifest.json --artifact runs/$RUN_ID/build/source.sha256 --artifact runs/$RUN_ID/build/binary.sha256 --artifact runs/$RUN_ID/build/runner -- bash scripts/build.sh $RUN_ID
+  validate: python3 "$KDA/scripts/kda.py" run --platform metax --stage validate --log-dir runs/$RUN_ID/validate --timeout 1800 --expect-json runs/$RUN_ID/correctness.json -- bash scripts/validate.sh $RUN_ID
+  benchmark: python3 "$KDA/scripts/kda.py" run --platform metax --stage benchmark --log-dir runs/$RUN_ID/benchmark_log --timeout 1800 --expect-json runs/$RUN_ID/benchmark.json --check-benchmark -- bash scripts/benchmark.sh $RUN_ID
+  diagnose: bash scripts/diagnose.sh
+evidence:
+  environment: runs/run_000/environment.json
+  candidate: runs/$RUN_ID/candidate.txt
+  build_hashes: runs/$RUN_ID/build/{source.sha256,binary.sha256,manifest.json,runner}
+  stage_logs: runs/$RUN_ID/{build,validate,benchmark_log}/
+  correctness: runs/$RUN_ID/correctness.json
+  benchmark: runs/$RUN_ID/benchmark.json
+  candidates: candidates.jsonl
+  benchmark_csv: benchmark.csv
+acceptance:
+  correctness: required
+  benchmark: required
+  performance_target: main speedup above the declared A/A threshold (3% unless the plan freezes another number); every guard no regression beyond its declared threshold
+  regression_policy: reject a candidate whose guard median regresses beyond its declared threshold
+stop_conditions:
+  time_budget_min: 90
+  blocker_min: 15
+  on_blocker: record in STATUS.md, keep the best evidence, stop; do not fabricate

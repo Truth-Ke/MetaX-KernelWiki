@@ -1,0 +1,99 @@
+task:
+  name: attention-decode-bf16
+  objective: Implement single-query (decode) grouped-query attention over a bf16 KV cache with fp32 softmax and one bf16 output rounding.
+  run_id_convention: run_000 for the environment probe; run_001+ for candidate rounds; run_dev* for development
+target:
+  platform: metax
+  chip: C500
+  device_visibility: CUDA_VISIBLE_DEVICES=4
+  sdk_version: detect
+  compiler_version: detect
+kernel:
+  operator: attention_decode_gqa
+  language: cuda_cpp
+  dtype: bf16
+  layouts:
+  - q[Hq,D]
+  - k[S,Hkv,D]
+  - v[S,Hkv,D]
+  - out[Hq,D]
+  workloads:
+  - name: main
+    S: 4096
+    Hq: 32
+    Hkv: 8
+    D: 128
+  - name: guard_s1
+    S: 1
+    Hq: 32
+    Hkv: 8
+    D: 128
+  - name: guard_s37
+    S: 37
+    Hq: 32
+    Hkv: 8
+    D: 128
+  - name: guard_d64
+    S: 1024
+    Hq: 16
+    Hkv: 4
+    D: 64
+  - name: guard_s16384
+    S: 16384
+    Hq: 32
+    Hkv: 8
+    D: 128
+io:
+  inputs: q[Hq,D] bf16, k[S,Hkv,D] bf16, v[S,Hkv,D] bf16; row-major contiguous; Hq is a multiple of Hkv
+  outputs: out[Hq,D] bf16, row-major
+  constraints: scale = 1/sqrt(D); query head hq uses KV head hq // (Hq/Hkv); fp32 scores, max subtraction, exp and sum; one bf16 RNE rounding; inputs unchanged
+semantics: "For each query head hq:\n  hkv = hq // (Hq/Hkv)\n  score[s] = dot(float(q[hq,:]), float(k[s,hkv,:])) * (1/sqrt(D))\n  m = max_s score[s]; p[s] = exp(score[s] - m); denom = sum_s p[s]\n  out[hq,d] = bf16(sum_s (p[s]/denom) * float(v[s,hkv,d]))\nfp32 accumulation; no causal mask (the whole cache is valid)."
+baseline:
+  class: simt-reference
+  source: src/kernel.cu, scalar simt-reference in the same runner binary
+  command: bash scripts/benchmark.sh $RUN_ID
+  notes: A weak baseline is allowed only when labeled; do not call it a tuned-library comparison.
+correctness:
+  reference: independent numpy float64 implementation; no shared helper with the device path
+  comparison: full output; abs/rel, RMSE, cosine, normalized margin, non-finite count
+  tolerance_basis: 'bf16 attention with fp32 softmax and accumulation: atol=1e-2, rtol=1e-2. Freeze before candidate timing.'
+  tolerances:
+    atol: 0.01
+    rtol: 0.01
+  negatives:
+  - 'scale omitted (scores multiplied by sqrt(D)): must exceed the tolerance'
+  - 'GQA mapping uses hq % Hkv instead of hq // (Hq/Hkv): must exceed the tolerance'
+  - 'V not accumulated (uniform attention or zero output): must exceed the tolerance'
+  invariants:
+  - inputs unchanged after the call
+  - repeat calls bit-equal on the main workload
+benchmark:
+  method: device-side events; warm-up with the measured workload; record the XCORE clock before/after each workload; ABBA windows; A/A noise; one burst per workload shared by both arms
+  unit: ms
+  windows: '>= 6 ABBA groups; each window >= 200 us, and >= 2 ms for launch-bound workloads that must hold a 3% gate'
+  aa_noise: per-workload threshold declared in docs/plan.md before the baseline and identical across runs; a measured A/A above it invalidates the run, never widens the gate
+  comparison: same source/build/binary/environment/workload and one XCORE clock state; baseline and candidate kernels in one binary, timed in one process; cross-run candidates require an in-process incumbent duel
+kda_path: /mnt2/kezengxiang/inference/kerenl/kda
+commands:
+  build: python3 "$KDA/scripts/kda.py" run --platform metax --stage build --log-dir runs/$RUN_ID/build --timeout 1800 --expect-json runs/$RUN_ID/build/manifest.json --artifact runs/$RUN_ID/build/source.sha256 --artifact runs/$RUN_ID/build/binary.sha256 --artifact runs/$RUN_ID/build/runner -- bash scripts/build.sh $RUN_ID
+  validate: python3 "$KDA/scripts/kda.py" run --platform metax --stage validate --log-dir runs/$RUN_ID/validate --timeout 1800 --expect-json runs/$RUN_ID/correctness.json -- bash scripts/validate.sh $RUN_ID
+  benchmark: python3 "$KDA/scripts/kda.py" run --platform metax --stage benchmark --log-dir runs/$RUN_ID/benchmark_log --timeout 1800 --expect-json runs/$RUN_ID/benchmark.json --check-benchmark -- bash scripts/benchmark.sh $RUN_ID
+  diagnose: bash scripts/diagnose.sh
+evidence:
+  environment: runs/run_000/environment.json
+  candidate: runs/$RUN_ID/candidate.txt
+  build_hashes: runs/$RUN_ID/build/{source.sha256,binary.sha256,manifest.json,runner}
+  stage_logs: runs/$RUN_ID/{build,validate,benchmark_log}/
+  correctness: runs/$RUN_ID/correctness.json
+  benchmark: runs/$RUN_ID/benchmark.json
+  candidates: candidates.jsonl
+  benchmark_csv: benchmark.csv
+acceptance:
+  correctness: required
+  benchmark: required
+  performance_target: main speedup above the declared A/A threshold (3% unless the plan freezes another number); every guard no regression beyond its declared threshold
+  regression_policy: reject a candidate whose guard median regresses beyond its declared threshold
+stop_conditions:
+  time_budget_min: 90
+  blocker_min: 15
+  on_blocker: record in STATUS.md, keep the best evidence, stop; do not fabricate

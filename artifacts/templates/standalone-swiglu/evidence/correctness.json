@@ -1,0 +1,166 @@
+{
+  "run_id": "run_003",
+  "candidate_id": "candidate_003",
+  "candidate_variant": "vec8_fast",
+  "tolerance_basis": "bf16 SwiGLU with fp32 intermediates: atol=1e-2, rtol=1e-2. Freeze before candidate timing.",
+  "source_sha256": "04becd3eaa8d598dbd3c520a50c696f4c9a7eb4bf62bb477ace1eef71a8df0b3",
+  "binary_sha256": "96aaa6a361c42c8288ce808b7a01a1b08d410263708164fe063b767bffffb12a",
+  "pass": true,
+  "workloads": [
+    {
+      "name": "main",
+      "pass": true,
+      "max_abs": 0.031248279613002694,
+      "max_rel": 0.003891030869878289,
+      "rmse": 0.0009902429755242518,
+      "cosine": 0.9999986227565427,
+      "normalized_margin": 0.34343639533385645,
+      "non_finite": 0,
+      "elements": 33554432
+    },
+    {
+      "name": "guard_t1",
+      "pass": true,
+      "max_abs": 0.012313744217758327,
+      "max_rel": 0.003821263912661533,
+      "rmse": 0.000988828286320579,
+      "cosine": 0.9999986711957216,
+      "normalized_margin": 0.24473016413103615,
+      "non_finite": 0,
+      "elements": 4096
+    },
+    {
+      "name": "guard_h7168",
+      "pass": true,
+      "max_abs": 0.030873812441493342,
+      "max_rel": 0.0038889879157478465,
+      "rmse": 0.0009897431965457562,
+      "cosine": 0.9999986230109451,
+      "normalized_margin": 0.3098988785307111,
+      "non_finite": 0,
+      "elements": 3670016
+    },
+    {
+      "name": "guard_h37",
+      "pass": true,
+      "max_abs": 0.015054201365144237,
+      "max_rel": 0.003798226928414038,
+      "rmse": 0.001095294130439903,
+      "cosine": 0.9999981316156314,
+      "normalized_margin": 0.26691589881353356,
+      "non_finite": 0,
+      "elements": 1221
+    },
+    {
+      "name": "guard_t65536",
+      "pass": true,
+      "max_abs": 0.0312226492971881,
+      "max_rel": 0.003891030869878289,
+      "rmse": 0.0009892452666180873,
+      "cosine": 0.9999986244423809,
+      "normalized_margin": 0.34010294512718064,
+      "non_finite": 0,
+      "elements": 67108864
+    }
+  ],
+  "baseline_workloads": [
+    {
+      "name": "main",
+      "pass": true,
+      "max_abs": 0.031248279613002694,
+      "max_rel": 0.003891030869878289,
+      "rmse": 0.0009902429745597728,
+      "cosine": 0.9999986227564637,
+      "normalized_margin": 0.34343639533385645,
+      "non_finite": 0,
+      "elements": 33554432
+    },
+    {
+      "name": "guard_t1",
+      "pass": true,
+      "max_abs": 0.012313744217758327,
+      "max_rel": 0.003821263912661533,
+      "rmse": 0.000988828286320579,
+      "cosine": 0.9999986711957216,
+      "normalized_margin": 0.24473016413103615,
+      "non_finite": 0,
+      "elements": 4096
+    },
+    {
+      "name": "guard_h7168",
+      "pass": true,
+      "max_abs": 0.030873812441493342,
+      "max_rel": 0.0038889879157478465,
+      "rmse": 0.0009897431956851755,
+      "cosine": 0.9999986230108212,
+      "normalized_margin": 0.3098988785307111,
+      "non_finite": 0,
+      "elements": 3670016
+    },
+    {
+      "name": "guard_h37",
+      "pass": true,
+      "max_abs": 0.015054201365144237,
+      "max_rel": 0.003798226928414038,
+      "rmse": 0.001095294130439903,
+      "cosine": 0.9999981316156314,
+      "normalized_margin": 0.26691589881353356,
+      "non_finite": 0,
+      "elements": 1221
+    },
+    {
+      "name": "guard_t65536",
+      "pass": true,
+      "max_abs": 0.0312226492971881,
+      "max_rel": 0.003891030869878289,
+      "rmse": 0.0009892452657185788,
+      "cosine": 0.9999986244423107,
+      "normalized_margin": 0.34010294512718064,
+      "non_finite": 0,
+      "elements": 67108864
+    }
+  ],
+  "negatives": [
+    {
+      "name": "neg_sigmoid",
+      "rejected": true,
+      "evidence": "normalized_margin=398.806 max_abs=11.0341 non_finite=0"
+    },
+    {
+      "name": "neg_mul",
+      "rejected": true,
+      "evidence": "normalized_margin=1278.502 max_abs=16.6942 non_finite=0"
+    },
+    {
+      "name": "neg_swap",
+      "rejected": true,
+      "evidence": "normalized_margin=1259.356 max_abs=16.4442 non_finite=0"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "inputs_unchanged",
+      "pass": true
+    },
+    {
+      "name": "repeat_calls_bit_equal",
+      "pass": true
+    }
+  ],
+  "device": {
+    "visibility": "CUDA_VISIBLE_DEVICES=7",
+    "pci_bus_id": "0000:3c:00.0",
+    "runtime": {
+      "name": "MetaX C500",
+      "compute_capability": "8.0",
+      "multi_processor_count": 104,
+      "shared_mem_per_block": 65536,
+      "runtime_pci_bus_id": "0x3c"
+    }
+  },
+  "tolerances": {
+    "atol": 0.01,
+    "rtol": 0.01
+  },
+  "reference": "independent numpy float64 silu(gate)*up over the same uint16 bf16 payloads; bf16 RNE only in input generation"
+}

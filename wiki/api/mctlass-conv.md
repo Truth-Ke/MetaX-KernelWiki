@@ -32,6 +32,7 @@ constraints:
 related: [api-mctlass-layout, api-mctlass-epilogue, api-mctlass-multistage, api-mctlass-threadblock-mma, lang-mctlass]
 sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme]
 version_sensitive: vs-mctlass-2.20.2-xcore1
+summary: mcTlass convolution uses implicit GEMM with layout, iterator and architecture constraints. Use this API page for library integration. For standalone FP32 NCHW 3×3 direct convolution, read kernel-stencil-conv.
 ---
 
 # mcTlass convolution (Conv2d / Conv3d implicit GEMM)

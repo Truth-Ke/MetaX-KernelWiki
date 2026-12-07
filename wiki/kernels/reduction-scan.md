@@ -27,8 +27,19 @@ sources:
   - exp-c500-tileops-scan-segments
 version_sensitive: vs-tilelang-0.1.9-maca
 contracts:
+  - contract_id: cumprod-row-fp32
+    operator: cumprod
+    operator_aliases: [cumulative product, cumulative-product]
+    routes: [cuda-cpp]
+    semantics: Inclusive forward row-wise prefix product in FP32.
+    match: {dtype: fp32, layout: row-major, segments: single, inclusive: true}
+    fields:
+      reference: 'y[t,h] is the product of x[t,0:h+1]. Round-10 inputs range from 0.995 to 1.005.'
+    pending: [row_width, multiplication_order]
+    boundary: Standalone task contract. Existing TileOPs measurements apply to different implementations.
   - contract_id: scan-single-segment
     operator: segmented-scan
+    routes: [tilelang]
     operator_aliases: [cumsum, cumprod, cumulative-scan, scan]
     semantics: "inclusive cumsum/cumprod along dim=-1 with torch semantics; rows are independent"
     variants: [scan-tileops-segmented-c500, scan-tileops-pre-segment]
@@ -45,6 +56,7 @@ contracts:
     evidence: [exp-c500-tileops-scan-segments, commit-tileops-metax-73995db72b31]
   - contract_id: scan-multi-segment
     operator: segmented-scan
+    routes: [tilelang]
     operator_aliases: [cumsum, cumprod, cumulative-scan, scan]
     semantics: "inclusive cumsum/cumprod over a row split into seeded segments; segment carries combine into the next segment"
     variants: [scan-tileops-segmented-c500, scan-tileops-pre-segment]

@@ -546,7 +546,7 @@ wiki-template:
     id_prefix: template-
     # `shared`/`mixed` are sentinels for the cross-library kernel-archetype
     # card page; a library template uses its own library and language.
-    library: [mcoplib, mctlass, mcflashinfer, shared]
+    library: [mcoplib, mctlass, mcflashinfer, shared, standalone]
     language: [cuda-cpp, mctlass-cpp, python, mixed]
 
 ## Refresh cutoff record.

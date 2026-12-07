@@ -70,8 +70,8 @@ build.sh                          cucc + c++ build
 
 ```bash
 bash build.sh
-CUDA_VISIBLE_DEVICES=4 python3 -m pytest tests/test_fused_moe_gate.py -q
-CUDA_VISIBLE_DEVICES=4 python3 bench/bench_fused_moe_gate.py --json bench/bench_result.json
+python3 -m pytest tests/test_fused_moe_gate.py -q
+python3 bench/bench_fused_moe_gate.py --json bench/bench_result.json
 ```
 
 The build uses `cucc -x maca` and the torch headers; it does not build the

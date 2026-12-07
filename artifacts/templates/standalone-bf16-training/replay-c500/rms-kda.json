@@ -1,0 +1,6 @@
+{
+  "benchmark": "artifacts/templates/standalone-bf16-training/replay-c500/rms-benchmark.json",
+  "passed": true,
+  "window_floor_ms": 2.0,
+  "problems": []
+}

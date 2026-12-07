@@ -1,0 +1,143 @@
+{
+  "run_id": "run_002",
+  "candidate_id": "candidate_001",
+  "candidate_variant": "grouped_splitkv",
+  "tolerance_basis": "bf16 attention with fp32 softmax and accumulation: atol=1e-2, rtol=1e-2. Frozen before candidate timing.",
+  "tolerances": {
+    "atol": 0.01,
+    "rtol": 0.01
+  },
+  "source_sha256": "206a02f901089e226a2b8a1fb283085151473e9df959a745c3bdd576d14c89d2",
+  "binary_sha256": "088c940605e523513d9c7d1a4327e0de9dc6798cd09f062a631f9e34dd05a38f",
+  "pass": true,
+  "workloads": [
+    {
+      "max_abs": 2.384185791015625e-07,
+      "max_rel": 0.006097560975609756,
+      "rmse": 3.725290298461914e-09,
+      "cosine": 0.9999999999999233,
+      "normalized_margin": 2.3840925714536383e-05,
+      "non_finite": 0,
+      "pass": true,
+      "name": "main",
+      "S": 4096,
+      "Hq": 32,
+      "Hkv": 8,
+      "D": 128
+    },
+    {
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "rmse": 0.0,
+      "cosine": 1.0000000000000002,
+      "normalized_margin": 0.0,
+      "non_finite": 0,
+      "pass": true,
+      "name": "guard_s1",
+      "S": 1,
+      "Hq": 32,
+      "Hkv": 8,
+      "D": 128
+    },
+    {
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "rmse": 0.0,
+      "cosine": 1.0000000000000002,
+      "normalized_margin": 0.0,
+      "non_finite": 0,
+      "pass": true,
+      "name": "guard_s37",
+      "S": 37,
+      "Hq": 32,
+      "Hkv": 8,
+      "D": 128
+    },
+    {
+      "max_abs": 0.0,
+      "max_rel": 0.0,
+      "rmse": 0.0,
+      "cosine": 1.0000000000000002,
+      "normalized_margin": 0.0,
+      "non_finite": 0,
+      "pass": true,
+      "name": "guard_d64",
+      "S": 1024,
+      "Hq": 16,
+      "Hkv": 4,
+      "D": 64
+    },
+    {
+      "max_abs": 7.62939453125e-06,
+      "max_rel": 0.005813953488372093,
+      "rmse": 1.192383898293914e-07,
+      "cosine": 0.9999999996956368,
+      "normalized_margin": 0.0007619395934290329,
+      "non_finite": 0,
+      "pass": true,
+      "name": "guard_s16384",
+      "S": 16384,
+      "Hq": 32,
+      "Hkv": 8,
+      "D": 128
+    }
+  ],
+  "baseline_workloads": [
+    {
+      "max_abs": 6.103515625e-05,
+      "max_rel": 0.006172839506172839,
+      "rmse": 1.0663509270446071e-06,
+      "cosine": 0.9999999937263804,
+      "normalized_margin": 0.0060437567992263986,
+      "non_finite": 0,
+      "pass": true,
+      "name": "main"
+    }
+  ],
+  "negatives": [
+    {
+      "name": "neg_scale",
+      "rejected": true,
+      "evidence": "margin=88.0001 max_abs=0.883789 non_finite=0"
+    },
+    {
+      "name": "neg_gqa",
+      "rejected": true,
+      "evidence": "margin=4.6687 max_abs=0.047729 non_finite=0"
+    },
+    {
+      "name": "neg_vzero",
+      "rejected": true,
+      "evidence": "margin=3.1907 max_abs=0.032959 non_finite=0"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "inputs_unchanged",
+      "pass": true
+    },
+    {
+      "name": "repeat_calls_bit_equal",
+      "pass": true
+    }
+  ],
+  "kernel": {
+    "variant": "grouped_splitkv",
+    "candidate_path": null,
+    "n_splits": {
+      "main": 64,
+      "guard_s1": 1,
+      "guard_s37": 1,
+      "guard_d64": 32,
+      "guard_s16384": 64
+    }
+  },
+  "device": {
+    "visibility": "CUDA_VISIBLE_DEVICES=4",
+    "pci_bus_id": "0000:32:00.0",
+    "uuid": "GPU-8bcb839d-6098-69f7-8545-dd8fa06833e1",
+    "runtime_pci_bus_id": "0000:32:00.0"
+  },
+  "reference": "numpy float64, independent implementation; raw uint16 bf16 payload convention",
+  "duration_s": 3.18
+}

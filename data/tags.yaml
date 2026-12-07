@@ -104,6 +104,7 @@ tags:
     - swiglu
     - gelu
     - transpose
+    - convolution
     - copy
     - cache
     - kv-cache

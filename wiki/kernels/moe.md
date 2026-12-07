@@ -61,7 +61,7 @@ variants:
       test_sources:
         - unit_test/test_fused_moe_gate_deepseek.py
       tolerance: "sorted routing weights allclose(rtol=1e-3, atol=1e-3); sorted expert ids torch.equal"
-      notes: "q_len 16, E 256/320/384/448, bf16/fp16/fp32; tests read, not run."
+      notes: "q_len 16, E 256/320/384/448, bf16/fp16/fp32; upstream tests read. See template-mcoplib-moe-gate for scoped standalone validation."
     performance:
       status: unmeasured
       claims: []
@@ -345,8 +345,12 @@ test allocates float32.
   `kernel/fused_moe_gate_deepseek.cuh`): one block per token,
   `block = NUM_EXPERTS`, template parameters
   `NUM_SHARED_EXPERTS/NUM_EXPERTS/NUM_EXPERT_GROUP/TOPK/MOE_TYPE`.
-  `fused_moe_gate_opt` (`op/moe_fused_gate_opt.cu`) is a second optimized gate
-  with `fused_deepseek_topk` / `fused_topk` kernels.
+  The [standalone MoE gate template](../templates/operator-template-mcoplib-moe-gate.md)
+  has its own C500 correctness and timing record. The upstream variant
+  status describes the upstream test and benchmark suite.
+  `fused_moe_gate_opt` (`op/moe_fused_gate_opt.cu`) exposes
+  `fused_deepseek_topk` / `fused_topk`. Check its scale convention before
+  comparing it with the DeepSeek gate. The symbol name gives no timing result.
 - **mcoplib top-k** (`op/moe_softmax_topk.cu` + `kernel/moe_softmax_topk.cuh`):
   a 2,667-line header with `fusedSoftmaxTopk`, `fusedSoftmaxTopk8Bitonic`,
   `fusedSoftmaxTopk16`, `topkGatingSoftmax`, and `moeTopK`. The vLLM peer

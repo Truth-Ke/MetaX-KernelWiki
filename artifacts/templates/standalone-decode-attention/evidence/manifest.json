@@ -1,0 +1,16 @@
+{
+  "run_id": "run_002",
+  "candidate_id": "candidate_001",
+  "candidate_variant": "grouped_splitkv",
+  "source_sha256": "206a02f901089e226a2b8a1fb283085151473e9df959a745c3bdd576d14c89d2",
+  "binary_sha256": "088c940605e523513d9c7d1a4327e0de9dc6798cd09f062a631f9e34dd05a38f",
+  "build_command": "/opt/maca/tools/cu-bridge/bin/cucc src/kernel.cu -o runs/run_002/build/runner --maca-path=/opt/maca -lmcruntime -O3 -std=c++17",
+  "compiler": "1.0.0",
+  "sdk_version": "3.8.2.6",
+  "chip": "C500",
+  "device": {
+    "visibility": "CUDA_VISIBLE_DEVICES=4",
+    "pci_bus_id": "0000:32:00.0",
+    "uuid": "GPU-8bcb839d-6098-69f7-8545-dd8fa06833e1"
+  }
+}

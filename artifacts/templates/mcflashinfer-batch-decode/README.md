@@ -101,10 +101,10 @@ recreates it.
 cd artifacts/templates/mcflashinfer-batch-decode
 ./build.sh
 
-CUDA_VISIBLE_DEVICES=6 python3 tests/test_batch_decode.py
-CUDA_VISIBLE_DEVICES=6 python3 tests/test_batch_decode.py --gpu-fault   # optional, ~45 s
+python3 tests/test_batch_decode.py
+python3 tests/test_batch_decode.py --gpu-fault   # optional, ~45 s
 
-CUDA_VISIBLE_DEVICES=6 python3 bench/bench_batch_decode.py --json /tmp/final_bench.json
+python3 bench/bench_batch_decode.py --json /tmp/final_bench.json
 ```
 
 `build.sh` copies the cached `build.ninja` compile flags: `cucc` from

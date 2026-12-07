@@ -1,0 +1,14 @@
+{
+  "run_id": "run_001",
+  "candidate_id": "candidate_001",
+  "candidate_variant": "tiled_smem",
+  "source_sha256": "d98492b09aaed283f290c86c387129bd8c60f1ad57048903ba7b5d2eab2321fc",
+  "binary_sha256": "b44f2a1bf3d2df370659d09895ea46aa42a7c3367cdb65a5061de5ff52279bef",
+  "build_command": "/opt/maca/tools/cu-bridge/bin/cucc src/kernel.cu -o runs/run_001/build/runner --maca-path=/opt/maca -lmcruntime",
+  "compiler": "1.0.0",
+  "sdk_version": "3.8.2.6",
+  "device": {
+    "visibility": "CUDA_VISIBLE_DEVICES=6",
+    "pci_bus_id": "0000:3b:00.0"
+  }
+}

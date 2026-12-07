@@ -1,0 +1,11 @@
+operators:
+  - conv2d
+  - scatter-add
+  - transpose
+  - rmsnorm-backward
+  - masked-softmax
+  - segmented-scan
+  - cumprod
+  - gemm
+  - swiglu
+  - decode-attention

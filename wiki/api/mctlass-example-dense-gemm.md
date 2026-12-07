@@ -29,6 +29,9 @@ version_sensitive: vs-mctlass-2.20.2-xcore1
 
 # mcTlass dense GEMM example (C500, FP16/BF16)
 
+For a runnable build, correctness and benchmark harness, open the
+[mcTlass dense GEMM template](../templates/operator-template-mctlass-dense-gemm.md).
+
 > **Verdict.** A dense FP16/BF16 GEMM on C500 works through
 > `mctlass::gemm::device::MacaGemmGrouped` with `problem_count = 1`. The kernel
 > that actually executes is `MacaGroupMmaMultistage<128x128x128, 64x64x128,

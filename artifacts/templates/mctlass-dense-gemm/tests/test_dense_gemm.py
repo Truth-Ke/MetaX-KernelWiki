@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Correctness tests for the mcTlass dense GEMM template.
 
-Runs the built binary on C500 physical GPU 5 (CUDA_VISIBLE_DEVICES=5, which
-renumbers it to logical 0). Requires ``build.sh`` to have produced
-``build/dense_gemm``.
+Runs on logical device 0 within the caller's visible devices. Requires
+``build.sh`` to have produced ``build/dense_gemm``.
 
 Plain Python: no pytest dependency. Exit 0 means every case passed.
 """
 
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -33,13 +31,10 @@ NEGATIVE_SHAPES = [
 
 
 def run_case(dtype, m, n, k):
-    env = dict(os.environ)
-    env["CUDA_VISIBLE_DEVICES"] = "5"
     return subprocess.run(
         [str(BINARY), dtype, str(m), str(n), str(k)],
         capture_output=True,
         text=True,
-        env=env,
     )
 
 

@@ -31,10 +31,12 @@ Pages whose recorded SDK range includes this version. `sdk_versions` means obser
 - [`api-mctlass-threadblock-mma`](../wiki/api/mctlass-threadblock-mma.md) — mcTlass threadblock MMA mainloop
 - [`api-mctlass-warp-mma`](../wiki/api/mctlass-warp-mma.md) — mcTlass warp MMA
 - [`api-mctlass-warp-policy-catalog`](../wiki/api/mctlass-warp-policy-catalog.md) — mcTlass warp MMA policy and conversion catalog
+- [`exp-c500-dense-bf16-tflops`](../sources/experiments/exp-c500-dense-bf16-tflops.md) — C500 observed dense BF16 and FP16 GEMM throughput
 - [`exp-c500-device-query`](../sources/experiments/exp-c500-device-query.md) — C500 runtime device query (2026-11-30)
 - [`exp-c500-device-selection`](../sources/experiments/exp-c500-device-selection.md) — C500 mc runtime device selection and logical renumbering (2026-12-04)
 - [`exp-c500-gpubenchmark-matmul`](../sources/experiments/exp-c500-gpubenchmark-matmul.md) — C500 gpuBenchmark FP32 matmul measurement
 - [`exp-c500-gpubenchmark-memory`](../sources/experiments/exp-c500-gpubenchmark-memory.md) — C500 gpuBenchmark memory measurements
+- [`exp-c500-mcoplib-mla-offset`](../sources/experiments/exp-c500-mcoplib-mla-offset.md) — C500 fused MLA absorb 32-bit address overflow
 - [`exp-c500-mcoplib-rms-norm`](../sources/experiments/exp-c500-mcoplib-rms-norm.md) — C500 mcoplib RMSNorm correctness and bandwidth lab (installed wheel)
 - [`exp-c500-mctlass-base-gemm-mismatch`](../sources/experiments/exp-c500-mctlass-base-gemm-mismatch.md) — C500 mcTlass Base device::Gemm negative lab
 - [`exp-c500-mctriton-vector-add-matmul`](../sources/experiments/exp-c500-mctriton-vector-add-matmul.md) — C500 mcTriton vector add and FP16 matmul

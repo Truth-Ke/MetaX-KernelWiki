@@ -489,6 +489,16 @@ def test_get_page_include_artifacts_json():
     assert by_path["test_rms_norm_installed.py"]["role"] == "derived-source"
 
 
+def test_get_page_include_artifacts_uses_legacy_template_path():
+    p = run(str(SCRIPTS / "get_page.py"), "template-mctlass-dense-gemm",
+            "--include-artifacts", "--json")
+    assert p.returncode == 0, p.stderr
+    data = json.loads(p.stdout)
+    assert data["artifact_dir"] == "artifacts/templates/mctlass-dense-gemm"
+    assert data["artifact_provenance"] is True
+    assert {"PROVENANCE.yaml", "build.sh"} <= {entry["path"] for entry in data["artifacts"]}
+
+
 def test_get_page_artifacts_with_frontmatter_only():
     p = run(str(SCRIPTS / "get_page.py"), "exp-c500-mcoplib-rms-norm",
             "--frontmatter-only", "--include-artifacts")

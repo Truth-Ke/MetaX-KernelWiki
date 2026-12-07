@@ -21,6 +21,16 @@ evidence_basis: >-
 
 # MACA matrix compute: MMA units, shapes and operand layouts
 
+
+## C500 dense GEMM throughput
+
+On a single C500 at 1125 MHz, the largest observed torch results were
+225.45 TFLOPS for BF16 and 225.84 TFLOPS for FP16 at 8192³. The tested
+64×64×64 TileLang implementation reached 37.53 BF16 and 37.34 FP16 TFLOPS
+at 4096³. These are path- and protocol-specific measurements. See the
+[full sweep](../../sources/experiments/exp-c500-dense-bf16-tflops.md) for
+sizes, sampled correctness, clock readings and timing drift.
+
 ## Overview
 
 C500 executes matrix multiply-accumulate instructions in the MMA unit inside each AP.

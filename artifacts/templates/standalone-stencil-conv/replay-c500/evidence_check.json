@@ -1,0 +1,9 @@
+{
+  "benchmark": {
+    "/tmp/kernelwiki-claude.7656ZP/template-work/standalone-stencil-conv/runs/run_001/benchmark.json": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "window_floor_ms": 0.2
+}

@@ -1,0 +1,718 @@
+{
+  "command": [
+    "artifacts/experiments/c500-dense-gemm/measure.py",
+    "--output",
+    "/tmp/kernelwiki-claude.7656ZP/dense-gemm.json"
+  ],
+  "torch": "2.10.0+metax3.8.2.2",
+  "device": "MetaX C500",
+  "visibility": {
+    "CUDA_VISIBLE_DEVICES": "7",
+    "MACA_VISIBLE_DEVICES": "7"
+  },
+  "source_sha256": {
+    "measure.py": "b70c569251871ae318866cfdbfe03e6ed2404e1d54830beca6e472d1df37107d",
+    "tilelang_gemm.py": "8df05bd0948258b45e892b7bce214de43f88923f629a785544d5e8c2f8dba92c"
+  },
+  "driver": {
+    "command": [
+      "mx-smi",
+      "--show-version"
+    ],
+    "returncode": 0,
+    "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:14:47 2026\n\nAttached GPUs                                     : 8\nGPU#0  MXC500  0000:08:00.0\n    Version\n        MACA                                      : 3.8.2.6 \n        BIOS                                      : 1.25.1.0 \n        KMD                                       : 2.15.9 \n        SMP0                                      : 1.25.1.0 \n        SMP1                                      : 1.25.1.0 \n        CCX0                                      : 1.25.0.0 \n        CCX1                                      : 1.25.0.0 \n        CCX2                                      : 1.25.0.0 \n        VR0                                       : 0.13.0.5 \n        VR1                                       : 0.13.0.5 \n        MCU                                       : 1.2.6.0 \n\nGPU#1  MXC500  0000:09:00.0\n    Version\n        MACA                                      : 3.8.2.6 \n        BIOS                                      : 1.25.1.0 \n        KMD                                       : 2.15.9 \n        SMP0                                      : 1.25.1.0 \n        SMP1                                      : 1.25.1.0 \n        CCX0                                      : 1.25.0.0 \n        CCX1                                      : 1.25.0.0 \n        CCX2                                      : 1.25.0.0 \n        VR0                                       : 0.13.0.5 \n        VR1                                       : 0.13.0.5 \n        MCU                                       : 1.2.6.0 \n\nGPU#2  MXC500  0000:0e:00.0\n    Version\n        MACA                                      : 3.8.2.6 \n        BIOS                                      : 1.25.1.0 \n        KMD                                       : 2.15.9 \n        SMP0                                      : 1.25.1.0 \n        SMP1                                      : 1.25.1.0 \n        CCX0                                      : 1.25.0.0 \n        CCX1                                      : 1.25.0.0 \n        CCX2                                      : 1.25.0.0 \n        VR0                                       : 0.13.0.5 \n        VR1                                       : 0.13.0.5 \n        MCU                                       : 1.2.6.0 \n\nGPU#3  MXC500  0000:11:00.0\n    Version\n        MACA                                      : 3.8.2.6 \n        BIOS                                      : 1.25.1.0 \n        KMD                                       : 2.15.9 \n        SMP0                                      : 1.25.1.0 \n        SMP1                                      : 1.25.1.0 \n        CCX0                                      : 1.25.0.0 \n        CCX1                                      : 1.25.0.0 \n        CCX2                                      : 1.25.0.0 \n        VR0                                       : 0.13.0.5 \n        VR1                                       : 0.13.0.5 \n        MCU                                       : 1.2.6.0 \n\nGPU#4  MXC500  0000:32:00.0\n    Version\n        MACA                                      : 3.8.2.6 \n        BIOS                                      : 1.25.1.0 \n        KMD                                       : 2.15.9 \n        SMP0                                      : 1.25.1.0 \n        SMP1                                      : 1.25.1.0 \n        CCX0                                      : 1.25.0.0 \n        CCX1                                      : 1.25.0.0 \n        CCX2                                      : 1.25.0.0 \n        VR0                                       : 0.13.0.5 \n        VR1                                       : 0.13.0.5 \n        MCU                                       : 1.2.6.0 \n\nGPU#5  MXC500  0000:38:00.0\n    Version\n        MACA                                      : 3.8.2.6 \n        BIOS                                      : 1.25.1.0 \n        KMD                                       : 2.15.9 \n        SMP0                                      : 1.25.1.0 \n        SMP1                                      : 1.25.1.0 \n        CCX0                                      : 1.25.0.0 \n        CCX1                                      : 1.25.0.0 \n        CCX2                                      : 1.25.0.0 \n        VR0                                       : 0.13.0.5 \n        VR1                                       : 0.13.0.5 \n        MCU                                       : 1.2.6.0 \n\nGPU#6  MXC500  0000:3b:00.0\n    Version\n        MACA                                      : 3.8.2.6 \n        BIOS                                      : 1.25.1.0 \n        KMD                                       : 2.15.9 \n        SMP0                                      : 1.25.1.0 \n        SMP1                                      : 1.25.1.0 \n        CCX0                                      : 1.25.0.0 \n        CCX1                                      : 1.25.0.0 \n        CCX2                                      : 1.25.0.0 \n        VR0                                       : 0.13.0.5 \n        VR1                                       : 0.13.0.5 \n        MCU                                       : 1.2.6.0 \n\nGPU#7  MXC500  0000:3c:00.0\n    Version\n        MACA                                      : 3.8.2.6 \n        BIOS                                      : 1.25.1.0 \n        KMD                                       : 2.15.9 \n        SMP0                                      : 1.25.1.0 \n        SMP1                                      : 1.25.1.0 \n        CCX0                                      : 1.25.0.0 \n        CCX1                                      : 1.25.0.0 \n        CCX2                                      : 1.25.0.0 \n        VR0                                       : 0.13.0.5 \n        VR1                                       : 0.13.0.5 \n        MCU                                       : 1.2.6.0 \n\nEnd of Log\n",
+    "stderr": ""
+  },
+  "compiler": {
+    "command": [
+      "/opt/maca/tools/cu-bridge/bin/cucc",
+      "--version"
+    ],
+    "returncode": 0,
+    "stdout": "mxcc version 1.0.0 (890c70f3aa)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /opt/maca-3.8.2/mxgpu_llvm/bin\n",
+    "stderr": ""
+  },
+  "results": [
+    {
+      "size": 512,
+      "dtype": "bfloat16",
+      "paths": {
+        "torch": {
+          "sample_max_abs": 0.0,
+          "burst": 333,
+          "window_ms": [
+            2.9322240352630615,
+            2.910975933074951,
+            2.9114880561828613,
+            2.910720109939575,
+            2.910720109939575,
+            2.9217278957366943,
+            2.909696102142334,
+            2.854912042617798,
+            2.8728320598602295,
+            2.8928000926971436,
+            2.8684799671173096,
+            2.875391960144043,
+            2.875391960144043,
+            2.8723199367523193
+          ],
+          "median_ms": 0.008712456749008224,
+          "aa_percent": 1.3277446234214427,
+          "tflops": 30.81053527531797
+        },
+        "tilelang": {
+          "sample_max_abs": 0.0,
+          "burst": 156,
+          "window_ms": [
+            3.448319911956787,
+            3.423232078552246,
+            3.4193921089172363,
+            3.4209280014038086,
+            3.4196479320526123,
+            3.422719955444336,
+            3.359999895095825,
+            3.3902080059051514,
+            3.379456043243408,
+            3.3899519443511963,
+            3.3766400814056396,
+            3.378688097000122,
+            3.3815040588378906,
+            3.388672113418579
+          ],
+          "median_ms": 0.021731281891847268,
+          "aa_percent": 1.1658700353435818,
+          "tflops": 12.352490632442008
+        }
+      },
+      "clock_before": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:14:54 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "clock_after": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:14:54 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "tilelang": {
+        "version": "0.1.9+maca",
+        "generated_source_sha256": "193140a88ca752f6ac0af6103c4010678ea22c6d727e4e51e52358130443574b",
+        "tile": [
+          64,
+          64,
+          64
+        ],
+        "threads": 128,
+        "stages": 2
+      }
+    },
+    {
+      "size": 2048,
+      "dtype": "bfloat16",
+      "paths": {
+        "torch": {
+          "sample_max_abs": 0.0,
+          "burst": 35,
+          "window_ms": [
+            3.9672319889068604,
+            3.9183359146118164,
+            3.9188480377197266,
+            3.9032320976257324,
+            3.910912036895752,
+            3.90067195892334,
+            3.902463912963867,
+            3.8986239433288574,
+            3.8929920196533203,
+            3.8901760578155518,
+            3.8899199962615967,
+            3.8883841037750244,
+            3.886591911315918,
+            3.8842880725860596
+          ],
+          "median_ms": 0.1114185128893171,
+          "aa_percent": 0.5396522461729201,
+          "tflops": 154.1922319593912
+        },
+        "tilelang": {
+          "sample_max_abs": 0.0,
+          "burst": 9,
+          "window_ms": [
+            4.344831943511963,
+            4.3230719566345215,
+            4.325119972229004,
+            4.325376033782959,
+            4.3130879402160645,
+            4.311808109283447,
+            4.318975925445557,
+            4.295936107635498,
+            4.298495769500732,
+            4.302591800689697,
+            4.2933759689331055,
+            4.300032138824463,
+            4.2933759689331055,
+            4.295167922973633
+          ],
+          "median_ms": 0.4785777727762858,
+          "aa_percent": 0.6316632351862218,
+          "tflops": 35.897758235485036
+        }
+      },
+      "clock_before": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:00 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "clock_after": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:01 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "tilelang": {
+        "version": "0.1.9+maca",
+        "generated_source_sha256": "dfc569bb60959336513253d18cc2075fd8ca7b8ef289d21815198a419a9cd71f",
+        "tile": [
+          64,
+          64,
+          64
+        ],
+        "threads": 128,
+        "stages": 2
+      }
+    },
+    {
+      "size": 4096,
+      "dtype": "bfloat16",
+      "paths": {
+        "torch": {
+          "sample_max_abs": 0.0,
+          "burst": 7,
+          "window_ms": [
+            4.445695877075195,
+            4.284927845001221,
+            4.290048122406006,
+            4.283391952514648,
+            4.288512229919434,
+            4.284671783447266,
+            4.287487983703613,
+            4.286975860595703,
+            4.29747200012207,
+            4.2836480140686035,
+            4.282879829406738,
+            4.285183906555176,
+            4.285696029663086,
+            4.282623767852783
+          ],
+          "median_ms": 0.6122057097298759,
+          "aa_percent": 0.053768454252637404,
+          "tflops": 224.4979935463887
+        },
+        "tilelang": {
+          "sample_max_abs": 0.0,
+          "burst": 2,
+          "window_ms": [
+            7.3369598388671875,
+            7.325183868408203,
+            7.324160099029541,
+            7.3272318840026855,
+            7.311359882354736,
+            7.314688205718994,
+            7.329023838043213,
+            7.322879791259766,
+            7.449088096618652,
+            7.316736221313477,
+            7.322112083435059,
+            7.319551944732666,
+            7.318784236907959,
+            7.340799808502197
+          ],
+          "median_ms": 3.6617599725723267,
+          "aa_percent": 0.04195217087831643,
+          "tflops": 37.53357797929376
+        }
+      },
+      "clock_before": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:07 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "clock_after": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:07 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "tilelang": {
+        "version": "0.1.9+maca",
+        "generated_source_sha256": "b0e55880b0a22ea4ba0790ae162aac21b3c50252000fab66ef6216e1fb8be26d",
+        "tile": [
+          64,
+          64,
+          64
+        ],
+        "threads": 128,
+        "stages": 2
+      }
+    },
+    {
+      "size": 8192,
+      "dtype": "bfloat16",
+      "paths": {
+        "torch": {
+          "sample_max_abs": 0.0,
+          "burst": 1,
+          "window_ms": [
+            5.076735973358154,
+            4.872447967529297,
+            4.886271953582764,
+            4.876287937164307,
+            4.872447967529297,
+            4.877823829650879,
+            4.877823829650879,
+            4.897535800933838,
+            4.909823894500732,
+            4.872447967529297,
+            4.878079891204834,
+            4.868607997894287,
+            4.869631767272949,
+            4.873472213745117
+          ],
+          "median_ms": 4.877055883407593,
+          "aa_percent": 0.08929189938722627,
+          "tflops": 225.44577180603733
+        },
+        "tilelang": {
+          "sample_max_abs": 0.0,
+          "burst": 1,
+          "window_ms": [
+            32.49715042114258,
+            31.144447326660156,
+            32.152320861816406,
+            31.904512405395508,
+            30.779136657714844,
+            31.62931251525879,
+            31.63852882385254,
+            33.35808181762695,
+            30.632448196411133,
+            31.39276885986328,
+            31.280128479003906,
+            31.971071243286133,
+            31.900928497314453,
+            31.935487747192383
+          ],
+          "median_ms": 31.769728660583496,
+          "aa_percent": 0.8293674934217828,
+          "tflops": 34.60878245208802
+        }
+      },
+      "clock_before": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:16 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "clock_after": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:16 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "tilelang": {
+        "version": "0.1.9+maca",
+        "generated_source_sha256": "9a5e116ebb8352c484015584a050e087e7c323f1619a5329910d8870377dae8b",
+        "tile": [
+          64,
+          64,
+          64
+        ],
+        "threads": 128,
+        "stages": 2
+      }
+    },
+    {
+      "size": 512,
+      "dtype": "float16",
+      "paths": {
+        "torch": {
+          "sample_max_abs": 0.0,
+          "burst": 331,
+          "window_ms": [
+            3.2028160095214844,
+            3.0097920894622803,
+            3.0049281120300293,
+            2.9998080730438232,
+            2.994688034057617,
+            3.004672050476074,
+            3.008768081665039,
+            2.8684799671173096,
+            2.8671998977661133,
+            2.8641281127929688,
+            2.861567974090576,
+            2.8587520122528076,
+            2.8641281127929688,
+            2.8582398891448975
+          ],
+          "median_ms": 0.008856749246487805,
+          "aa_percent": 4.915981188416838,
+          "tflops": 30.30857581368803
+        },
+        "tilelang": {
+          "sample_max_abs": 0.0,
+          "burst": 151,
+          "window_ms": [
+            3.615231990814209,
+            3.536128044128418,
+            3.5279359817504883,
+            3.5330560207366943,
+            3.5281920433044434,
+            3.54201602935791,
+            3.5338239669799805,
+            3.38918399810791,
+            3.388672113418579,
+            3.387648105621338,
+            3.3856000900268555,
+            3.3863680362701416,
+            3.3850879669189453,
+            3.3850879669189453
+          ],
+          "median_ms": 0.022904370794233107,
+          "aa_percent": 4.3543976653007785,
+          "tflops": 11.719835415325491
+        }
+      },
+      "clock_before": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:23 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "clock_after": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:23 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "tilelang": {
+        "version": "0.1.9+maca",
+        "generated_source_sha256": "791eefd2fe038edb12088b1ed6049f2f6b8b76b9bfb72d5da084daf02a291437",
+        "tile": [
+          64,
+          64,
+          64
+        ],
+        "threads": 128,
+        "stages": 2
+      }
+    },
+    {
+      "size": 2048,
+      "dtype": "float16",
+      "paths": {
+        "torch": {
+          "sample_max_abs": 0.0,
+          "burst": 35,
+          "window_ms": [
+            4.100351810455322,
+            3.9741439819335938,
+            3.9715840816497803,
+            3.9621119499206543,
+            3.94598388671875,
+            3.941632032394409,
+            3.936511993408203,
+            3.9764480590820312,
+            3.960319995880127,
+            3.9395840167999268,
+            3.9270401000976562,
+            3.9326720237731934,
+            3.9188480377197266,
+            3.9091200828552246
+          ],
+          "median_ms": 0.11268022741590228,
+          "aa_percent": 0.7485985602027109,
+          "tflops": 152.46569498470367
+        },
+        "tilelang": {
+          "sample_max_abs": 0.0,
+          "burst": 9,
+          "window_ms": [
+            4.342016220092773,
+            4.324863910675049,
+            4.328703880310059,
+            4.322815895080566,
+            4.329984188079834,
+            4.324096202850342,
+            4.323840141296387,
+            4.30463981628418,
+            4.300543785095215,
+            4.3033599853515625,
+            4.30079984664917,
+            4.301055908203125,
+            4.299007892608643,
+            4.289279937744141
+          ],
+          "median_ms": 0.47930309507581925,
+          "aa_percent": 0.5595253181714013,
+          "tflops": 35.84343468777805
+        }
+      },
+      "clock_before": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:29 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "clock_after": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:30 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "tilelang": {
+        "version": "0.1.9+maca",
+        "generated_source_sha256": "f14bb226b88b5367b360efcd5b0bd7417dac1b22e72fb782d4741ff404622964",
+        "tile": [
+          64,
+          64,
+          64
+        ],
+        "threads": 128,
+        "stages": 2
+      }
+    },
+    {
+      "size": 4096,
+      "dtype": "float16",
+      "paths": {
+        "torch": {
+          "sample_max_abs": 0.0,
+          "burst": 7,
+          "window_ms": [
+            4.428287982940674,
+            4.314112186431885,
+            4.3023362159729,
+            4.304384231567383,
+            4.310272216796875,
+            4.303103923797607,
+            4.284160137176514,
+            4.324351787567139,
+            4.312575817108154,
+            4.310783863067627,
+            4.30515193939209,
+            4.314367771148682,
+            4.2836480140686035,
+            4.286464214324951
+          ],
+          "median_ms": 0.6153874397277832,
+          "aa_percent": 0.14867705009489365,
+          "tflops": 223.33727437270437
+        },
+        "tilelang": {
+          "sample_max_abs": 0.0,
+          "burst": 2,
+          "window_ms": [
+            7.417344093322754,
+            7.360256195068359,
+            7.364096164703369,
+            7.373568058013916,
+            7.381760120391846,
+            7.34822416305542,
+            7.337984085083008,
+            7.38047981262207,
+            7.350783824920654,
+            7.372799873352051,
+            7.357183933258057,
+            7.366911888122559,
+            7.3364481925964355,
+            7.318528175354004
+          ],
+          "median_ms": 3.681088089942932,
+          "aa_percent": 0.09395213587179525,
+          "tflops": 37.33650217377186
+        }
+      },
+      "clock_before": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:36 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "clock_after": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:36 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "tilelang": {
+        "version": "0.1.9+maca",
+        "generated_source_sha256": "0d96e28e73ef0fa7de7a0aaefd91a27cdce1e9bea792f8cb9e4bf1d930262f36",
+        "tile": [
+          64,
+          64,
+          64
+        ],
+        "threads": 128,
+        "stages": 2
+      }
+    },
+    {
+      "size": 8192,
+      "dtype": "float16",
+      "paths": {
+        "torch": {
+          "sample_max_abs": 0.0,
+          "burst": 1,
+          "window_ms": [
+            4.937471866607666,
+            4.868607997894287,
+            4.868351936340332,
+            4.868095874786377,
+            4.867584228515625,
+            4.867072105407715,
+            4.868095874786377,
+            4.872447967529297,
+            4.869631767272949,
+            4.868864059448242,
+            4.868607997894287,
+            4.871935844421387,
+            4.868607997894287,
+            4.870912075042725
+          ],
+          "median_ms": 4.868607997894287,
+          "aa_percent": 0.03155016922586111,
+          "tflops": 225.83695960971755
+        },
+        "tilelang": {
+          "sample_max_abs": 0.0,
+          "burst": 1,
+          "window_ms": [
+            31.362560272216797,
+            31.440128326416016,
+            32.16128158569336,
+            31.814655303955078,
+            31.819007873535156,
+            31.516672134399414,
+            32.06963348388672,
+            31.075584411621094,
+            31.675392150878906,
+            32.08063888549805,
+            31.547903060913086,
+            31.587072372436523,
+            31.54764747619629,
+            31.38969612121582
+          ],
+          "median_ms": 31.567487716674805,
+          "aa_percent": 0.8455466676404565,
+          "tflops": 34.830507820082495
+        }
+      },
+      "clock_before": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:43 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "clock_after": {
+        "command": [
+          "mx-smi",
+          "--show-clock",
+          "-i",
+          "7"
+        ],
+        "returncode": 0,
+        "stdout": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec  5 18:15:44 2026\n\nAttached GPUs                                     : 8\nGPU#7  MXC500  0000:3c:00.0\n    Clock\n        XCORE                                     : 1125 MHz\n        MC                                        : 1800 MHz\n        VPUE                                      : 535 MHz\n        VPUD                                      : 525 MHz\n\nEnd of Log\n",
+        "stderr": ""
+      },
+      "tilelang": {
+        "version": "0.1.9+maca",
+        "generated_source_sha256": "42e05c48945854d953e7dc5e0e789fb1a7b979d7c95ff09576aa078147c0f55d",
+        "tile": [
+          64,
+          64,
+          64
+        ],
+        "threads": 128,
+        "stages": 2
+      }
+    }
+  ],
+  "errors": []
+}

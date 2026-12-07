@@ -2,7 +2,7 @@
 """Correctness and negative tests for the fixed-config paged decode template.
 
 Run from anywhere:
-    CUDA_VISIBLE_DEVICES=6 python3 tests/test_batch_decode.py
+    python3 tests/test_batch_decode.py
 
 Positive case: compare the extension output with reference.py.
 Default negative case: K/V caches with different strides are rejected by the
@@ -24,13 +24,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-# Default to the C500 used to validate this template; an explicit value wins.
-os.environ.setdefault("CUDA_VISIBLE_DEVICES", "6")
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402  (must come after CUDA_VISIBLE_DEVICES)
+import torch  # noqa: E402
 
 from reference import BatchDecodeConfig, build_inputs, reference_decode  # noqa: E402
 from runtime import (  # noqa: E402

@@ -206,7 +206,11 @@ def as_list(v):
 
 def check_required(rep, path, fm, schema):
     allow_empty = {"parents", "changed_paths", "performance_claims"}
+    if fm.get("type") == "kernel" and fm.get("contracts"):
+        allow_empty.add("variants")
     for field in schema.get("required", []):
+        if field == "source_commit" and fm.get("type") == "template" and fm.get("source_repo") == "local":
+            continue
         if field not in fm or fm[field] is None or fm[field] == "":
             rep.error(path, f"missing required field `{field}`")
         elif fm[field] == [] and field not in allow_empty:
@@ -647,6 +651,12 @@ def check_templates(rep, pages):
         if chip and str(chip) not in [str(c) for c in as_list(fm.get("chips"))]:
             rep.error(path, f"validation.chip {chip!r} is not in chips")
         commit = str(fm.get("source_commit", ""))
+        if fm.get("source_repo") == "local":
+            provenance = load_yaml(template_path / "PROVENANCE.yaml", {}) or {}
+            pinned = {entry.get("local_path") for entry in provenance.get("files", [])
+                      if isinstance(entry, dict) and SHA256_RE.fullmatch(str(entry.get("sha256", "")))}
+            if not fm.get("source_paths") or not set(fm["source_paths"]).issubset(pinned):
+                rep.error(path, "local template source_paths must be SHA256-pinned in PROVENANCE.yaml")
         if commit and not SHA_RE.match(commit):
             rep.error(path, f"source_commit is not a full SHA: {commit!r}")
 

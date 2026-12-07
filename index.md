@@ -33,6 +33,8 @@ conditions and output contract.
 - `wiki/templates/operator-template-mctlass-dense-gemm.md` — mcTlass dense GEMM, standalone tree + SDK landing map, C500-validated
 - `wiki/templates/operator-template-mcflashinfer-batch-decode.md` — McFlashInfer paged decode, standalone JIT tree + landing map, C500-validated
 - `queries/by-template.md` — generated index
+- [By operator](queries/by-operator.md) — contracts and worked trees
+- [Operator coverage gaps](queries/coverage-gaps.md) — missing entries for tracked operators
 
 ## MCTlass / MCTlassEx (v2 primary route)
 
@@ -118,6 +120,8 @@ conditions and output contract.
 - `wiki/languages/cuda-cpp-maca.md`
 
 ## Patterns
+
+- [Compiler build reproducibility and benchmark provenance](wiki/patterns/build-reproducibility.md)
 
 - `wiki/patterns/memory-bound.md`
 - `wiki/patterns/compute-bound.md`

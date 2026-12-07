@@ -1,0 +1,152 @@
+{
+  "run_id": "run_001",
+  "candidate_id": "candidate_001",
+  "tolerance_basis": "fp32 direct convolution with a different summation order: atol=1e-3, rtol=1e-3. Freeze before candidate timing.",
+  "source_sha256": "d98492b09aaed283f290c86c387129bd8c60f1ad57048903ba7b5d2eab2321fc",
+  "binary_sha256": "b44f2a1bf3d2df370659d09895ea46aa42a7c3367cdb65a5061de5ff52279bef",
+  "pass": true,
+  "workloads": [
+    {
+      "name": "main",
+      "pass": true,
+      "max_abs": 0.00012774000964554943,
+      "max_rel": 1.5486081218417016,
+      "rmse": 1.0236143123538704e-05,
+      "cosine": 0.9999999999999054,
+      "normalized_margin": 0.044027380235063786,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_n1c3",
+      "pass": true,
+      "max_abs": 7.277898316004894e-06,
+      "max_rel": 0.21619472665685638,
+      "rmse": 5.199027706433898e-07,
+      "cosine": 0.9999999999999956,
+      "normalized_margin": 0.0018705830168335102,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_hw37",
+      "pass": true,
+      "max_abs": 4.295091670059037e-05,
+      "max_rel": 0.006367846677283522,
+      "rmse": 5.117104002943753e-06,
+      "cosine": 0.999999999999954,
+      "normalized_margin": 0.01090688587618323,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_hw7",
+      "pass": true,
+      "max_abs": 1.3851780593654439e-05,
+      "max_rel": 0.00014100425875353107,
+      "rmse": 2.254325982606688e-06,
+      "cosine": 0.9999999999999776,
+      "normalized_margin": 0.003542467287133595,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_k128",
+      "pass": true,
+      "max_abs": 0.0002507049829034713,
+      "max_rel": 0.05978331862179691,
+      "rmse": 2.0228171533154028e-05,
+      "cosine": 0.9999999999998191,
+      "normalized_margin": 0.07907946676767051,
+      "non_finite": 0
+    }
+  ],
+  "baseline_workloads": [
+    {
+      "name": "main",
+      "pass": true,
+      "max_abs": 0.00014226826579033514,
+      "max_rel": 0.5543118275449176,
+      "rmse": 1.0237000314434826e-05,
+      "cosine": 0.9999999999999059,
+      "normalized_margin": 0.050540482852350535,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_n1c3",
+      "pass": true,
+      "max_abs": 8.316612870373774e-06,
+      "max_rel": 0.13644249210156717,
+      "rmse": 5.172790618101731e-07,
+      "cosine": 0.999999999999996,
+      "normalized_margin": 0.0022976661299632765,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_hw37",
+      "pass": true,
+      "max_abs": 4.479660053391399e-05,
+      "max_rel": 0.011552102708802654,
+      "rmse": 5.124799992292482e-06,
+      "cosine": 0.9999999999999538,
+      "normalized_margin": 0.011440818906726378,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_hw7",
+      "pass": true,
+      "max_abs": 1.3851780593654439e-05,
+      "max_rel": 0.00014100425875353107,
+      "rmse": 2.254325982606688e-06,
+      "cosine": 0.9999999999999776,
+      "normalized_margin": 0.003542467287133595,
+      "non_finite": 0
+    },
+    {
+      "name": "guard_k128",
+      "pass": true,
+      "max_abs": 0.00024307558837222132,
+      "max_rel": 0.05810789358669283,
+      "rmse": 2.0243006133950463e-05,
+      "cosine": 0.9999999999998185,
+      "normalized_margin": 0.07229772469109148,
+      "non_finite": 0
+    }
+  ],
+  "negatives": [
+    {
+      "name": "padding_omitted_shift",
+      "rejected": true,
+      "evidence": "normalized_margin=100725.307 max_abs=1.805e+02",
+      "normalized_margin": 100725.30747455938,
+      "max_abs": 180.46675856988588
+    },
+    {
+      "name": "kernel_flipped",
+      "rejected": true,
+      "evidence": "normalized_margin=92628.444 max_abs=1.743e+02",
+      "normalized_margin": 92628.44406336383,
+      "max_abs": 174.31330637317984
+    },
+    {
+      "name": "bias_omitted",
+      "rejected": true,
+      "evidence": "normalized_margin=1478.789 max_abs=1.479e+00",
+      "normalized_margin": 1478.789450806205,
+      "max_abs": 1.4788782484282024
+    }
+  ],
+  "invariants": [
+    {
+      "name": "inputs_unchanged",
+      "pass": true,
+      "scope": "all workloads, device buffers"
+    },
+    {
+      "name": "repeat_calls_bit_equal",
+      "pass": true,
+      "scope": "main workload, candidate called twice on identical input",
+      "max_repeat_diff": 0
+    }
+  ],
+  "device": {
+    "visibility": "CUDA_VISIBLE_DEVICES=6",
+    "pci_bus_id": "0000:3b:00.0"
+  }
+}

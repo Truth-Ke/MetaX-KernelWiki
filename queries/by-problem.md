@@ -46,6 +46,8 @@ Symptom → pattern page → candidate techniques. Pattern pages separate confir
   - candidate techniques: `technique-occupancy-tuning`, `technique-async-copy-maca`, `technique-persistent-kernels`
 - [`pattern-atomic-contention`](../wiki/patterns/atomic-contention.md) — Atomic contention and emulated atomics — source-reported
   - candidate techniques: `technique-wave-reduction`, `technique-split-k`, `technique-epilogue-fusion`, `technique-persistent-kernels`, `technique-thread-coarsening`, `technique-load-balancing`
+- [`pattern-build-reproducibility`](../wiki/patterns/build-reproducibility.md) — Compiler build reproducibility and benchmark provenance — source-reported
+  - candidate techniques: `lang-mxcc`
 - [`pattern-compute-bound`](../wiki/patterns/compute-bound.md) — Compute-bound kernels (GEMM roofline and MMA utilization) — source-reported
   - candidate techniques: `technique-shared-memory-tiling`, `technique-double-buffering`, `technique-swizzling`, `technique-async-copy-maca`, `technique-split-k`, `technique-epilogue-fusion`, `technique-fine-grained-quantization`, `technique-persistent-kernels`
 - [`pattern-launch-bound`](../wiki/patterns/launch-bound.md) — Launch-bound workloads and small-kernel overhead — source-reported
@@ -97,6 +99,8 @@ Symptom → pattern page → candidate techniques. Pattern pages separate confir
   - candidate techniques: `technique-occupancy-tuning`, `technique-async-copy-maca`, `technique-persistent-kernels`
 - [`pattern-attention-merge-empty-state`](../wiki/patterns/attention-merge-empty-state.md) — Attention state merge — source-reported
   - candidate techniques: `technique-stride-and-empty-state-contract`, `technique-wave-reduction`
+- [`pattern-build-reproducibility`](../wiki/patterns/build-reproducibility.md) — Compiler build reproducibility and benchmark provenance — source-reported
+  - candidate techniques: `lang-mxcc`
 - [`pattern-cache-layout-mismatch`](../wiki/patterns/cache-layout-mismatch.md) — KV-cache layout and dtype mismatches — source-reported
   - candidate techniques: `technique-fine-grained-quantization`, `technique-vectorized-loads`
 - [`pattern-int-overflow`](../wiki/patterns/int-overflow.md) — Integer overflow in offsets, page strides and top-k bounds — source-reported

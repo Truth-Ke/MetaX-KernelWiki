@@ -80,14 +80,17 @@ contract/selection section first. Then run
 
 ### Write a new operator
 
-Start with `wiki/templates/kernel-archetypes.md` to pick the kernel shape
-(elementwise, row reduction, scan, GEMM, attention, MoE routing), then the
-library template that matches the target: `wiki/templates/operator-template-mcoplib-moe-gate.md`,
-`wiki/templates/operator-template-mctlass-dense-gemm.md`, or
-`wiki/templates/operator-template-mcflashinfer-batch-decode.md`. Each template
-has a standalone tree under `artifacts/templates/`, a reference/test/benchmark
-driver, and a landing map back to the library paths. The template page's
-`validation` block records the C500 evidence and the exact commands.
+```bash
+python3 scripts/query.py 'conv2d 3x3 fp32' --intent write --route cuda-cpp --chip c500 --compact
+python3 scripts/get_page.py kernel-stencil-conv --summary
+python3 scripts/get_code.py --template template-standalone-stencil-conv
+```
+
+Use `queries/by-operator.md` for the contract and `queries/by-template.md` for
+a worked tree. The archetype cards cover launch, memory and correctness when a
+worked tree is pending. Each validation record scopes the C500 evidence.
+For library integration use `--intent reuse` and the library route or API filter.
+Use `--section '<heading>'` on a long page and follow evidence for key claims.
 
 ### Get exact code
 

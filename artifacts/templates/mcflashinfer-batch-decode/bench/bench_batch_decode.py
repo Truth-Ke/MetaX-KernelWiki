@@ -7,7 +7,7 @@ visible. Plan is executed once before timing and excluded. JSON goes to
 stdout; a human summary goes to stderr. ``--json PATH`` also writes the file.
 
 Run:
-    CUDA_VISIBLE_DEVICES=6 python3 bench/bench_batch_decode.py
+    python3 bench/bench_batch_decode.py
 """
 
 from __future__ import annotations
@@ -20,12 +20,10 @@ import statistics
 import sys
 from pathlib import Path
 
-os.environ.setdefault("CUDA_VISIBLE_DEVICES", "6")
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402  (must come after CUDA_VISIBLE_DEVICES)
+import torch  # noqa: E402
 
 from reference import BatchDecodeConfig, build_inputs, reference_decode  # noqa: E402
 from runtime import (  # noqa: E402

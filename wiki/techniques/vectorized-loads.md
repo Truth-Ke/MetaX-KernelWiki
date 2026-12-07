@@ -171,6 +171,13 @@ Failures:
 
 - Eight elements per thread (two float4) regressed to a 0.671 ratio because of
   register pressure.
+- Compare vector widths separately for the statistics pass and the output
+  pass. In BF16 RMSNorm backward on C500, a development sweep found that
+  16-byte loads regressed in the three-stream statistics pass, while the
+  tiled output pass still worked with that width. The statistics pass used
+  8-byte loads after the sweep. Try scalar and narrower vectors before
+  attributing a slowdown to bandwidth or register pressure. See the
+  [task evidence locator](../../docs/kernelwiki-improvement-plan-2026-12.md).
 - A `__ldg` variant failed host compilation in the MACA cu-bridge environment;
   do not assume the CUDA intrinsic exists.
 - Misaligned 16 B casts read the wrong words; unaligned tails and vector

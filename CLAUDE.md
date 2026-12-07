@@ -11,7 +11,9 @@ Use the scripts first:
 python3 scripts/query.py "<keywords>" [filters]
 python3 scripts/query.py --operator <operator> --contract key=value [filters]
 python3 scripts/query.py --list-contracts
+python3 scripts/query.py '<operator>' --intent write --route cuda-cpp --compact
 python3 scripts/get_page.py <id-or-path> [--follow-sources]
+python3 scripts/get_page.py <id-or-path> --summary
 python3 scripts/grep_wiki.py "<regex>" [--only wiki|sources]
 python3 scripts/get_code.py --kernel <kernel-id> [--variant <id>]
 ```

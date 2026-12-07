@@ -233,3 +233,16 @@ same host with warmup, repetitions and the full compile record.
 `hw-maca-execution-model`, `technique-async-copy-maca`,
 `technique-wave-reduction`, `migration-cutlass-to-mctlass`,
 `migration-tilelang-cuda-to-maca`.
+
+## Standalone mcoplib extension notes
+
+The round-9 fenced build pinned mcoplib
+`39511c53f37e309128284b5fd0097cbe3ee721de`. Include its
+`fused_mla_impl.cuh` once per translation unit. The dependent
+`rms_norm.cuh`, `rotary_emb.cuh`, `bmm.cuh` and `mma_common.cuh` at that
+revision lack include guards. In `torch.utils.cpp_extension.load` default
+module mode, provide the `PYBIND11_MODULE` entry point even when dispatch uses
+`TORCH_LIBRARY`. If the KDA build log directory also contains the runner and
+hashes, preserve those files across the following validation and benchmark
+stages. The round-9 build record is external to this wiki; the MLA overflow
+experiment is a separate result.
