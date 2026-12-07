@@ -36,8 +36,10 @@ Three primary routes plus the CUDA-compatible C++ fallback. Do not translate low
 
 - [`kernel-activation`](../wiki/kernels/activation.md) — Gated activations (SiLU/SwiGLU/GELU)
 - [`kernel-dense-gemm`](../wiki/kernels/dense-gemm.md) — Dense GEMM (BF16/FP8)
+- [`kernel-elementwise`](../wiki/kernels/elementwise.md) — Streaming elementwise ops: add, bias add and dropout
 - [`kernel-grouped-gemm`](../wiki/kernels/grouped-gemm.md) — Grouped GEMM and masked grouped GEMM on MACA
 - [`kernel-kv-cache`](../wiki/kernels/kv-cache.md) — KV-cache write, reshape and FP8 layout on MACA
+- [`kernel-layernorm`](../wiki/kernels/layernorm.md) — LayerNorm and fused LayerNorm on MACA
 - [`kernel-linear-attention`](../wiki/kernels/linear-attention.md) — Linear attention (DeltaNet, GDN, KDA, GLA) on MACA
 - [`kernel-mctlass-integration`](../wiki/kernels/mctlass-integration.md) — mcTlass consumer integration and reachability
 - [`kernel-moe`](../wiki/kernels/moe.md) — MoE gating, routing, activation and expert GEMM on MACA

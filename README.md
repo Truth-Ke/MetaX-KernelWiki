@@ -11,11 +11,12 @@
 再读取准确的源码、Commit、测试和 Benchmark，最后在独立 Task Workspace 中
 实现和验证；只有验证过的结果才回写知识库。
 
-## 交付状态（2026-12-03）
+## 交付状态（2026-12-07）
 
-- 105 个知识页（不含 templates；hardware / techniques / kernels / patterns /
+- 107 个知识页（不含 templates；hardware / techniques / kernels / patterns /
   languages / migration / api），143 个 source 证据页；新增 dense GEMM、
-  activation、KV-cache、reduction scan 四个 kernel 页、14 个 debugging
+  activation、KV-cache、reduction scan、LayerNorm、streaming elementwise
+  六个 kernel 页、14 个 debugging
   pattern（pattern 总数 25）和 6 个 technique（wave filling、dispatch cost、host/device
   geometry、MoE align、stride/empty-state、top-k vectorization）；
 - mcTlass 深读新增 11 页：kernel catalog、threadblock/warp 合并页、
@@ -30,7 +31,7 @@
   独立 reviewer 交叉复核 locator 与跨页计数，修正记录见
   `audit/deep2/CORRECTIONS.md` 与 `audit/fix-log.md`；
   公开 2.20.2 与 SDK 2.10.0 的 48 个差异文件、462 个 hunk 全部读过；
-- 跨 7 个仓库聚合出 109 个 Kernel Variant，全部带 full SHA、code path 与
+- 跨 7 个仓库聚合出 119 个 Kernel Variant，全部带 full SHA、code path 与
   SHA256；**0 个 preferred**——本快照没有完成“同一环境 correctness +
   benchmark”闭环的 Variant，不制造虚假推荐；
 - 1,894 条 Commit Ledger，88 个重要 Commit Source Page（含 merge 的
@@ -102,9 +103,10 @@ MetaX-KernelWiki/
 ├── README.md
 ├── CLAUDE.md                # schema/navigation 摘要
 ├── index.md                 # 人工导航
-├── references/              # primer / schema / source-precedence / mctlass-reading-guide / workflows
+├── references/              # primer / schema / source-precedence / kernel-bases /
+│                            # mctlass-reading-guide / workflows
 ├── data/                    # schemas, tags, aliases, repos, sdk-versions,
-│                            # hardware-profiles, toolchain-matrix,
+│                            # hardware-profiles, toolchain-matrix, kernel-bases,
 │                            # mctlass-api-index, version-claims, refresh-cutoff
 ├── candidates/              # commit-ledgers/*.jsonl（全量）
 │                            # reviewed/*.yaml（收录决策）

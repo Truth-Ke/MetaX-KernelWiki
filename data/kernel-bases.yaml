@@ -1,0 +1,50 @@
+# Four structural kernel bases used for retrieval fallback.
+# A direct kernel/API page or contract match always wins; this map only
+# supplies an isomorphic starting point when no direct result exists.
+# Matching is token-aware (no substring hits inside longer words).
+updated: "2026-12-07"
+bases:
+  contraction:
+    description: "Dot-product / tensor contraction; operand reuse and MMA tiling dominate."
+    terms: [gemm, matmul, convolution, conv, attention, mla, grouped-gemm, moe, linear]
+    pages:
+      - kernel-dense-gemm
+      - kernel-stencil-conv
+      - kernel-flash-attention
+      - kernel-flashmla
+      - kernel-grouped-gemm
+      - kernel-paged-attention
+    techniques: [shared-memory-tiling, swizzling, double-buffering, epilogue-fusion]
+  reduction-scan:
+    description: "Cross-lane reduction or prefix scan; accumulation order and wave mapping dominate."
+    terms: [reduction, reduce, sum, mean, variance, norm, rmsnorm, layernorm, softmax, top-k, topk, min-p, minp, argmax, sampling, scan, cumsum, cumprod]
+    pages:
+      - kernel-rmsnorm
+      - kernel-layernorm
+      - kernel-sampling
+      - kernel-reduction-scan
+    techniques: [wave-reduction, topk-aligned-vectorization]
+  streaming:
+    description: "One read and one write per element; bandwidth, vector width and aliasing dominate."
+    terms: [elementwise, vector-add, bias-add, residual-add, dropout, activation, silu, swiglu, gelu, rope, copy, cast, quantize]
+    pages:
+      - kernel-elementwise
+      - kernel-activation
+      - kernel-rope
+      - kernel-quantization
+    techniques: [vectorized-loads]
+  layout-indexing:
+    description: "Data movement by address permutation or indirection; coalescing and index width dominate."
+    terms: [transpose, permute, gather, scatter, index, paged, kv-cache, layout, swizzle, offsets, block-sparse, sparse-attention]
+    pages:
+      - kernel-transpose
+      - kernel-gather-scatter
+      - kernel-kv-cache
+      - kernel-paged-attention
+    techniques: [swizzling, vectorized-loads]
+decompositions:
+  cross-product:
+    parts:
+      - "streaming: elementwise multiply/subtract"
+      - "reduction-scan: sum over the 3-component axis"
+    note: "No fused cross-product page in this snapshot; compose the two bases."

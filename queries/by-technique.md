@@ -32,6 +32,7 @@ Technique → chips, confidence, reproducibility, source count.
 - chips: c500, c550
 - confidence: source-reported; reproducibility: snippet
 - sources: 3
+- used by kernel pages: `kernel-layernorm`
 
 ## Epilogue fusion and scaled output (`technique-epilogue-fusion`)
 
@@ -184,6 +185,7 @@ Technique → chips, confidence, reproducibility, source count.
 - chips: c500, c550, c600u
 - confidence: source-reported; reproducibility: snippet
 - sources: 6
+- used by kernel pages: `kernel-elementwise`, `kernel-layernorm`
 
 ## Wave-filling tile selection for GEMM and attention (`technique-wave-filling-tiles`)
 
@@ -198,4 +200,4 @@ Technique → chips, confidence, reproducibility, source count.
 - chips: c500, c550, c600u
 - confidence: source-reported; reproducibility: snippet
 - sources: 8
-- used by kernel pages: `kernel-reduction-scan`
+- used by kernel pages: `kernel-layernorm`, `kernel-reduction-scan`

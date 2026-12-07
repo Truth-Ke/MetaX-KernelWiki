@@ -178,8 +178,8 @@ tests:
   - id: rsi-layer-norm
     question: flashattn layer norm forward
     filters: {chip: c500}
-    expected: [technique-wave-reduction]
-    within: 3
+    expected: [kernel-layernorm]
+    within: 2
   - id: rsi-sparse-offsets
     question: block sparse attention offsets
     filters: {chip: c500}
@@ -225,3 +225,37 @@ tests:
     filters: {chip: c500}
     expected: [kernel-kv-cache, pattern-cache-layout-mismatch]
     within: 3
+  - id: rsi-topk
+    question: top-k sampling C500
+    filters: {chip: c500}
+    expected: [kernel-sampling]
+    within: 2
+  - id: rsi-minp
+    question: min-p sampling
+    filters: {}
+    expected: [kernel-sampling]
+    within: 2
+  - id: rsi-layernorm
+    question: layer norm forward C500 bf16
+    filters: {chip: c500}
+    expected: [kernel-layernorm]
+    within: 2
+  - id: rsi-block-sparse
+    question: block sparse attention
+    filters: {chip: c500}
+    expected: [kernel-paged-attention]
+    within: 2
+  - id: rsi-vector-add
+    question: vector add
+    filters: {chip: c500}
+    expected: [kernel-elementwise]
+    within: 2
+  - id: rsi-dropout
+    question: dropout bias
+    filters: {}
+    expected: [kernel-elementwise]
+    within: 2
+  - id: rsi-cross-product
+    question: cross product
+    filters: {}
+    diagnostic: cross-product

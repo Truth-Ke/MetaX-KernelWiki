@@ -23,6 +23,7 @@ conditions and output contract.
 - **New to the KB** → `references/primer.md`
 - **Choosing a programming route** → `references/mctlass-reading-guide.md`
 - **Source conflicts / precedence** → `references/source-precedence.md`
+- **Unfamiliar operator / no direct page** → `references/kernel-bases.md`
 - **Worked query patterns** → `references/examples.md`
 - **Task contract and promotion** → `references/agent-usage.md`
 
@@ -65,6 +66,8 @@ conditions and output contract.
 ## Kernels
 
 - `wiki/kernels/rmsnorm.md`
+- `wiki/kernels/layernorm.md` — LayerNorm, fused-add, Ada, backward
+- `wiki/kernels/elementwise.md` — streaming add, bias add, dropout
 - `wiki/kernels/flash-attention.md`
 - `wiki/kernels/flashmla.md`
 - `wiki/kernels/paged-attention.md`

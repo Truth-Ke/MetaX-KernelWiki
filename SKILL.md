@@ -45,6 +45,37 @@ commands, stop condition, output contract) is in `references/workflows.md`.
 | Benchmark and promote | [benchmark-and-promote](references/workflows.md#benchmark-and-promote) | The perf fields and environment are recorded; promotion stops at the gate |
 | Check version / chip | [version-chip-check](references/workflows.md#version-chip-check) | SDK, evidence level and transfer scope are stated |
 
+## Retrieval protocol
+
+`query.py` searches only `wiki/` and `sources/`; `tests/`, `scripts/`, `audit/`
+and `candidates/` are control plane, not knowledge. Before a benchmarked
+campaign, record the wiki commit and working tree:
+
+```bash
+git rev-parse HEAD
+git status --porcelain
+```
+
+A dirty tree means query results may not be reproducible from a commit.
+
+Canonicalize the operator before searching: `top-k`/`topk`, `min-p`/`minp`,
+`layer-norm`/`layernorm`, `block-sparse`, `vector-add`/`dropout`/`elementwise`
+map to their owning pages. Stage words (`forward`, `backward`) are dropped when
+a content word exists; a stage-only query is broad and not operator-specific.
+Then route in this order:
+
+1. **Direct** — a contract, kernel page or API page for this operator.
+2. **Isomorphic** — no direct page, but the structure matches one of the four
+   bases: Contraction, Reduction/Scan, Streaming, Layout/Indexing. Read
+   `references/kernel-bases.md`; copy the topology, verify the contract.
+3. **Decompose** — split the fused operator into primitives from two bases.
+   Compose the worked trees; do not claim the fused kernel exists.
+4. **Source-only exit** — no page and no defensible mapping: report the gap and
+   the query that returned nothing; do not invent an implementation.
+
+`query.py` prints a `[fallback]` or `[source-only]` line on stderr when it has
+no direct contract for a write query or no page for any query.
+
 ### Find an implementation
 
 Use a contract query when the operator, dtype, layout or mutation semantics are
@@ -266,6 +297,8 @@ page. For a task, open `references/workflows.md`.
 - `references/source-precedence.md` — which source wins when evidence conflicts.
 - `references/mctlass-reading-guide.md` — how to read mcTlass from Device API
   down to MACA builtins without confusing ArchTag with chip.
+- `references/kernel-bases.md` — route an unfamiliar operator by structural
+  basis when no direct page exists.
 - `references/examples.md` — worked query patterns.
 - `references/agent-usage.md` — task-contract and promotion workflow.
 

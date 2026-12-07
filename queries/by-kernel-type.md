@@ -42,6 +42,7 @@
 ## elementwise
 
 - [`kernel-activation`](../wiki/kernels/activation.md) — Gated activations (SiLU/SwiGLU/GELU) (chips: c500, c550, unknown; correctness: partial; benchmark: unmeasured)
+- [`kernel-elementwise`](../wiki/kernels/elementwise.md) — Streaming elementwise ops: add, bias add and dropout (chips: c500, c550; correctness: partial; benchmark: measured-unverified)
 
 ## flash-attention
 
@@ -84,6 +85,10 @@
 
 - [`kernel-kv-cache`](../wiki/kernels/kv-cache.md) — KV-cache write, reshape and FP8 layout on MACA (chips: c500, c550; correctness: partial; benchmark: unmeasured)
 
+## layernorm
+
+- [`kernel-layernorm`](../wiki/kernels/layernorm.md) — LayerNorm and fused LayerNorm on MACA (chips: c500, c550; correctness: partial; benchmark: unmeasured)
+
 ## linear-attention
 
 - [`kernel-linear-attention`](../wiki/kernels/linear-attention.md) — Linear attention (DeltaNet, GDN, KDA, GLA) on MACA (chips: c500, c550, c600u, unknown; correctness: partial; benchmark: unmeasured)
@@ -103,6 +108,7 @@
 
 ## normalization
 
+- [`kernel-layernorm`](../wiki/kernels/layernorm.md) — LayerNorm and fused LayerNorm on MACA (chips: c500, c550; correctness: partial; benchmark: unmeasured)
 - [`kernel-rmsnorm`](../wiki/kernels/rmsnorm.md) — RMSNorm and fused-add RMSNorm on MACA (chips: c500, c550, c600u; correctness: partial; benchmark: measured-unverified)
 
 ## paged-attention

@@ -15,6 +15,7 @@ Kernel/technique/source pages that cite a repository variant.
 - [`kernel-dense-gemm`](../wiki/kernels/dense-gemm.md) — Dense GEMM (BF16/FP8) — source-reported
 - [`kernel-flash-attention`](../wiki/kernels/flash-attention.md) — FlashAttention-2 forward and backward on MACA — source-reported
 - [`kernel-kv-cache`](../wiki/kernels/kv-cache.md) — KV-cache write, reshape and FP8 layout on MACA — source-reported
+- [`kernel-layernorm`](../wiki/kernels/layernorm.md) — LayerNorm and fused LayerNorm on MACA — source-reported
 - [`repo-flashattn-kernel-traits`](../sources/repos/flashattn/kernel-traits.md) — flashattn kernel traits and tile tables
 - [`repo-flashattn-kvcache-contract`](../sources/repos/flashattn/kvcache-contract.md) — flashattn kvcache append/write contract, page-size and dtype gates
 - [`repo-flashattn-readme`](../sources/repos/flashattn/README.md) — flashattn (MACA) README
@@ -102,9 +103,11 @@ Kernel/technique/source pages that cite a repository variant.
 - [`doc-mcoplib-dsv3-dense-gemms`](../sources/docs/mcoplib-dsv3-dense-gemms.md) — mcoplib dsv3 dense BF16 GEMMs (fused-A and router)
 - [`kernel-activation`](../wiki/kernels/activation.md) — Gated activations (SiLU/SwiGLU/GELU) — source-reported
 - [`kernel-dense-gemm`](../wiki/kernels/dense-gemm.md) — Dense GEMM (BF16/FP8) — source-reported
+- [`kernel-elementwise`](../wiki/kernels/elementwise.md) — Streaming elementwise ops: add, bias add and dropout — source-reported
 - [`kernel-flashmla`](../wiki/kernels/flashmla.md) — FlashMLA and MLA decode on MACA — source-reported
 - [`kernel-grouped-gemm`](../wiki/kernels/grouped-gemm.md) — Grouped GEMM and masked grouped GEMM on MACA — source-reported
 - [`kernel-kv-cache`](../wiki/kernels/kv-cache.md) — KV-cache write, reshape and FP8 layout on MACA — source-reported
+- [`kernel-layernorm`](../wiki/kernels/layernorm.md) — LayerNorm and fused LayerNorm on MACA — source-reported
 - [`kernel-linear-attention`](../wiki/kernels/linear-attention.md) — Linear attention (DeltaNet, GDN, KDA, GLA) on MACA — source-reported
 - [`kernel-mctlass-integration`](../wiki/kernels/mctlass-integration.md) — mcTlass consumer integration and reachability — source-reported
 - [`kernel-moe`](../wiki/kernels/moe.md) — MoE gating, routing, activation and expert GEMM on MACA — source-reported
@@ -219,8 +222,10 @@ Kernel/technique/source pages that cite a repository variant.
 - [`doc-tileops-dense-gemm-maca`](../sources/docs/tileops-dense-gemm-maca.md) — TileOPs-Metax dense GEMM paths and MACA selection
 - [`kernel-activation`](../wiki/kernels/activation.md) — Gated activations (SiLU/SwiGLU/GELU) — source-reported
 - [`kernel-dense-gemm`](../wiki/kernels/dense-gemm.md) — Dense GEMM (BF16/FP8) — source-reported
+- [`kernel-elementwise`](../wiki/kernels/elementwise.md) — Streaming elementwise ops: add, bias add and dropout — source-reported
 - [`kernel-grouped-gemm`](../wiki/kernels/grouped-gemm.md) — Grouped GEMM and masked grouped GEMM on MACA — source-reported
 - [`kernel-kv-cache`](../wiki/kernels/kv-cache.md) — KV-cache write, reshape and FP8 layout on MACA — source-reported
+- [`kernel-layernorm`](../wiki/kernels/layernorm.md) — LayerNorm and fused LayerNorm on MACA — source-reported
 - [`kernel-linear-attention`](../wiki/kernels/linear-attention.md) — Linear attention (DeltaNet, GDN, KDA, GLA) on MACA — source-reported
 - [`kernel-moe`](../wiki/kernels/moe.md) — MoE gating, routing, activation and expert GEMM on MACA — source-reported
 - [`kernel-paged-attention`](../wiki/kernels/paged-attention.md) — Paged attention (decode and prefill) on MACA — source-reported

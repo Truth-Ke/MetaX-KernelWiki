@@ -72,6 +72,11 @@ place of `kernel-moe`.
   `## Variant Selection` first, or run
   `get_page.py <kernel-id> --frontmatter-only` for variant status without the
   body.
+- If no contract or keyword page matches, read `kernel-bases.md`. Name the
+  structural basis (Contraction, Reduction/Scan, Streaming, Layout/Indexing)
+  and the isomorphic page, or split the operator into primitives from two
+  bases. If neither is defensible, exit source-only with the query that
+  returned nothing. Do not stretch an unrelated page into a match.
 
 **Stop when (API branch)**
 

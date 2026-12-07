@@ -3,6 +3,11 @@
 
 # By operator
 
+## bias-dropout
+
+- `elementwise-bias-dropout` [kernel-elementwise](../wiki/kernels/elementwise.md)
+  - Variants: `elem-mcoplib-fused-bias-dropout`, `elem-tileops-add`, `elem-tileops-dropout`
+
 ## conv2d
 
 - `conv2d-direct-nchw-3x3` [kernel-stencil-conv](../wiki/kernels/stencil-conv.md)
@@ -21,6 +26,31 @@
 
 - `grouped-gemm-contiguous` [kernel-grouped-gemm](../wiki/kernels/grouped-gemm.md)
   - Variants: `grouped-mcoplib-mctlass-int8`, `grouped-mctlass-device`, `grouped-tileops-general`, `grouped-mcflashinfer-segment`
+
+## indexer-norm-rope
+
+- `layernorm-k-rope` [kernel-layernorm](../wiki/kernels/layernorm.md)
+  - Variants: `layernorm-mcoplib-indexer-k`
+
+## layernorm
+
+- `layernorm` [kernel-layernorm](../wiki/kernels/layernorm.md)
+  - Variants: `layernorm-tileops-fragment`, `layernorm-tileops-warp-row`, `layernorm-flashattn-csrc`
+
+## layernorm-ada
+
+- `layernorm-ada` [kernel-layernorm](../wiki/kernels/layernorm.md)
+  - Variants: `layernorm-tileops-ada`
+
+## layernorm-backward
+
+- `layernorm-backward` [kernel-layernorm](../wiki/kernels/layernorm.md)
+  - Variants: `layernorm-flashattn-csrc`
+
+## layernorm-fused-add
+
+- `layernorm-fused-add` [kernel-layernorm](../wiki/kernels/layernorm.md)
+  - Variants: `layernorm-tileops-fused-add-fragment`, `layernorm-tileops-fused-add-held`, `layernorm-flashattn-csrc`
 
 ## masked-grouped-gemm
 
@@ -71,3 +101,8 @@
 ## transpose
 
 - `transpose-2d-bf16` [kernel-transpose](../wiki/kernels/transpose.md)
+
+## vector-add
+
+- `elementwise-vector-add` [kernel-elementwise](../wiki/kernels/elementwise.md)
+  - Variants: `elem-mcoplib-fused-bias-dropout`, `elem-tileops-add`

@@ -70,7 +70,7 @@ contracts:
     variant_conditions:
       rmsnorm-mcoplib-default-op: "set rms_div=False; the default rms_div=True divides by RMS instead"
       rmsnorm-mcoplib-vllm-c: "zero_centered=false; the installed 4-arg wheel has no zero_centered argument"
-    boundary: "Not LayerNorm: there is no mean subtraction in this corpus. Not fused-add: use rmsnorm-fused-add when a residual input and in-place residual update are required. C550 is family-inherited; no C550 run exists."
+    boundary: "Not LayerNorm: RMSNorm has no mean subtraction; use kernel-layernorm for mean-centered normalization. Not fused-add: use rmsnorm-fused-add when a residual input and in-place residual update are required. C550 is family-inherited; no C550 run exists."
     evidence: [exp-c500-mcoplib-rms-norm, doc-mcoplib-operator-manual, commit-mcoplib-bb5fab97837e]
   - contract_id: rmsnorm-fused-add
     operator: rmsnorm-fused-add
@@ -327,7 +327,8 @@ The forward evidence on this page covers different contracts.
 > partial/unmeasured, not preferred. For fused-add with an in-place residual,
 > use `rmsnorm-mcoplib-default-op` or the vLLM `_C` fused-add entry and confirm
 > the `rms_div` convention first. This page is **not** LayerNorm: no
-> implementation here subtracts the mean.
+> implementation here subtracts the mean; use `kernel-layernorm` for the
+> mean-centered contract.
 
 ## Contract routing
 
@@ -336,7 +337,7 @@ The forward evidence on this page covers different contracts.
 | plain RMSNorm, no residual input | `rmsnorm-textbook` | `rmsnorm-mcoplib-vllm-c`, `rmsnorm-mcoplib-default-op` (`rms_div=False`), `rmsnorm-tileops-tilelang`, `rmsnorm-mcflashinfer` | weight shape/dtype, epsilon, zero_centered, cast order, input stride |
 | residual input, caller observes `input`/`residual` updated in place | `rmsnorm-fused-add` | `rmsnorm-mcoplib-default-op`, `rmsnorm-mcoplib-vllm-c`, `rmsnorm-mcflashinfer` | residual dtype/stride, zero_centered, whether both outputs are written |
 | per-head Q/K normalization, V copied unchanged | `rmsnorm-qk-per-head` | `rmsnorm-mcoplib-qk` | head_dim multiple of 16 lanes, packed Q/K layout |
-| LayerNorm (mean subtraction) | no contract in this corpus | none | do not use RMSNorm; the formula differs by the mean term |
+| LayerNorm (mean subtraction) | `layernorm` / `layernorm-fused-add` | `kernel-layernorm` | do not use RMSNorm; the formula differs by the mean term |
 
 `query.py --operator rmsnorm --contract residual=false` returns the textbook
 contract; `--operator rmsnorm-fused-add --contract mutation=in-place-residual`

@@ -112,6 +112,13 @@ STOPWORDS = {
     "by", "that", "this", "vs", "versus",
 }
 
+# Task words describe the stage of work, not the kernel. They are ignored
+# when any content word remains, but still searched when they are the only
+# word the user gave.
+TASK_WORDS = {"forward", "backward", "fwd", "bwd"}
+# These words are meaningful but appear on too many pages to rank a topic.
+LOW_WEIGHT_WORDS = {"mask", "input", "output", "implementation", "impl"}
+
 
 def phrase_pairs(text):
     # Keep SDK versions intact so 3.8 does not match every longer 3.8.x build.
@@ -119,8 +126,99 @@ def phrase_pairs(text):
     return set(zip(words, words[1:]))
 
 
+def alias_phrases(text):
+    """Return normalized multi-word aliases present in the query.
+
+    A hyphenated alias such as ``layer-norm`` would otherwise split into two
+    weak words and never reach its canonical page. Matching the phrase keeps
+    the alias as one keyword, which then expands through ``expand_terms``.
+    """
+    low = text.lower()
+    aliases = load_aliases()
+    found = {}
+    for alias in aliases:
+        parts = [re.escape(w) for w in re.split(r"[\s_-]+", alias) if w]
+        if len(parts) < 2:
+            continue
+        pattern = (r"(?<![a-z0-9])" + r"[\s_-]+".join(parts)
+                   + r"(?![a-z0-9])")
+        if not re.search(pattern, low):
+            continue
+        # Nested aliases ("block-sparse", "block-sparse-attention",
+        # "sparse-attention") share one target; keep the longest match so the
+        # target page receives one route bonus, not three.
+        target = aliases[alias]
+        if target not in found or len(alias) > len(found[target]):
+            found[target] = alias
+    return sorted(found.values(), key=len, reverse=True)
+
+
+def _term_in_text(term, text):
+    parts = [re.escape(w) for w in re.split(r"[\s_-]+", str(term).lower()) if w]
+    if not parts:
+        return False
+    return bool(re.search(r"(?<![a-z0-9])" + r"[\s_-]+".join(parts)
+                          + r"(?![a-z0-9])", text))
+
+
+def decomposition_for(text):
+    """Return a registered no-page decomposition whose words all appear."""
+    spec = load_yaml(WIKI_ROOT / "data" / "kernel-bases.yaml", {}) or {}
+    low = text.lower()
+    for name in spec.get("decompositions") or {}:
+        parts = [p for p in re.split(r"[\s_-]+", str(name).lower()) if p]
+        if parts and all(
+            re.search(r"(?<![a-z0-9])" + re.escape(p) + r"(?![a-z0-9])", low)
+            for p in parts
+        ):
+            return str(name)
+    return ""
+
+
+SCOPE_FILTERS = (
+    "type", "tag", "chip", "dtype", "repo", "language", "kernel_type",
+    "symptom", "sdk", "api_kind", "confidence", "reproducibility",
+    "correctness_status", "benchmark_status", "has_code", "operator",
+    "contract", "route",
+)
+
+
+def has_scope_filter(args):
+    """True when a filter may explain an empty result set."""
+    return any(bool(getattr(args, name, None)) for name in SCOPE_FILTERS)
+
+
+def fallback_hint(text):
+    """One-line structural fallback for a query with no direct page."""
+    spec = load_yaml(WIKI_ROOT / "data" / "kernel-bases.yaml", {}) or {}
+    low = text.lower()
+    bases = []
+    for name, basis in (spec.get("bases") or {}).items():
+        if not isinstance(basis, dict):
+            continue
+        if any(_term_in_text(term, low) for term in basis.get("terms") or []):
+            bases.append((name, basis))
+    if bases:
+        pieces = []
+        for name, basis in bases[:2]:
+            pages = ", ".join(str(p) for p in basis.get("pages") or [])
+            pieces.append(f"{name} -> {pages}")
+        return ("[fallback] No direct page; isomorphic base(s): "
+                + "; ".join(pieces)
+                + ". Read one page with get_page.py and verify its contract.")
+    for name, dec in (spec.get("decompositions") or {}).items():
+        if _term_in_text(name, low):
+            parts = "; ".join(str(p) for p in (dec or {}).get("parts") or [])
+            return (f"[fallback] No direct page; decompose {name}: {parts}. "
+                    "No fused page in this snapshot.")
+    return ("[source-only] No page and no registered base term matched; read "
+            "references/kernel-bases.md before declaring a gap; do not invent "
+            "an implementation.")
+
+
 def score_page(page, keywords, query_pairs, qualifiers):
     fm, body = page["fm"], page["body"]
+    page_id = str(fm.get("id", "")).lower()
     title = str(fm.get("title", "")).lower()
     api_text = str(fm.get("api_name", "")).lower()
     tag_text = " ".join(sorted(all_tags_of(fm))).lower()
@@ -134,12 +232,18 @@ def score_page(page, keywords, query_pairs, qualifiers):
     ).lower()
     score = 0
     for kw in keywords:
-        if kw.lower() in STOPWORDS:
+        kw_l = kw.lower()
+        if kw_l in STOPWORDS:
             continue
+        weight = 0.25 if kw_l in LOW_WEIGHT_WORDS else 1.0
         best = 0
         for term in expand_terms(kw):
             t = term.lower()
             s = 0
+            if t == page_id and page_id.startswith(("kernel-", "template-")):
+                # A canonical operator alias is a direct route, not a weak
+                # text hit. Language/page-id aliases do not get this boost.
+                s += 20
             if t in title:
                 s += 10
             if t in api_text:
@@ -155,7 +259,7 @@ def score_page(page, keywords, query_pairs, qualifiers):
             best = max(best, s)
         if kw.isdigit():
             best *= 3
-        score += min(best, 6) if kw in qualifiers else best
+        score += (min(best, 6) if kw in qualifiers else best) * weight
     # Adjacent terms in a title or section locate a topic more reliably than
     # independent mentions scattered through a long catalog.
     if query_pairs:
@@ -327,7 +431,8 @@ def page_routes(page):
     languages.update(v.get("language", "") for v in fm.get("variants", []))
     if page["ptype"] == "wiki-api" and fm.get("id", "").startswith("api-mctlass-"):
         return {"mctlass"}
-    for language, route in (("mctlass-cpp", "mctlass"), ("tilelang", "tilelang"), ("triton", "mctriton")):
+    for language, route in (("cuda-cpp", "cuda-cpp"), ("mctlass-cpp", "mctlass"),
+                            ("tilelang", "tilelang"), ("triton", "mctriton")):
         if language in languages:
             routes.add(route)
     return routes
@@ -346,7 +451,8 @@ def author_targets(pages, query, operator):
                     candidates.append((len(name), fm["id"], contract))
         if not operator:
             for name, target in aliases.items():
-                if target == fm.get("id") and f"-{name}-" in phrase:
+                if (target == fm.get("id") and f"-{name}-" in phrase
+                        and target.startswith(("kernel-", "template-"))):
                     candidates.append((len(name), target, None))
     length = max((item[0] for item in candidates), default=0)
     targets = {}
@@ -619,22 +725,46 @@ def main():
                 sys.exit(3)
             return
 
+    raw_query = " ".join(args.query)
     keywords = []
     for q in args.query:
         for tok in re.split(r"\s+", q.strip()):
+            tok = tok.strip(".,;:!?()[]{}\"'")
             if tok:
                 keywords.append(tok.lower())
+    keywords.extend(alias_phrases(raw_query))
+    keywords = list(dict.fromkeys(keywords))
+    dec_name = decomposition_for(raw_query)
+    if dec_name:
+        # A registered decomposition has no page of its own. If the query is
+        # only that phrase (plus chip/dtype qualifiers), score the phrase so
+        # "product" does not find hardware pages. A query with another content
+        # word keeps normal scoring and can still reach a direct page.
+        dec_parts = set(re.split(r"[\s_-]+", dec_name))
+        scope_terms = load_tag_data()["chip_ids"] | load_tag_data()["dtypes"]
+        other_content = [
+            kw for kw in keywords
+            if kw not in STOPWORDS and kw not in TASK_WORDS
+            and kw not in dec_parts
+            and not scope_terms.intersection(expand_terms(kw))
+        ]
+        if not other_content:
+            keywords = [dec_name]
+    content_keywords = [kw for kw in keywords
+                        if kw not in STOPWORDS and kw not in TASK_WORDS]
+    scoring_keywords = content_keywords or keywords
 
-    if keywords:
+    if scoring_keywords:
         tags = load_tag_data()
         scope_terms = tags["chip_ids"] | tags["dtypes"]
-        qualifiers = {kw for kw in keywords if scope_terms.intersection(expand_terms(kw))}
+        qualifiers = {kw for kw in scoring_keywords
+                      if scope_terms.intersection(expand_terms(kw))}
         # A chip or dtype refines a topic but should not outrank its name.
-        if not set(keywords) - qualifiers - STOPWORDS:
+        if not set(scoring_keywords) - qualifiers - STOPWORDS:
             qualifiers.clear()
-        query_pairs = phrase_pairs(" ".join(keywords))
+        query_pairs = phrase_pairs(" ".join(scoring_keywords))
         for p in pages:
-            p["_score"] = score_page(p, keywords, query_pairs, qualifiers)
+            p["_score"] = score_page(p, scoring_keywords, query_pairs, qualifiers)
         pages = [p for p in pages if p["_score"] > 0 or p["fm"].get("id") in scoped_targets]
         pages.sort(key=lambda x: (
             0 if any(c["status"] == "exact" for c in x.get("_contracts") or []) else 1,
@@ -645,17 +775,24 @@ def main():
         pages.sort(key=lambda x: (x["fm"].get("id") not in scoped_targets,
                                   -x.get("_kernel_type_exact", 0), x["path"]))
 
+    hinted = False
     if args.intent == "write":
         matched_targets = [p for p in pages if p["fm"].get("id") in scoped_targets]
-        matched_operators = {c["operator"] for p in matched_targets for c in targets[p["fm"]["id"]]}
+        matched_contracts = [c for p in matched_targets
+                             for c in targets[p["fm"]["id"]]]
+        matched_operators = {c["operator"] for c in matched_contracts}
         worked = any(p["fm"].get("library") == "standalone"
                      and matched_operators.intersection(p["fm"].get("operators", []))
                      and page_matches(p, args) and args.route in (None, "cuda-cpp")
                      for p in all_pages)
         if not targets:
             print("[coverage] No operator contract identified for this query.", file=sys.stderr)
+            print(fallback_hint(raw_query), file=sys.stderr)
+            hinted = True
         elif not matched_targets:
             print("[coverage] Operator is indexed, but has no matching page in the requested scope.", file=sys.stderr)
+        elif not matched_contracts:
+            print("[coverage] Alias target found; no operator contract is indexed.", file=sys.stderr)
         elif not worked:
             print("[coverage] Operator guidance found. No standalone worked tree is recorded for this contract.",
                   file=sys.stderr)
@@ -665,6 +802,9 @@ def main():
     if total > len(pages):
         print(f"# showing {len(pages)} of {total} matches; use --limit {total} to see all",
               file=sys.stderr)
+    if (total == 0 and keywords and not hinted
+            and not has_scope_filter(args)):
+        print(fallback_hint(raw_query), file=sys.stderr)
 
     if args.as_json:
         print(json.dumps([
@@ -685,10 +825,9 @@ def main():
         return
 
     if not pages:
-        if args.as_json:
-            print("[]")
-        elif not args.paths_only:
-            print("No matching pages.")
+        if total:
+            return
+        print("No matching pages.")
         if args.strict:
             sys.exit(3)
         return

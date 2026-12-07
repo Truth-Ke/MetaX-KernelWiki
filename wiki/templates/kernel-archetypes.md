@@ -142,7 +142,9 @@ RMSNorm, LayerNorm, softmax, per-token quantization.
 
 Sources: `mcoplib/kernel/rms_norm_vllm.cuh`,
 `mcoplib/op/qk_rms_norm.cu`, `McFlashInfer/include/flashinfer/norm.cuh`,
-`McFlashInfer/csrc/flashinfer_norm_ops.cu`.
+`McFlashInfer/csrc/flashinfer_norm_ops.cu`. LayerNorm's mean-centered contract
+and its TileOPs / flash-attn evidence are on `kernel-layernorm`; do not map
+RMSNorm sources to it.
 
 ## Scan and recurrent state
 

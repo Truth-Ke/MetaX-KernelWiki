@@ -127,22 +127,22 @@ def test_filter_aliases():
 def test_contract_list_has_first_batch_operators():
     p = run(str(SCRIPTS / "query.py"), "--list-contracts")
     assert p.returncode == 0, p.stderr
-    for operator in ("rmsnorm", "rmsnorm-fused-add", "scaled-gemm-w8a8",
-                     "masked-grouped-gemm", "segmented-scan"):
+    for operator in ("rmsnorm", "rmsnorm-fused-add", "layernorm",
+                     "scaled-gemm-w8a8", "masked-grouped-gemm",
+                     "segmented-scan"):
         assert operator in p.stdout, operator
 
 
-def test_contract_layernorm_has_no_match():
-    # The corpus has no LayerNorm implementation. A contract query must say so
-    # instead of returning RMSNorm because the words are related.
+def test_contract_layernorm_matches_kernel_page():
     p = run(str(SCRIPTS / "query.py"), "layer_norm", "--operator", "layer-norm",
             "--strict", "--compact")
-    assert p.returncode == 3
-    assert "No contract match." in p.stdout
+    assert p.returncode == 0, p.stderr
+    assert "kernel-layernorm" in p.stdout
     p = run(str(SCRIPTS / "query.py"), "layer_norm", "--operator", "layer-norm",
             "--strict", "--json")
-    assert p.returncode == 3
-    assert p.stdout.strip() == "[]"
+    assert p.returncode == 0, p.stderr
+    ids = [row["frontmatter"]["id"] for row in json.loads(p.stdout)]
+    assert "kernel-layernorm" in ids
 
 
 def test_contract_plain_rmsnorm_excludes_fused_add():
@@ -489,7 +489,7 @@ def test_get_page_include_artifacts_json():
     assert by_path["test_rms_norm_installed.py"]["role"] == "derived-source"
 
 
-def test_get_page_include_artifacts_uses_legacy_template_path():
+def test_get_page_include_artifacts_uses_template_path():
     p = run(str(SCRIPTS / "get_page.py"), "template-mctlass-dense-gemm",
             "--include-artifacts", "--json")
     assert p.returncode == 0, p.stderr

@@ -29,8 +29,9 @@ aliases:
   fused_add_rmsnorm: rmsnorm
   fused-add-rmsnorm: rmsnorm
   add_rmsnorm: rmsnorm
-  layer_norm: layernorm
-  "layer norm": layernorm
+  layer_norm: kernel-layernorm
+  "layer norm": kernel-layernorm
+  layernorm: kernel-layernorm
   fa: flash-attention
   fa2: flash-attention
   fa3: flash-attention
@@ -59,8 +60,21 @@ aliases:
   rotary_embedding: rope
   rotary: rope
   "rotary embedding": rope
-  top_k: topk
+  top-k: kernel-sampling
+  topk: kernel-sampling
   top_p: topp
+  min-p: kernel-sampling
+  minp: kernel-sampling
+
+  # Streaming and sparse-layout families
+  vector-add: kernel-elementwise
+  vadd: kernel-elementwise
+  dropout: kernel-elementwise
+  bias-dropout: kernel-elementwise
+  fused-bias-dropout: kernel-elementwise
+  block-sparse: kernel-paged-attention
+  block-sparse-attention: kernel-paged-attention
+  sparse-attention: kernel-paged-attention
 
   # Quantization schemes
   w8a8: w8a8
