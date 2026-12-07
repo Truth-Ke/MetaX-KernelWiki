@@ -375,7 +375,7 @@ into the mctlassEx Python API that selects a prebuilt template inside the
 wheel, or a call into deep_gemm whose default backend is `mctlassEx`. The API
 records are `api-mctlass-ex-fused-moe`,
 `api-mctlass-ex-contiguous-grouped-gemm`,
-`api-mctlass-ex-masked-grouped-gemm` and `api-mctlass-default-gemm`.
+`api-mctlass-ex-masked-grouped-gemm` and `api-mctlass-device-gemm`.
 Template-level consumers are covered first; the live SGLang wheel consumer
 at `5e6ce8f9` follows.
 

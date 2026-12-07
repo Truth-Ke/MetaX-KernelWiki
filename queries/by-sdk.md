@@ -11,7 +11,6 @@ Pages whose recorded SDK range includes this version. `sdk_versions` means obser
 - [`api-mctlass-authoring-guide`](../wiki/api/mctlass-authoring-guide.md) — mcTlass operator authoring guide
 - [`api-mctlass-conv`](../wiki/api/mctlass-conv.md) — mcTlass convolution (Conv2d / Conv3d implicit GEMM)
 - [`api-mctlass-cute-layer`](../wiki/api/mctlass-cute-layer.md) — mcTlass vendored CuTe layer
-- [`api-mctlass-default-gemm`](../wiki/api/mctlass-default-gemm.md) — mcTlass DefaultGemm selection
 - [`api-mctlass-device-gemm`](../wiki/api/mctlass-device-gemm.md) — mcTlass device GEMM
 - [`api-mctlass-epilogue`](../wiki/api/mctlass-epilogue.md) — mcTlass epilogue
 - [`api-mctlass-ex-contiguous-grouped-gemm`](../wiki/api/mctlass-ex-contiguous-grouped-gemm.md) — MCTlassEx contiguous grouped GEMM
@@ -23,7 +22,6 @@ Pages whose recorded SDK range includes this version. `sdk_versions` means obser
 - [`api-mctlass-example-dense-gemm`](../wiki/api/mctlass-example-dense-gemm.md) — mcTlass dense GEMM example (C500, FP16/BF16)
 - [`api-mctlass-gemm-kernel-catalog`](../wiki/api/mctlass-gemm-kernel-catalog.md) — mcTlass GEMM kernel-class catalog
 - [`api-mctlass-layout`](../wiki/api/mctlass-layout.md) — mcTlass tensor-op layouts
-- [`api-mctlass-multistage`](../wiki/api/mctlass-multistage.md) — mcTlass multistage and MACA async copy
 - [`api-mctlass-public-core`](../wiki/api/mctlass-public-core.md) — mcTlass public core utilities
 - [`api-mctlass-public-transform`](../wiki/api/mctlass-public-transform.md) — mcTlass transform iterators and thread maps
 - [`api-mctlass-reduction`](../wiki/api/mctlass-reduction.md) — mcTlass reduction (TensorReduction, ReduceSplitK, thread/CTA reductions)

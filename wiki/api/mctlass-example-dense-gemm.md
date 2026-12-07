@@ -21,7 +21,7 @@ constraints:
   - "N%4==0 and K%8==0 are required by the 64-bit epilogue stores and 128-bit mainloop loads. can_implement() returns kSuccess unconditionally, so the caller must enforce them; the example exits 6 instead of launching."
   - "Workspace is 0 bytes. lda/ldb/ldc/ldd and threadblock_count are stored in Params but not read by this specialization; grid_x=N/128, grid_y=M/128 come from host_problem_sizes."
   - "device::MacaGemmUniversal is not a fallback: its dense kernel does not compile against the SDK's classic epilogue (3 errors)."
-related: [lang-mctlass, api-mctlass-authoring-guide, api-mctlass-device-gemm, api-mctlass-default-gemm, api-mctlass-multistage, api-mctlass-threadblock-mma, api-mctlass-epilogue, kernel-grouped-gemm, technique-shared-memory-tiling, technique-mctlass-optimization-map]
+related: [lang-mctlass, api-mctlass-authoring-guide, api-mctlass-device-gemm, api-mctlass-device-gemm, api-mctlass-threadblock-mma, api-mctlass-threadblock-mma, api-mctlass-epilogue, kernel-grouped-gemm, technique-shared-memory-tiling, technique-mctlass-optimization-map]
 sources: [sdk-maca-3-8-2-6, exp-c500-mctlass-base-gemm-mismatch, exp-c500-device-selection, doc-mcoplib-gemm-tn-configure, repo-mctlass-readme-mx]
 artifact_dir: artifacts/examples/mctlass/dense_gemm_c500_authoring
 version_sensitive: vs-mctlass-2.20.2-xcore1
@@ -455,8 +455,6 @@ The empty primary that makes the dense path a no-op
   [`references/mctlass-reading-guide.md`](../../references/mctlass-reading-guide.md)
   (layer stack, template parameters to record, public-vs-SDK rules).
 - API pages: [`api-mctlass-device-gemm`](mctlass-device-gemm.md),
-  [`api-mctlass-default-gemm`](mctlass-default-gemm.md),
-  [`api-mctlass-multistage`](mctlass-multistage.md),
   [`api-mctlass-threadblock-mma`](mctlass-threadblock-mma.md),
   [`api-mctlass-epilogue`](mctlass-epilogue.md),
   [`api-mctlass-gemm-kernel-catalog`](mctlass-gemm-kernel-catalog.md).

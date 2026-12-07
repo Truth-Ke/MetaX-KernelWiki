@@ -1469,4 +1469,4 @@ K-block ordering (`:132-137`, `:190-196`). The row-major specialization has a
 ## Related
 
 `api-mctlass-warp-mma`, `api-mctlass-arch-mma`, `api-mctlass-threadblock-mma`,
-`api-mctlass-default-gemm`, `api-mctlass-layout`, `technique-wave-reduction`.
+`api-mctlass-device-gemm`, `api-mctlass-layout`, `technique-wave-reduction`.

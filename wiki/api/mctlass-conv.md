@@ -29,7 +29,7 @@ constraints:
   - "ImplicitGemmConvolutionFusion and ImplicitGemmConvolutionWithFusedEpilogue compute gemm_k_iterations with the default analytic/group=None/threadblock_N=0 arguments and hard-code kGroupMode = kNone; their counts are correct only for the shipped analytic/optimized specializations. Fusion-builder epilogues hard-code PartitionsK = 1."
   - "Conv2dProblemSize and Conv3dProblemSize operator== compare wrong fields (W vs H; stride_w vs stride_h; dilation_h twice and dilation_w never) and ignore groups; do not use them for dispatch or caching."
   - "The fused scale+bias+relu conv paths are non-functional: scale_bias_relu_transform.h is wrapped in #if 0 and reaches assert(0); WgradScaleBiasReluTransform's operand is Array<__half2,2>, so it is fp16-only even if the guard were lifted."
-related: [api-mctlass-layout, api-mctlass-epilogue, api-mctlass-multistage, api-mctlass-threadblock-mma, lang-mctlass]
+related: [api-mctlass-layout, api-mctlass-epilogue, api-mctlass-threadblock-mma, api-mctlass-threadblock-mma, lang-mctlass]
 sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 summary: mcTlass convolution uses implicit GEMM with layout, iterator and architecture constraints. Use this API page for library integration. For standalone FP32 NCHW 3×3 direct convolution, read kernel-stencil-conv.

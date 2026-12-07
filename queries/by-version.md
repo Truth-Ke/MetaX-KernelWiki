@@ -28,8 +28,6 @@ Version-sensitive knowledge. A page is only valid within the recorded range.
 - page: [`wiki/kernels/grouped-gemm.md`](../wiki/kernels/grouped-gemm.md)
 - page: [`wiki/api/mctlass-device-gemm.md`](../wiki/api/mctlass-device-gemm.md)
 - page: [`wiki/api/mctlass-arch-mma.md`](../wiki/api/mctlass-arch-mma.md)
-- page: [`wiki/api/mctlass-multistage.md`](../wiki/api/mctlass-multistage.md)
-- page: [`wiki/api/mctlass-default-gemm.md`](../wiki/api/mctlass-default-gemm.md)
 - page: [`wiki/api/mctlass-threadblock-mma.md`](../wiki/api/mctlass-threadblock-mma.md)
 - page: [`wiki/api/mctlass-warp-mma.md`](../wiki/api/mctlass-warp-mma.md)
 - page: [`wiki/api/mctlass-layout.md`](../wiki/api/mctlass-layout.md)

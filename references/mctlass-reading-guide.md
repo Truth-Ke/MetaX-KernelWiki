@@ -74,7 +74,7 @@ Record initiating threads, transfer granularity, shared layout, barrier
 counts, wait conditions, buffer lifetime, stage dependencies, and whether real
 copy/compute overlap was demonstrated. Do not write "MACA has no async copy"
 because the CUDA path is disabled. Exact public/SDK lines are in
-`wiki/languages/mctlass.md` and `wiki/api/mctlass-multistage.md`.
+`wiki/languages/mctlass.md` and `wiki/api/mctlass-threadblock-mma.md`.
 
 ## What to capture for every API
 

@@ -22,7 +22,7 @@ constraints:
   - "Stages, ThreadblockSwizzle and IsGroupWiseQuant do not change the shipped dense/grouped kernels: the specializations hard-code their own stage count, and the MACA run() derives its own grid."
   - "Every Maca* device wrapper returns workspace size 0; there is no split-K workspace and no split-K implementation on these paths. batch_count is a batch dimension."
   - "C550 claims are family-inherited from C500 (same XCORE 1.0); no C550 compile or run exists."
-related: [api-mctlass-device-gemm, api-mctlass-default-gemm, api-mctlass-threadblock-mma, api-mctlass-threadblock-mma, api-mctlass-warp-mma, api-mctlass-arch-mma, api-mctlass-multistage, api-mctlass-epilogue, api-mctlass-layout, api-mctlass-example-dense-gemm, api-mctlass-ex-scaled-gemm, api-mctlass-ex-contiguous-grouped-gemm, lang-mctlass, lang-mxcc, migration-cutlass-to-mctlass, kernel-dense-gemm, kernel-grouped-gemm, kernel-quantization, technique-swizzling, technique-shared-memory-tiling, technique-register-budgeting, technique-epilogue-fusion, technique-split-k, technique-persistent-kernels, technique-grouped-gemm-persistent, technique-dispatch-cost-model, technique-wave-filling-tiles, technique-software-pipeline, technique-vectorized-loads, technique-occupancy-tuning, technique-mctlass-optimization-map, pattern-silent-wrong-answer, pattern-silent-no-launch]
+related: [api-mctlass-device-gemm, api-mctlass-device-gemm, api-mctlass-threadblock-mma, api-mctlass-threadblock-mma, api-mctlass-warp-mma, api-mctlass-arch-mma, api-mctlass-threadblock-mma, api-mctlass-epilogue, api-mctlass-layout, api-mctlass-example-dense-gemm, api-mctlass-ex-scaled-gemm, api-mctlass-ex-contiguous-grouped-gemm, lang-mctlass, lang-mxcc, migration-cutlass-to-mctlass, kernel-dense-gemm, kernel-grouped-gemm, kernel-quantization, technique-swizzling, technique-shared-memory-tiling, technique-register-budgeting, technique-epilogue-fusion, technique-split-k, technique-persistent-kernels, technique-grouped-gemm-persistent, technique-dispatch-cost-model, technique-wave-filling-tiles, technique-software-pipeline, technique-vectorized-loads, technique-occupancy-tuning, technique-mctlass-optimization-map, pattern-silent-wrong-answer, pattern-silent-no-launch]
 sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-readme, repo-flashattn-readme, repo-mcflashinfer-readme, exp-c500-mctlass-base-gemm-mismatch, doc-mcoplib-code-structure, repo-vllm-metax-python-api-ops]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 aliases: [mctlass-authoring, mctlass-operator-guide]
@@ -40,7 +40,7 @@ aliases: [mctlass-authoring, mctlass-operator-guide]
 > `device::MacaGemmUniversal` instantiation fails at the epilogue call site.
 > Every rule below is header- or symbol-derived unless marked otherwise.
 
-This page is the operating manual. The catalogs (`api-mctlass-default-gemm`,
+This page is the operating manual. The catalogs (`api-mctlass-device-gemm`,
 `api-mctlass-threadblock-mma`, `api-mctlass-gemm-kernel-catalog`,
 `api-mctlass-epilogue`, `api-mctlass-layout`) describe what each template does;
 this page says what to instantiate, what to write on the host, how to build it,
@@ -562,7 +562,7 @@ path.
 | Occupancy / register budget | `WarpShape` (sets `kThreadCount`), `__launch_bounds__` in a new specialization | Warp shape only within the fixed wave count; no per-kernel launch-bounds knob | `technique-occupancy-tuning`, `technique-register-budgeting` |
 | Vectorization | `AlignmentA/B` → `Array<Element,N>` and the `K % alignment` check | Partly: the hand-written kernels use fixed 128-bit `LdgType`; changing alignment does not widen loads | `technique-vectorized-loads` |
 | Swizzle (LDS bank conflicts) | Shared-memory layout inside each `maca_mma_multistage_*` file | Only by editing/adding a specialization | `technique-swizzling` |
-| Multistage / pipeline depth | `Stages` template arg | **Dead**: specializations hard-code `kStage`/`kStages` | `technique-software-pipeline`, `technique-async-copy-maca`, `api-mctlass-multistage` |
+| Multistage / pipeline depth | `Stages` template arg | **Dead**: specializations hard-code `kStage`/`kStages` | `technique-software-pipeline`, `technique-async-copy-maca`, `api-mctlass-threadblock-mma` |
 | Shared-memory sizing | `MacaMmaBase::SharedStorage`, per-specialization `kSmemSize` | Fixed per specialization; the kernel allocates `__shared__ int8_t smem_data[kSmemSize]` (`kernel/maca_gemm_universal.h:464`) | `technique-shared-memory-tiling` |
 | Epilogue fusion (bias, scale, azp) | `EpilogueOutputOp` + `ScaleType::ScaleBiasKind` | Yes — the value is encoded in the template; pick 0/1/10/11/(1xx)/(11xx) | `technique-epilogue-fusion`, `api-mctlass-epilogue` |
 | Split-K | `GemmUniversalMode`, `batch_count` | **Not implemented**: grid_z = batch_count, no semaphore/reduction; workspace 0 | `technique-split-k` |
@@ -835,10 +835,10 @@ CuTe atoms (`kernel_traits.h`) instead. Do not treat it as the SDK path in §4.
 
 Worked example and compile probe: `api-mctlass-example-dense-gemm`; Python
 W8A8 API: `api-mctlass-ex-scaled-gemm`. Template catalogs:
-`api-mctlass-default-gemm`, `api-mctlass-threadblock-mma`,
+`api-mctlass-device-gemm`, `api-mctlass-threadblock-mma`,
 `api-mctlass-gemm-kernel-catalog`, `api-mctlass-threadblock-mma`,
 `api-mctlass-warp-mma`, `api-mctlass-arch-mma`, `api-mctlass-epilogue`,
-`api-mctlass-layout`, `api-mctlass-multistage`. Build and model:
+`api-mctlass-layout`, `api-mctlass-threadblock-mma`. Build and model:
 `lang-mctlass`, `lang-mxcc`, `migration-cutlass-to-mctlass`. Failure patterns:
 `pattern-silent-wrong-answer`, `pattern-silent-no-launch`. Techniques:
 `technique-dispatch-cost-model`, `technique-wave-filling-tiles`,

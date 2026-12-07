@@ -9,7 +9,7 @@ reproducibility: snippet
 prerequisites:
   - "A loop with independent load and compute phases (GEMM, attention, scan)."
   - "Enough shared memory for multiple stages; 64 KiB/AP on C500."
-related: [technique-double-buffering, technique-async-copy-maca, api-mctlass-multistage, pattern-pipeline-stalls]
+related: [technique-double-buffering, technique-async-copy-maca, api-mctlass-threadblock-mma, pattern-pipeline-stalls]
 sources: [sdk-maca-3-8-2-6, doc-metax-c500-architecture, doc-metax-gemm-optimization, repo-flashmla-kernel-traits, repo-tilelang-metax-maca-backend]
 evidence_basis: "The `MACA_CP_ASYNC_ACTIVATED=0` no-op path is header-verified in the installed SDK 3.8.2.6; stage-count guidance and multistage shapes are source-reported from vendor guides and consumer code. No pipeline microbenchmark was run for this page."
 ---
@@ -80,4 +80,4 @@ throughput number.
 ## Related
 
 `technique-double-buffering`, `technique-async-copy-maca`,
-`api-mctlass-multistage`, `pattern-pipeline-stalls`.
+`api-mctlass-threadblock-mma`, `pattern-pipeline-stalls`.

@@ -6,7 +6,7 @@ from: "NVIDIA CUTLASS 2.10.0 (cutlass::, Sm80)"
 to: "MetaX mcTlass 2.10.0 (mctlass::, Sm80 tag, xcore1000)"
 chips: [c500, c550]
 tags: [mctlass, mctlass-base, template-programming, arch-tag, tensorop-layout, threadblock-mma, warp-mma, async-copy, mma, builtin, porting, migration, limitations, version, sdk-header, compile-artifact]
-related: [lang-mctlass, api-mctlass-device-gemm, api-mctlass-arch-mma, api-mctlass-multistage, technique-async-copy-maca, hw-c500, migration-cuda-to-maca, migration-tilelang-cuda-to-maca]
+related: [lang-mctlass, api-mctlass-device-gemm, api-mctlass-arch-mma, api-mctlass-threadblock-mma, technique-async-copy-maca, hw-c500, migration-cuda-to-maca, migration-tilelang-cuda-to-maca]
 sources: [repo-mctlass-readme-mx, sdk-maca-3-8-2-6, repo-flashmla-kernel-traits, repo-flashattn-kernel-traits, exp-c500-device-query, doc-metax-mxmaca-language-compiler]
 confidence: source-reported
 reproducibility: snippet
@@ -344,5 +344,5 @@ and the selected kernel instantiation.
 ## Related
 
 `lang-mctlass`, `api-mctlass-device-gemm`, `api-mctlass-arch-mma`,
-`api-mctlass-multistage`, `technique-async-copy-maca`, `hw-c500`,
+`api-mctlass-threadblock-mma`, `technique-async-copy-maca`, `hw-c500`,
 `migration-cuda-to-maca`, `migration-tilelang-cuda-to-maca`.

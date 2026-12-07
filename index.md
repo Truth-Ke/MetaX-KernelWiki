@@ -41,17 +41,15 @@ conditions and output contract.
 - `wiki/languages/mctlass.md` — Base template model, public/SDK diff and layer stack
 - `wiki/api/mctlass-authoring-guide.md` — decide the API, instantiate it, build and verify it
 - `wiki/api/mctlass-example-dense-gemm.md` — compile-verified C500 FP16/BF16 dense example
-- `wiki/api/mctlass-device-gemm.md` — device GEMM API and arguments
-- `wiki/api/mctlass-default-gemm.md` — default kernel selection
+- `wiki/api/mctlass-device-gemm.md` — device GEMM API, arguments and default selection
 - `wiki/api/mctlass-gemm-kernel-catalog.md` — every kernel class and Maca* factory
-- `wiki/api/mctlass-threadblock-mma.md` — CTA tile, mainloop, class catalog and per-shape specializations
+- `wiki/api/mctlass-threadblock-mma.md` — CTA tile, stages/async copy, mainloop and class catalog
 - `wiki/api/mctlass-warp-mma.md` — warp tile, fragments, policies and conversions
 - `wiki/api/mctlass-arch-mma.md` — MACA builtins and MMA mapping
 - `wiki/api/mctlass-layout.md` — row/column/tensor-op layouts and transform iterators
 - `wiki/api/mctlass-public-transform.md` — public transform iterators, predicates and thread maps
 - `wiki/api/mctlass-public-core.md` — public Array/Matrix/TensorRef/numeric core and its traps
 - `wiki/kernels/mctlass-integration.md` — per-repo consumer reachability map
-- `wiki/api/mctlass-multistage.md` — stages, prefetch, barriers
 - `wiki/api/mctlass-epilogue.md` — accumulator → output
 - `wiki/api/mctlass-conv.md` — Conv2d/Conv3d implicit GEMM
 - `wiki/api/mctlass-reduction.md` — TensorReduction / ReduceSplitK / maca_reduction

@@ -21,7 +21,7 @@ constraints:
   - "int8 gating differs by tree: SDK's 16x16x16 int8 atom is ungated; FlashMLA/flashattn gate 16x16x16 to xcore1000 and 16x16x32 to xcore1500; McFlashInfer has no CuTe int8 atom."
   - "No C550-specific gate exists: the trees know only __MACA_ARCH__ 1000/1500 (flashattn/SDK also treat 1600 as xcore1500); C550 is family-inherited from C500 per vs-mctlass-2.20.2-xcore1, not separately verified."
   - "uint128_t arithmetic on MACA/GCC silently returns 0 or uninitialized data; use it only as a copy payload."
-related: [api-mctlass-arch-mma, api-mctlass-warp-mma, api-mctlass-multistage, api-mctlass-layout, lang-mctlass]
+related: [api-mctlass-arch-mma, api-mctlass-warp-mma, api-mctlass-threadblock-mma, api-mctlass-layout, lang-mctlass]
 sources: [sdk-maca-3-8-2-6, repo-flashmla-readme, repo-flashmla-kernel-traits, repo-flashattn-readme, repo-flashattn-kernel-traits, repo-mcflashinfer-readme, repo-mctlass-readme-mx]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 ---
@@ -232,5 +232,5 @@ the lower half. Do not infer shuffle width or occupancy from any single trait.
 ## Related
 
 `api-mctlass-arch-mma` (2.x MMA builtins, operand order), `api-mctlass-warp-mma`
-(2.x warp iterators, 64-lane wave), `api-mctlass-multistage` (2.x cp.async),
+(2.x warp iterators, 64-lane wave), `api-mctlass-threadblock-mma` (2.x cp.async),
 `api-mctlass-layout` (2.x tensor-op layouts/swizzles), `lang-mctlass`.

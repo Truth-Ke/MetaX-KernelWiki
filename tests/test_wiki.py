@@ -508,19 +508,6 @@ def test_get_page_artifacts_with_frontmatter_only():
     assert "## Provenance gap" not in p.stdout  # page body is still suppressed
 
 
-def test_get_page_artifacts_without_provenance():
-    # The sdk-3.8.2.6 compile bundle has no PROVENANCE.yaml; say so instead of
-    # printing blank role/mode fields.
-    p = run(str(SCRIPTS / "get_page.py"), "exp-c500-device-query",
-            "--body-only", "--include-artifacts")
-    assert p.returncode == 0, p.stderr
-    assert "No PROVENANCE.yaml" in p.stdout
-    p = run(str(SCRIPTS / "get_page.py"), "exp-c500-device-query",
-            "--include-artifacts", "--json")
-    assert p.returncode == 0, p.stderr
-    assert json.loads(p.stdout)["artifact_provenance"] is False
-
-
 def test_artifact_bundle_is_confined_and_reports_skips(tmp_path, monkeypatch):
     sys.path.insert(0, str(SCRIPTS))
     import get_page as G
@@ -685,10 +672,12 @@ def test_indices_have_generated_marker():
         assert text.startswith("<!-- GENERATED"), name
 
 
-def test_lab_artifact_provenance():
+def test_derived_artifact_provenance():
     prov = ROOT / "artifacts/examples/mctlass/dense_gemm_c500_authoring/PROVENANCE.yaml"
     assert prov.exists()
-    assert "Positive lab" in prov.read_text(encoding="utf-8")
+    text = prov.read_text(encoding="utf-8")
+    assert "derived_from:" in text
+    assert "files:" in text
 
 
 def test_relative_links():

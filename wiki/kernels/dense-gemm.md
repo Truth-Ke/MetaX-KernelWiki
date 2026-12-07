@@ -652,7 +652,7 @@ call into the mctlassEx Python API that selects a prebuilt C++ template inside
 the installed wheel. Grouped and masked consumers are on `kernel-grouped-gemm`;
 the API records are `api-mctlass-ex-scaled-gemm`,
 `api-mctlass-ex-hc-prenorm-gemm`, `api-mctlass-device-gemm` and
-`api-mctlass-default-gemm`. Paths are repo-relative unless absolute.
+`api-mctlass-device-gemm`. Paths are repo-relative unless absolute.
 
 | Consumer (HEAD) | Call site | mcTlass API instantiated | Tree | Template arguments / runtime configuration | Built and reached at HEAD | MACA vs NVIDIA |
 |---|---|---|---|---|---|---|

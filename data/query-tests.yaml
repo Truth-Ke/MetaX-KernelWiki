@@ -32,7 +32,7 @@ tests:
   - id: q08
     question: "MACA async global to shared copy path"
     filters: {type: technique}
-    expected: [technique-async-copy-maca, api-mctlass-multistage]
+    expected: [technique-async-copy-maca, api-mctlass-threadblock-mma]
   - id: q09
     question: "TileLang Target maca not defined"
     filters: {}

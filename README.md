@@ -13,12 +13,12 @@
 
 ## 交付状态（2026-12-03）
 
-- 109 个知识页（不含 templates；hardware / techniques / kernels / patterns /
+- 105 个知识页（不含 templates；hardware / techniques / kernels / patterns /
   languages / migration / api），143 个 source 证据页；新增 dense GEMM、
   activation、KV-cache、reduction scan 四个 kernel 页、14 个 debugging
   pattern（pattern 总数 25）和 6 个 technique（wave filling、dispatch cost、host/device
   geometry、MoE align、stride/empty-state、top-k vectorization）；
-- mcTlass 深读新增 11 页：kernel/threadblock/warp-policy 三个 catalog、
+- mcTlass 深读新增 11 页：kernel catalog、threadblock/warp 合并页、
   conv/reduction、authoring guide、compile-verified dense example、
   optimization-to-knob map，以及 public core、public transform、consumer
   integration；public 2.20.2 的 396 个头文件 / 227,859 行已逐行读过，另对
@@ -35,7 +35,7 @@
   benchmark”闭环的 Variant，不制造虚假推荐；
 - 1,894 条 Commit Ledger，88 个重要 Commit Source Page（含 merge 的
   first-parent 完整路径）；
-- 20 个 artifact bundle，其中新增 C500 上实际编译并跑通的 FP16/BF16 dense
+- 21 个 artifact bundle，其中新增 C500 上实际编译并跑通的 FP16/BF16 dense
   GEMM 示例（`artifacts/examples/mctlass/dense_gemm_c500_authoring/`，
   FP16 max_abs 1.52e-05、BF16 max_abs 1.13e-04，均 exit 0）；
 - 1 个 mcoplib RMSNorm 正确性/带宽实验（C500，59/59 通过，峰值 1341 GB/s，

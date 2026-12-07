@@ -69,7 +69,7 @@ entries:
   - api: DefaultGemm / MmaMultistage / MmaTensorOp / arch::Mma
     decision: include
     pages:
-      - wiki/api/mctlass-default-gemm.md
+      - wiki/api/mctlass-device-gemm.md
       - wiki/api/mctlass-threadblock-mma.md
       - wiki/api/mctlass-warp-mma.md
       - wiki/api/mctlass-arch-mma.md
@@ -87,7 +87,7 @@ entries:
   - api: threadblock::MmaMultistage / CacheOperation::Builtin
     header: /opt/maca/include/mctlass/gemm/threadblock/mma_multistage.h
     decision: include
-    page: wiki/api/mctlass-multistage.md
+    page: wiki/api/mctlass-threadblock-mma.md
     reason: "Multistage mainloop and MACA builtin async-copy path."
   - api: conv / reduction / transform
     decision: defer

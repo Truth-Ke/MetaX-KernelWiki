@@ -25,7 +25,7 @@ apis:
     source_ids: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx]
     wiki_page: wiki/api/mctlass-device-gemm.md
 
-  - api_id: api-mctlass-default-gemm
+  - api_id: api-mctlass-device-gemm
     name: mctlass::gemm::kernel::DefaultGemm
     kind: base-template
     languages: [mctlass-cpp]
@@ -36,7 +36,7 @@ apis:
     status: verified-by-header
     header: include/mctlass/gemm/kernel/default_gemm.h
     source_ids: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx]
-    wiki_page: wiki/api/mctlass-default-gemm.md
+    wiki_page: wiki/api/mctlass-device-gemm.md
 
   - api_id: api-mctlass-threadblock-mma
     name: mctlass::gemm::threadblock::MmaMultistage
@@ -91,7 +91,7 @@ apis:
     source_ids: [sdk-maca-3-8-2-6]
     wiki_page: wiki/api/mctlass-layout.md
 
-  - api_id: api-mctlass-multistage
+  - api_id: api-mctlass-threadblock-mma
     name: multistage mainloop / CacheOperation::Builtin
     kind: base-template
     languages: [mctlass-cpp]
@@ -102,7 +102,7 @@ apis:
     status: verified-by-header
     header: include/mctlass/gemm/threadblock/mma_multistage.h
     source_ids: [sdk-maca-3-8-2-6, doc-metax-c500-architecture]
-    wiki_page: wiki/api/mctlass-multistage.md
+    wiki_page: wiki/api/mctlass-threadblock-mma.md
 
   - api_id: api-mctlass-epilogue
     name: mctlass::epilogue::thread::LinearCombination

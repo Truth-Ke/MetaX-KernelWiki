@@ -4,7 +4,7 @@ title: mcTlass C++ template model
 type: language
 chips: [c500, c550]
 tags: [mctlass, mctlass-base, mctlass-ex, template-programming, arch-tag, async-copy, api-contract]
-related: [api-mctlass-device-gemm, api-mctlass-default-gemm, api-mctlass-threadblock-mma, api-mctlass-warp-mma, api-mctlass-arch-mma, api-mctlass-multistage, api-mctlass-public-core, api-mctlass-public-transform]
+related: [api-mctlass-device-gemm, api-mctlass-device-gemm, api-mctlass-threadblock-mma, api-mctlass-warp-mma, api-mctlass-arch-mma, api-mctlass-threadblock-mma, api-mctlass-public-core, api-mctlass-public-transform]
 sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, doc-mcoplib-code-structure, doc-metax-mxmaca-language-compiler, doc-metax-c550-product-summary, repo-flashmla-kernel-traits, exp-c500-mctlass-base-gemm-mismatch]
 reproducibility: snippet
 confidence: verified
@@ -107,7 +107,7 @@ below). Locators in this subsection are **vendor-tree lines only** for
 
 Consumer-visible consequences are on `api-mctlass-public-core`,
 `api-mctlass-arch-mma`, `api-mctlass-public-transform`,
-`api-mctlass-reduction` and `api-mctlass-multistage`; kernel surfaces are on
+`api-mctlass-reduction` and `api-mctlass-threadblock-mma`; kernel surfaces are on
 `kernel-flashmla` and `kernel-flash-attention`.
 
 ## Version boundary: public 2.20.2 vs SDK MCTLASS 2.10.0
@@ -564,5 +564,5 @@ struct Mma<
 
 ## Related
 
-`api-mctlass-device-gemm`, `api-mctlass-multistage`, `lang-mxcc`,
+`api-mctlass-device-gemm`, `api-mctlass-threadblock-mma`, `lang-mxcc`,
 `wiki/kernels/grouped-gemm`, `references/mctlass-reading-guide.md`.

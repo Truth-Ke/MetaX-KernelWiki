@@ -27,7 +27,7 @@ constraints:
   - "A max reduction must pass a reduction_identity such as -inf; the default ElementCompute() is zero, which is the identity only for plus and square-sum."
   - "The SDK-only maca_reduction kernels and the public kernel::ReduceSplitK are two unrelated split-K reducers; the MACA frontend dispatch path uses maca_reduction, the public device::GemmSplitKParallel path uses kernel::ReduceSplitK."
   - "Vendored consumer copies (FlashMLA b246af1, flashattn 8f279843) gate the reduce.h half2 path on __MACA_ARCH__ alone, not __MACA_ARCH__ && USE_BUILTIN; the eight byte-identical reduction files retain every contract defect above, and the reduction tree is not in either attention consumer's TU closure."
-related: [api-mctlass-epilogue, api-mctlass-device-gemm, api-mctlass-default-gemm, lang-mctlass]
+related: [api-mctlass-epilogue, api-mctlass-device-gemm, api-mctlass-device-gemm, lang-mctlass]
 sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 ---

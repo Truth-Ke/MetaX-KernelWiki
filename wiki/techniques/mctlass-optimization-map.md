@@ -24,8 +24,8 @@ related:
   - technique-register-budgeting
   - technique-occupancy-tuning
   - api-mctlass-device-gemm
-  - api-mctlass-default-gemm
-  - api-mctlass-multistage
+  - api-mctlass-device-gemm
+  - api-mctlass-threadblock-mma
   - api-mctlass-threadblock-mma
   - api-mctlass-layout
   - api-mctlass-epilogue
@@ -357,7 +357,7 @@ immediately before the first read. **Breaks.** On the public path with
 `__syncthreads()` and the copies are synchronous, so increasing stages adds
 memory and barriers but no overlap. `cp_async_fence`/`cp_async_wait` do
 nothing. `kZfill` on the `Builtin` path has no extra effect because the builtin
-receives the predicate (see `api-mctlass-multistage`). S5/S6/S8 bodies gate the
+receives the predicate (see `api-mctlass-threadblock-mma`). S5/S6/S8 bodies gate the
 mainloop on `kWarpGemmIterations == 2`; other values compile the body away.
 See `technique-software-pipeline`.
 
@@ -781,9 +781,9 @@ Technique pages: `technique-vectorized-loads`, `technique-swizzling`,
 `technique-register-budgeting`, `technique-occupancy-tuning`.
 
 API pages: `api-mctlass-device-gemm` (wrapper lifecycle, split-K status
-values), `api-mctlass-default-gemm` (factory selection),
+values), `api-mctlass-device-gemm` (factory selection),
 `api-mctlass-threadblock-mma` (specialization census),
-`api-mctlass-multistage` (copy/barrier census), `api-mctlass-layout` (21 Maca
+`api-mctlass-threadblock-mma` (copy/barrier census), `api-mctlass-layout` (21 Maca
 layouts), `api-mctlass-epilogue` (functor contract). The companion pages are
 `api-mctlass-authoring-guide` (what to instantiate and how to build it) and
 `api-mctlass-example-dense-gemm` (the compile-verified C500 FP16/BF16 example).
