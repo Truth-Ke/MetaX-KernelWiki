@@ -258,7 +258,7 @@ separate FP8 GEMM/cache work elsewhere in the corpus.
   FlashAttention-2-2.6.3-derived MLA implementation. It has dense decode,
   split-KV combine, sparse decode, sparse prefill, and a metadata/tile-scheduler
   kernel. There is no backward and no training path. The repository vendors a
-  546-header / 548-file mcTlass bundle (headers plus `LICENSE` and `.gitignore`) and declares an absent `csrc/cutlass` submodule.
+  546-header / 548-file mcTlass bundle (headers plus `.gitignore` and 1 repository metadata file) and declares an absent `csrc/cutlass` submodule.
 - **mcoplib fused MLA** (`op/sglang/csrc/attention/fused_mla.cu`): SGLang's MLA
   fusion family, with `fused_mla_RMS_rotary_emb`,
   `fused_mla_normal_kv_element_wise`, and `fused_mla_absorb_rotary_emb`. It
@@ -364,8 +364,8 @@ an mcTlass GEMM runtime API. At `b246af19`:
   `MACA_16x16x32_*` plus `Copy_Traits<MACA_LDS_TRANS_4X16>`
   (`kernel_traits.h:26-42`). No `mctlass::gemm`, `mctlass::arch` or
   `frontend_op` instantiation appears outside the vendored tree.
-- Bundle identity: 548 files (475 mctlass + 71 cute + LICENSE.txt and
-  .gitignore, the same 151-file addition set as the other consumer vendors)
+- Bundle identity: 548 files (475 mctlass + 71 cute + .gitignore and 1
+  repository metadata file, the same 151-file addition set as the other consumer vendors)
   with no README/`version.h`; it is a CuTe-era mcTlass, not public 2.20.2 and not
   SDK 3.8.2.6. The public tree has no `cute/` at all; the SDK has the same
   71 cute paths but 9-11 of them differ from the vendor. Public's MACA Base

@@ -62,10 +62,11 @@ def available_sdk_versions(pages):
         for v in _as_list(fm.get("sdk_versions")):
             if version_tuple(v):
                 versions.add(str(v))
-        for key in ("sdk_version", "maca_version"):
-            v = fm.get(key)
-            if v and version_tuple(v):
-                versions.add(str(v))
+        # Runtime `maca_version` on experiment pages is not wiki SDK evidence
+        # with API pages; counting it makes API fallback pick an empty version.
+        v = fm.get("sdk_version")
+        if v and version_tuple(v):
+            versions.add(str(v))
     data = load_yaml(WIKI_ROOT / "data" / "sdk-versions.yaml", {}) or {}
     local = (data.get("local") or {}).get("sdk_version")
     if local:

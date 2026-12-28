@@ -53,6 +53,26 @@ The second lists every MCTlassEx API page, per the default decision order; the
 (6 pages in this snapshot). Use the kernel ID printed by the first command in
 place of `kernel-moe`.
 
+**Example: a contraction with a fused output transform**
+
+If the exact contract is missing, choose terms from the dataflow. For a GEMM
+followed by bias and activation, check the contraction's input layouts and
+accumulation type separately from the epilogue's ordering and rounding.
+
+```bash
+python3 scripts/query.py --type api --tag mctlass-ex --compact
+python3 scripts/query.py --type api --chip c500 epilogue --compact
+python3 scripts/get_page.py api-mctlass-epilogue --summary
+```
+
+Check whether an MCTlassEx API supports both operations and the consumer can
+reach that specialization. If the epilogue differs, use the
+[Base reading guide](mctlass-reading-guide.md) and `template-mctlass-dense-gemm`
+to check whether a supported composition preserves the output semantics.
+The SDK snapshot in `sources/sdk/3.8.2.6/` describes one version. Compile
+against the target's installed headers and check the entire result against
+a reference before timing. Report any unresolved requirement explicitly.
+
 **Read**
 
 - `queries/by-kernel-type.md`, `queries/by-api.md` and
@@ -231,10 +251,32 @@ python3 scripts/query.py --symptom wave-tail --chip c500 --compact
 python3 scripts/get_page.py pattern-wave-tail --follow-sources --body-only
 python3 scripts/get_page.py technique-split-k --body-only
 python3 scripts/query.py --type kernel --tag split-k --compact
+python3 scripts/query.py --symptom launch-bound --compact
+python3 scripts/get_page.py pattern-arch-gated-kernel --summary
 ```
 
 Substitute the symptom and the page IDs printed by the first command. Do not
 assume a pattern page named after the symptom; read the returned page.
+
+**Identify the recoverable cost**
+
+Compare the loaded build, dispatch predicate and profiler kernel name for a
+representative call. If the feature is disabled, reserve it for workloads
+that enable it. If the wrapper falls back, identify which condition rejected
+the input. Keep fallbacks needed for precision or state semantics. When
+coverage is unknown, probe a call and check the launch count and output
+(`pattern-silent-no-launch`, `pattern-op-schema-drift`).
+
+For an observed workload mix, rank changes by
+`calls × (current full-call time − candidate full-call time)`. With unknown
+counts, report per-call deltas. Inspect dispatch, allocation and conversion
+on the host timeline alongside device work. Calibrate memory probes to the
+actual read/write pattern.
+
+For example, if removing one writeback cannot close the gap and most calls
+fall back, test whether the fast path can consume the original layout.
+Keep inputs, environment and the task baseline fixed. Time the full call,
+including any required conversion. Compare interface changes separately.
 
 **Read**
 

@@ -9,8 +9,8 @@ reproducibility: snippet
 prerequisites:
   - "Elementwise or reduction kernel with enough parallelism to give each thread multiple elements."
   - "Aligned, contiguous data so vector loads are legal."
-related: [technique-vectorized-loads, technique-occupancy-tuning, technique-wave-reduction, pattern-memory-bound]
-sources: [doc-metax-kernel-optimization, doc-metax-c500-hw-limitations, doc-metax-c500-architecture, exp-c500-gpubenchmark-memory]
+related: [technique-vectorized-loads, technique-occupancy-tuning, technique-wave-reduction, pattern-memory-bound, technique-ppl-thread-coarsening-patterns]
+sources: [doc-metax-kernel-optimization, doc-metax-c500-hw-limitations, doc-metax-c500-architecture, exp-c500-gpubenchmark-memory, doc-metax-kernelopt-wiki-operator-notes]
 ---
 
 # Thread coarsening
@@ -74,3 +74,7 @@ exact builtin in the target SDK.
 
 `technique-vectorized-loads`, `technique-occupancy-tuning`,
 `technique-wave-reduction`, `pattern-memory-bound`.
+
+## Source-repo supplement
+
+Operator-specific coarsening variants (`thread_capacity` byte ladder, channel coarsening and the two VPT meanings) are in `technique-ppl-thread-coarsening-patterns`; they are documentation design points, not measurements.

@@ -14,6 +14,8 @@ related:
   - technique-wave-reduction
   - technique-fine-grained-quantization
   - technique-double-buffering
+  - technique-ppl-int8-packed-elementwise-patterns
+  - technique-data-movement-operator-patterns
 sources:
   - doc-metax-kernel-optimization
   - doc-metax-c500-hw-limitations
@@ -21,6 +23,7 @@ sources:
   - doc-mcoplib-c500-optimization-guide
   - doc-mcoplib-c600-optimization-guide
   - repo-mcoplib-readme
+  - doc-metax-kernelopt-wiki-operator-notes
 symptoms:
   - uncoalesced-access
   - memory-bound
@@ -205,3 +208,7 @@ assembly (`ldg_b128`, access width) after an SDK change.
   case numbers and vector dispatch; all numbers are source-reported.
 - `repo-mcoplib-readme`: pinned commit `39511c53f37e309128284b5fd0097cbe3ee721de`
   for the verbatim kernel.
+
+## Source-repo supplement
+
+Packed int8 elementwise quantization patterns are in `technique-ppl-int8-packed-elementwise-patterns`; index/layout operator specializations and fallbacks are in `technique-data-movement-operator-patterns`.

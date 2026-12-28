@@ -302,7 +302,7 @@ the consumer `SmemLayout` aliases. The public standalone mcTlass snapshot
 (`3d125cdd`, README 2.10, branch 2.20.2) has no `cute/` directory at all.
 
 Vendored bundle sizes differ: FlashMLA `csrc/mctlass` is 546 headers / 548 files
-(+`LICENSE.txt`, `.gitignore`), flashattn `csrc/mctlass` 546/546, and
+(+`.gitignore` and 1 repository metadata file), flashattn `csrc/mctlass` 546/546, and
 McFlashInfer `3rdparty/mcTlass` 546/547 (+`.gitignore`). Re-verify on any SDK or
 bundle update.
 

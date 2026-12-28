@@ -858,7 +858,7 @@ condition (`pitch_linear_thread_map.h:891`).
 
 ## MACA vs public/CUTLASS boundary
 
-- The layout headers are CUTLASS-derived (NVIDIA BSD-3 copyright, e.g.
+- The layout headers are CUTLASS-derived (e.g.
   `matrix.h:1-30`), but the MACA fork adds the 21 `Maca*` types
   (`tensor_op_multiplicand_sm75.h:1326-3452`), the `Maca` spelling instead of
   `CUTLASS`/`cutlass` throughout (`mctlass` namespace, `MCTLASS_*` macros), and

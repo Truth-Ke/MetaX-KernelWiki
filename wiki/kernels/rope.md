@@ -27,6 +27,7 @@ sources:
   - repo-tileops-readme
   - repo-mcflashinfer-readme
   - exp-c500-device-query
+  - exp-c500-mcoplib-rmsnorm-rope-20261218
 version_sensitive: vs-mcoplib-0.4.10-runtime
 variants:
   - variant_id: rope-mcoplib-fused
@@ -303,6 +304,23 @@ available. There is no file-local C550 branch.
 compiles xcore1600. No fused-RoPE-specific C600U kernel was found; treat C600U
 as unverified for this entry. The separate DeepSeek-V4 and qknorm+RoPE kernels
 have their own C600-U/MACA handling.
+
+## Installed-wheel observation (2026-12-18)
+
+A one-card C500 GPU 0 run (seed `20261218`) of installed
+`mcoplib 0.4.13+g7419a0a` (op binary SHA256 `e645d538...1e23`, runtime MACA
+3.10.1.11) called `mcoplib.op.rotary_embedding` with BF16 packed QKV. Three
+packed NeoX configs passed 3/3 against the FP32 rotate-half reference:
+(q=4, kv=2, head_dim=128, rope_dim=128, batch=2, cache_len=16, q_len=4;
+q=8, kv=4, head_dim=128, rope_dim=128, cache_len=32, q_len=1;
+q=4, kv=2, head_dim=128, rope_dim=64, cache_len=16, q_len=3) at
+`atol=rtol=1e-2`, `cos>=0.999998`, `max|out - bf16(ref)| <= 3.15e-9`.
+
+This binds only to the installed binary and recorded inputs (short build
+commit `7419a0a`, full SHA unknown); it is not a run of `fused_rope.cu` or the
+vLLM `_C` variant and does not cover interleaved RoPE, other dtypes/shapes,
+C550/C600U, or performance. Evidence:
+`exp-c500-mcoplib-rmsnorm-rope-20261218`.
 
 ## Correctness
 

@@ -1,0 +1,76 @@
+Evidence ID: c500-mcoplib-rmsnorm-rope-20261218
+Observed at: 2026-12-18 (UTC)
+Target: one idle MetaX C500 GPU (GPU 0) in an existing container; no package installs, no service changes, no shared files written.
+Sanitization: host/IP/SSH user/container name, PCI bus-id, wall-clock timestamps, and SSH transport warnings omitted.
+Raw observation files in this directory:
+  - repro.py: exact runnable repro (stdin-piped, prints JSON results, exits 0 only if all cases pass)
+  - raw-output.txt: this file (environment excerpt + exact repro stdout; hash recorded in sources/observations/obs-c500-mcoplib-rmsnorm-rope-20261218.yaml)
+
+[run command]
+CUDA_VISIBLE_DEVICES=0 MACA_VISIBLE_DEVICES=0 python3 - < repro.py   # stdin-piped into existing container; exit code 0
+
+[device / driver (mx-smi pre-run excerpt; timestamp and bus-id omitted)]
+Attached GPUs: 8
+MX-SMI version: 3.100.0
+Kernel Mode Driver Version: 2.15.9
+MACA Version: 3.10.1.11
+BIOS Version: 1.25.1.0
+GPU 0: MetaX C500, GPU-Util 0%, Memory-Usage 858/65536 MiB, GPU-State Available, 57W/350W, 33C, P0 (selected idle GPU)
+GPU 1-6: MetaX C500, GPU-Util 0%, Memory-Usage 858/65536 MiB, GPU-State Available (idle; not used)
+GPU 7: MetaX C500, GPU-Util 1%, Memory-Usage 858/65536 MiB, GPU-State Not Available (excluded)
+Processes: no process found
+
+[compiler]
+$ mxcc --version
+mxcc version 1.0.0 (a4e493749b)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /opt/maca-3.10.1/mxgpu_llvm/bin
+
+[framework / package versions]
+python 3.12.11
+torch 2.10.0+metax3.10.1.3
+mcoplib 0.4.13+g7419a0a.maca3.9.0.31.torch2.10
+sglang 0.5.19+512ddff883.maca3.10.1.13 (installed; not imported or used in this run)
+sglang_kernel 0.4.6.post1+maca3.10.1.13.torch2.10.0 (installed; not used in this run)
+mcoplib build banner: Mcoplib_Version='0.4.13'; Build_Maca_Version='3.9.0.31'; Build_Torch_Version='2.10.0+metax3.9.0.8'; Min_Compatibility_Maca_Version='3.7.0'; GIT_BRANCH='HEAD'; GIT_COMMIT='7419a0a'; Vllm Op Version=0.28.0; SGlang Op Version=0.5.17
+mcoplib compatibility log: torch runtime check passed (build=2.10.0+metax3.9.0.8, runtime=2.10.0+metax3.10.1.3); WARNING: Release maca version incompatibility, building env maca=3.9, building env maca=3.10; MACA minimum compatibility check passed: 3.10.1 >= 3.7.0
+
+[binary SHA256]
+/opt/conda/lib/python3.12/site-packages/mcoplib/op.cpython-312-x86_64-linux-gnu.so  e645d538015ca6f108f4ae52c90b1d32dbbaa7d3d808ae82bdbc2aadb0641e23
+/opt/conda/lib/python3.12/site-packages/mcoplib/_C.abi3.so  f88cb5ec0dc885e8bcf056ab048aeedff8600db634d2d0af3c5481a07f0599f4
+/opt/conda/lib/python3.12/site-packages/mcoplib/sgl_kernel.cpython-312-x86_64-linux-gnu.so  617e614583343e8735f449d05d76ed3c78a167e6223eb659aebaf47555a337e1
+/opt/conda/lib/python3.12/site-packages/mcoplib/__init__.py  9048af85a32d6128051ada396c1cbb0e9ec8643a668cd6e1b0c834a351157a7a
+/opt/conda/lib/python3.12/site-packages/mcoplib/version  a6bc3e155577d66ab4afdd71cf3c6181ee9f4a504d0dfda5b37002932559916a
+
+[tolerance]
+Per case: torch.allclose(out.float(), ref_fp32, atol=1e-2, rtol=1e-2) AND cosine_similarity >= 0.9999 AND max|out - bf16(ref_fp32)| <= 1e-2.
+Reference math: FP32 PyTorch (RMSNorm: x_fp32 * rsqrt(mean(x_fp32^2)+eps) * w_fp32; RoPE: NeoX rotate-half FP32 with FP32 cos/sin table; see repro.py).
+No timing or benchmark is performed.
+
+[exact repro stdout]
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.9.0.31'
+Build_Torch_Version = '2.10.0+metax3.9.0.8'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = '7419a0a'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.9.0.8, runtime=2.10.0+metax3.10.1.3.
+
+WARNING: Release maca version incompatibility,  building env maca=3.9, building env maca=3.10. 
+
+INFO: MACA minimum compatibility check passed: 3.10.1 >= 3.7.0.
+
+ENV {"CUDA_VISIBLE_DEVICES": "0", "MACA_VISIBLE_DEVICES": "0", "device_count": 1, "device_name": "MetaX C500", "mcoplib_dist": "0.4.13+g7419a0a.maca3.9.0.31.torch2.10", "mcoplib_file": "/opt/conda/lib/python3.12/site-packages/mcoplib/__init__.py", "op_binary_sha256": "e645d538015ca6f108f4ae52c90b1d32dbbaa7d3d808ae82bdbc2aadb0641e23", "op_module_file": "/opt/conda/lib/python3.12/site-packages/mcoplib/op.cpython-312-x86_64-linux-gnu.so", "python": "3.12.11", "seed": 20261218, "torch": "2.10.0+metax3.10.1.3", "torch_dist": "2.10.0+metax3.10.1.3"}
+RMSNORM_CASE {"allclose_vs_fp32_ref": true, "cos_sim_vs_fp32_ref": 0.9999986290931702, "eps": 1e-06, "input_dtype": "torch.bfloat16", "max_abs_vs_bf16_ref": 0.0, "max_abs_vs_fp32_ref": 0.024644851684570312, "max_rel_vs_fp32_ref_floor1e-3": 0.0037932205013930798, "mean_abs_vs_fp32_ref": 0.0008833232568576932, "op": "mcoplib.op.rms_norm", "out_dtype": "torch.bfloat16", "passed": true, "rms_div": false, "shape": [1, 4096], "strict_equal_out_vs_bf16_ref": true, "weight_dtype": "torch.bfloat16"}
+RMSNORM_CASE {"allclose_vs_fp32_ref": true, "cos_sim_vs_fp32_ref": 0.9999986886978149, "eps": 1e-06, "input_dtype": "torch.bfloat16", "max_abs_vs_bf16_ref": 0.0, "max_abs_vs_fp32_ref": 0.01710224151611328, "max_rel_vs_fp32_ref_floor1e-3": 0.003890459192916751, "mean_abs_vs_fp32_ref": 0.0008797229966148734, "op": "mcoplib.op.rms_norm", "out_dtype": "torch.bfloat16", "passed": true, "rms_div": false, "shape": [4, 4096], "strict_equal_out_vs_bf16_ref": true, "weight_dtype": "torch.bfloat16"}
+RMSNORM_CASE {"allclose_vs_fp32_ref": true, "cos_sim_vs_fp32_ref": 0.9999987483024597, "eps": 1e-06, "input_dtype": "torch.bfloat16", "max_abs_vs_bf16_ref": 0.0, "max_abs_vs_fp32_ref": 0.015614509582519531, "max_rel_vs_fp32_ref_floor1e-3": 0.0038802865892648697, "mean_abs_vs_fp32_ref": 0.0008645566995255649, "op": "mcoplib.op.rms_norm", "out_dtype": "torch.bfloat16", "passed": true, "rms_div": false, "shape": [3, 3584], "strict_equal_out_vs_bf16_ref": true, "weight_dtype": "torch.bfloat16"}
+ROPE_CASE {"allclose_vs_fp32_ref": true, "config": {"batch": 2, "cache_len": 16, "head_dim": 128, "kv": 2, "q": 4, "q_len": 4, "rope_dim": 128, "rope_offset": 0}, "cos_sim_vs_fp32_ref": 0.9999986290931702, "dtype": "torch.bfloat16", "max_abs_vs_bf16_ref": 3.14321368932724e-09, "max_abs_vs_fp32_ref": 0.006348133087158203, "max_rel_vs_fp32_ref_floor1e-3": 0.003840463003143668, "mean_abs_vs_fp32_ref": 0.0005718704196624458, "op": "mcoplib.op.rotary_embedding", "packed_shape": [8, 6, 128], "passed": true, "strict_equal_out_vs_bf16_ref": false}
+ROPE_CASE {"allclose_vs_fp32_ref": true, "config": {"batch": 2, "cache_len": 32, "head_dim": 128, "kv": 4, "q": 8, "q_len": 1, "rope_dim": 128, "rope_offset": 0}, "cos_sim_vs_fp32_ref": 0.9999985694885254, "dtype": "torch.bfloat16", "max_abs_vs_bf16_ref": 0.0, "max_abs_vs_fp32_ref": 0.0038788318634033203, "max_rel_vs_fp32_ref_floor1e-3": 0.003799965837970376, "mean_abs_vs_fp32_ref": 0.0005706368247047067, "op": "mcoplib.op.rotary_embedding", "packed_shape": [2, 12, 128], "passed": true, "strict_equal_out_vs_bf16_ref": true}
+ROPE_CASE {"allclose_vs_fp32_ref": true, "config": {"batch": 2, "cache_len": 16, "head_dim": 128, "kv": 2, "q": 4, "q_len": 3, "rope_dim": 64, "rope_offset": 0}, "cos_sim_vs_fp32_ref": 0.9999992847442627, "dtype": "torch.bfloat16", "max_abs_vs_bf16_ref": 0.0, "max_abs_vs_fp32_ref": 0.0039023160934448242, "max_rel_vs_fp32_ref_floor1e-3": 0.0038871471770107746, "mean_abs_vs_fp32_ref": 0.0002865045389626175, "op": "mcoplib.op.rotary_embedding", "packed_shape": [6, 6, 128], "passed": true, "strict_equal_out_vs_bf16_ref": true}
+SUMMARY {"all_passed": true, "atol": 0.01, "cos_min": 0.9999, "rtol": 0.01, "seed": 20261218}

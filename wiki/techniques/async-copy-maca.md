@@ -14,6 +14,7 @@ related:
   - technique-shared-memory-tiling
   - technique-swizzling
   - technique-vectorized-loads
+  - technique-maca-async-copy-predicator-and-template-stubs
 sources:
   - repo-mctlass-readme-mx
   - sdk-maca-3-8-2-6
@@ -23,6 +24,8 @@ sources:
   - repo-flashattn-kernel-traits
   - repo-flashmla-kernel-traits
   - repo-mcflashinfer-readme
+  - doc-maca-vs-a100-mma-notes
+  - doc-gemm-builtin-handwritten-templates
 symptoms:
   - pipeline-stalls
   - shared-memory-pressure
@@ -371,7 +374,7 @@ compile-time truth. **The installed SDK 3.8.2.6 does not contain
 (`cute/arch/copy_sm80.hpp:115-137`, body `:129-132`). Use `_vmov_cp_async` only
 when building against a consumer/bundled header that declares it. `MACA_CP_ASYNC_ACTIVATED` and the `__MACA_ARCH__` gates can
 change between SDKs, and the vendored bundles are not byte-identical: FlashMLA
-`csrc/mctlass` is 546 headers / 548 files (+`LICENSE.txt`, `.gitignore`),
+`csrc/mctlass` is 546 headers / 548 files (+`.gitignore` and 1 repository metadata file),
 flashattn `csrc/mctlass` 546/546, and McFlashInfer `3rdparty/mcTlass` 546/547
 (+`.gitignore`). Re-check the header manifest and compile a representative kernel
 after any SDK or bundle change. C550 is family-inherited from the C500 path; no C550 run.
@@ -412,3 +415,7 @@ gate; the cp.async atom text is otherwise the same modulo comments.
   content `b04811c`): `MACA_CP_ASYNC_CACHEGLOBAL` consumer and xcore guards.
 - `repo-flashmla-kernel-traits` (repo `b246af19`, vendored `csrc/mctlass`
   content `82c9f1b`): bundled CuTe copy/LDS-transpose surface.
+
+## Source-repo supplement
+
+The handwritten GEMM templates and raw notes add predicated-load forms, `cp_async_fenc()` as an empty placeholder, and synchronous `ptx.h` CP_ASYNC stubs; see `technique-maca-async-copy-predicator-and-template-stubs`. Those are template/placeholder evidence, not additional hardware async-copy results.

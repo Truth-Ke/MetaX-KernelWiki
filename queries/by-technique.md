@@ -10,12 +10,33 @@ Technique → chips, confidence, reproducibility, source count.
 - path: `wiki/techniques/async-copy-maca.md`
 - chips: c500, c550, c600u
 - confidence: source-reported; reproducibility: snippet
-- sources: 8
+- sources: 10
+
+## Branchless boundary loads for pooling and stencil reductions (`technique-branchless-stencil-loads`)
+
+- path: `wiki/techniques/branchless-stencil-loads.md`
+- chips: c500
+- confidence: source-reported; reproducibility: snippet
+- sources: 2
+
+## Index and layout operator patterns (coordinates, thread capacity, SMEM transforms) (`technique-data-movement-operator-patterns`)
+
+- path: `wiki/techniques/data-movement-operator-patterns.md`
+- chips: c500
+- confidence: source-reported; reproducibility: snippet
+- sources: 2
 
 ## Measured dispatch and split-K cost models (`technique-dispatch-cost-model`)
 
 - path: `wiki/techniques/dispatch-cost-model.md`
 - chips: c500, c550
+- confidence: source-reported; reproducibility: snippet
+- sources: 3
+
+## DivModFast constant integer division (host precompute, umulhi, shift) (`technique-divmodfast`)
+
+- path: `wiki/techniques/divmodfast.md`
+- chips: c500
 - confidence: source-reported; reproducibility: snippet
 - sources: 3
 
@@ -76,6 +97,27 @@ Technique → chips, confidence, reproducibility, source count.
 - confidence: source-reported; reproducibility: snippet
 - sources: 4
 
+## MACA predicator loads and template placeholders (empty fence, sync CP_ASYNC stub) (`technique-maca-async-copy-predicator-and-template-stubs`)
+
+- path: `wiki/techniques/maca-async-copy-predicator-and-template-stubs.md`
+- chips: c500
+- confidence: source-reported; reproducibility: snippet
+- sources: 2
+
+## Handwritten MACA BF16 GEMM templates (tmp_cute_ori / tmp_use / 64_64_64) (`technique-maca-builtin-bf16-gemm-templates`)
+
+- path: `wiki/techniques/maca-builtin-bf16-gemm-templates.md`
+- chips: c500
+- confidence: source-reported; reproducibility: snippet
+- sources: 2
+
+## C500 BF16 MMA GEMM shape decision playbook and tuning order (`technique-maca-gemm-shape-patterns`)
+
+- path: `wiki/techniques/maca-gemm-shape-patterns.md`
+- chips: c500
+- confidence: source-reported; reproducibility: snippet
+- sources: 3
+
 ## mcTlass optimization-to-knob map (`technique-mctlass-optimization-map`)
 
 - path: `wiki/techniques/mctlass-optimization-map.md`
@@ -112,12 +154,33 @@ Technique → chips, confidence, reproducibility, source count.
 - confidence: inferred; reproducibility: snippet
 - sources: 4
 
+## PPL packed int8 elementwise patterns (uint64 8x, float4, zero-point) (`technique-ppl-int8-packed-elementwise-patterns`)
+
+- path: `wiki/techniques/ppl-int8-packed-elementwise-patterns.md`
+- chips: c500
+- confidence: source-reported; reproducibility: snippet
+- sources: 2
+
+## PPL/Torch thread coarsening (thread_capacity ladder, channel/VPT semantics) (`technique-ppl-thread-coarsening-patterns`)
+
+- path: `wiki/techniques/ppl-thread-coarsening-patterns.md`
+- chips: c500
+- confidence: source-reported; reproducibility: snippet
+- sources: 3
+
 ## Register budgeting and spill avoidance (`technique-register-budgeting`)
 
 - path: `wiki/techniques/register-budgeting.md`
 - chips: c500, c550
 - confidence: source-reported; reproducibility: snippet
 - sources: 4
+
+## Row-wise normalization and softmax specialization (VPT, double reduce, uneven lanes) (`technique-row-wise-norm-softmax-specialization`)
+
+- path: `wiki/techniques/row-wise-norm-softmax-specialization.md`
+- chips: c500
+- confidence: source-reported; reproducibility: snippet
+- sources: 2
 
 ## Shared-memory tiling and BSM occupancy (`technique-shared-memory-tiling`)
 
@@ -169,7 +232,7 @@ Technique → chips, confidence, reproducibility, source count.
 - path: `wiki/techniques/thread-coarsening.md`
 - chips: c500, c550
 - confidence: source-reported; reproducibility: snippet
-- sources: 4
+- sources: 5
 
 ## Aligned-middle vectorization for radix top-k, with scalar prefix/tail (`technique-topk-aligned-vectorization`)
 
@@ -184,8 +247,15 @@ Technique → chips, confidence, reproducibility, source count.
 - path: `wiki/techniques/vectorized-loads.md`
 - chips: c500, c550, c600u
 - confidence: source-reported; reproducibility: snippet
-- sources: 6
+- sources: 7
 - used by kernel pages: `kernel-elementwise`, `kernel-layernorm`
+
+## PPL/Torch row norm and softmax dispatch (VPT, BlockDoubleReduce, dim=49) (`technique-vpt-row-norm-softmax-dispatch`)
+
+- path: `wiki/techniques/vpt-row-norm-softmax-dispatch.md`
+- chips: c500
+- confidence: source-reported; reproducibility: snippet
+- sources: 2
 
 ## Wave-filling tile selection for GEMM and attention (`technique-wave-filling-tiles`)
 

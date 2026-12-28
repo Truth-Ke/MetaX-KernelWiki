@@ -1,0 +1,29 @@
+origin_url: local:MetaX-Knowledge/sources/evidence/c500-sglang-sampling-20261218
+upstream_repo: MetaX-Knowledge
+license: cleared
+retrieved_at: '2026-12-22'
+asset_mode: verbatim
+source_commit: ''
+derived_from: Copied verbatim from MetaX-Knowledge evidence bundle c500-sglang-sampling-20261218;
+  see the source observation for verification status and gaps.
+files:
+- local_path: README.md
+  upstream_path: sources/evidence/c500-sglang-sampling-20261218/README.md
+  role: documentation
+  mode: verbatim
+  sha256: c3c77d2f2b123ee5c8cc8442471a7b04ac9f906c43182fd74bab57bda3498b02
+- local_path: raw-output.txt
+  upstream_path: sources/evidence/c500-sglang-sampling-20261218/raw-output.txt
+  role: experiment-output
+  mode: verbatim
+  sha256: 4644bf4ef39f0501ae100ab3059d5d28e8216a4c2325ec7d70bf1ce553f17cd9
+- local_path: repro_sampling_op_device.py
+  upstream_path: sources/evidence/c500-sglang-sampling-20261218/repro_sampling_op_device.py
+  role: derived-source
+  mode: verbatim
+  sha256: 1334f629093b7fd2246db7ff9ba1d4132f7c98fd7f93b09130a5869cbbe68ae2
+- local_path: repro_sampling_params_cpu.py
+  upstream_path: sources/evidence/c500-sglang-sampling-20261218/repro_sampling_params_cpu.py
+  role: derived-source
+  mode: verbatim
+  sha256: 352e5cd5178f584b6ae775318bfef9b3e78c1f08f4bf401993cc5b6c5213dc16

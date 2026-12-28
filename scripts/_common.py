@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from functools import lru_cache
@@ -180,14 +181,22 @@ def repo_file_url(repo_id: str, sha: str, path: str) -> str:
     return f"https://github.com/{github}/blob/{sha}/{str(path).lstrip('/')}" if github else ""
 
 
+def recorded_clone_root() -> Path:
+    config = load_yaml(WIKI_ROOT / "data" / "repos.yaml", {}) or {}
+    return Path(config.get("clone_root", "/mnt2/kezengxiang/inference/kerenl"))
+
+
+def clone_root() -> Path:
+    override = os.environ.get("METAX_KERNELWIKI_CLONE_ROOT")
+    return Path(override) if override else recorded_clone_root()
+
+
 def repo_local_path(repo_id: str) -> Path | None:
     repos = load_repos()
     cfg = repos.get(repo_id)
     if not cfg:
         return None
-    root = Path(str((load_yaml(WIKI_ROOT / "data" / "repos.yaml", {}) or {}).get("clone_root",
-                                                                                  "/mnt2/kezengxiang/inference/kerenl")))
-    return root / cfg.get("local_dir", repo_id)
+    return clone_root() / cfg.get("local_dir", repo_id)
 
 
 def write_if_changed(path: Path, text: str) -> bool:

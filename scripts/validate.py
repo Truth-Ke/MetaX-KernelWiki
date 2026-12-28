@@ -20,6 +20,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import (  # noqa: E402
     all_tags_of,
+    clone_root,
+    recorded_clone_root,
     iter_pages,
     load_aliases,
     load_frontmatter,
@@ -109,9 +111,7 @@ class GitIndex:
         cfg = self.repos.get(repo_id)
         if not cfg:
             return None
-        root = Path(str((load_yaml(WIKI_ROOT / "data" / "repos.yaml", {}) or {}).get(
-            "clone_root", "/mnt2/kezengxiang/inference/kerenl")))
-        p = root / cfg.get("local_dir", repo_id)
+        p = clone_root() / cfg.get("local_dir", repo_id)
         return p if (p / ".git").exists() else None
 
     def _git(self, repo_id, *args, binary=False):
@@ -895,8 +895,11 @@ def check_source_pages(rep, git, repos, page_records, skip_git):
         local = fm.get("local_path")
         if local:
             lp = Path(str(local))
+            recorded = recorded_clone_root()
+            if lp.is_absolute() and lp.is_relative_to(recorded) and ".." not in lp.parts:
+                lp = clone_root() / lp.relative_to(recorded)
             if not lp.exists():
-                rep.error(path, f"local_path missing: {local}")
+                rep.error(path, f"local_path missing: {lp}")
         if skip_git:
             continue
         if url.startswith(base + "blob/" + sha + "/"):
@@ -914,9 +917,7 @@ def check_repo_snapshots(rep, repos, skip_git):
             rep.error("data/repos.yaml", f"{repo_id}: head is not a full SHA: {head!r}")
         if skip_git:
             continue
-        root = Path(str((load_yaml(WIKI_ROOT / "data" / "repos.yaml", {}) or {}).get(
-            "clone_root", "/mnt2/kezengxiang/inference/kerenl")))
-        local = root / cfg.get("local_dir", repo_id)
+        local = clone_root() / cfg.get("local_dir", repo_id)
         if not (local / ".git").exists():
             rep.warn("data/repos.yaml", f"{repo_id}: local clone missing at {local}")
             continue

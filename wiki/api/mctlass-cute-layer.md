@@ -56,7 +56,7 @@ plain `__brkpt()`.
 
 **Vendor variants V1/V2/V3.** All three consumer trees are 546 headers (475
 `mctlass` + 71 `cute`), no version marker. V1 FlashMLA was added by `d4d889`
-and is unchanged at HEAD `b246af19` except `LICENSE.txt`; V2 flashattn has root
+and is unchanged at HEAD `b246af19` except a repository metadata file; V2 flashattn has root
 `3251083` and was modified by `b04811c`; V3 McFlashInfer is at `4d23f89`. At
 the pins 504/546 headers are identical across all three; pairwise deltas are
 V1-V2 38, V1-V3 42, V2-V3 9. The C1 audit reports a 498/38/6/4 split and names

@@ -58,6 +58,9 @@ git status --porcelain
 
 A dirty tree means query results may not be reproducible from a commit.
 
+If local repository clones are relocated, set `METAX_KERNELWIKI_CLONE_ROOT` to
+the mirror root preserving each `local_dir` layout (overrides `data/repos.yaml`).
+
 Canonicalize the operator before searching: `top-k`/`topk`, `min-p`/`minp`,
 `layer-norm`/`layernorm`, `block-sparse`, `vector-add`/`dropout`/`elementwise`
 map to their owning pages. Stage words (`forward`, `backward`) are dropped when
@@ -69,7 +72,8 @@ Then route in this order:
    bases: Contraction, Reduction/Scan, Streaming, Layout/Indexing. Read
    `references/kernel-bases.md`; copy the topology, verify the contract.
 3. **Decompose** — split the fused operator into primitives from two bases.
-   Compose the worked trees; do not claim the fused kernel exists.
+   Compose the worked trees; do not claim the fused kernel exists. For an
+   MCTlass Ex/Base validation path, see `references/workflows.md#select-implementation`.
 4. **Source-only exit** — no page and no defensible mapping: report the gap and
    the query that returned nothing; do not invent an implementation.
 
@@ -81,6 +85,9 @@ no direct contract for a write query or no page for any query.
 Use a contract query when the operator, dtype, layout or mutation semantics are
 known. The filter runs before ranking and truncation; text and JSON share it.
 Exit 3 means no contract match, exit 2 means a malformed/tool error.
+On a valid `--strict` miss, choose primitive/layout/epilogue/bottleneck words
+yourself and re-query or decompose; do not script keyword splitting or treat
+the miss as a tool failure.
 
 ```bash
 python3 scripts/query.py --list-contracts
@@ -158,7 +165,14 @@ python3 scripts/query.py --type kernel --tag split-k --compact
 ```
 
 Read the pattern's confirmed vs possible causes, then its
-`candidate_techniques` and `wiki/hardware/c500.md`. Recipe:
+`candidate_techniques` and `wiki/hardware/c500.md`. Check intended vs actually
+loaded path (profiler kernel/specialization and launch count, loaded build/schema,
+dispatch predicate); separate unavailable-in-config, silent fallback/other
+specialization, and missing observation. Split host/launch overhead from device
+kernel cost, rank by recoverable saving on real traffic, and use matched
+controls (`pattern-silent-no-launch`, `pattern-arch-gated-kernel`,
+`pattern-op-schema-drift`, `kernel-mctlass-integration`, `pattern-launch-bound`,
+`pattern-memory-bound`, `pattern-compute-bound`). Recipe:
 `references/workflows.md#optimize-kernel`.
 
 ### Benchmark and promote
@@ -199,6 +213,11 @@ Task contract (operator, shape, dtype, layout, chip, SDK)
   -> correctness + benchmark
   -> only verified results are promoted back
 ```
+
+This is the general Wiki default. A stricter task/consumer policy (e.g.
+MCTlassEx/Base-only production, or mcTriton only for probes when permitted)
+takes precedence; state any conflict with the requested scope. Where no policy
+narrows routes, all documented routes remain supported.
 
 Do not rewrite a working SDK kernel just to use a preferred DSL. Do not treat
 mcTlass Base, mcTlassEx, TileLang and mcTriton as interchangeable: they share

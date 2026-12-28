@@ -5,6 +5,11 @@
 
 Pages whose recorded SDK range includes this version. `sdk_versions` means observed or documented, not necessarily verified on hardware.
 
+## SDK 3.10.1.11
+
+- [`exp-c500-mcoplib-rmsnorm-rope-20261218`](../sources/experiments/exp-c500-mcoplib-rmsnorm-rope-20261218.md) — C500 installed mcoplib RMSNorm and RoPE BF16 correctness (2026-12-18)
+- [`exp-c500-sglang-sampling-20261218`](../sources/experiments/exp-c500-sglang-sampling-20261218.md) — C500 installed SGLang SamplingParams CPU and sampling-op device run (2026-12-18)
+
 ## SDK 3.8.2.6
 
 - [`api-mctlass-arch-mma`](../wiki/api/mctlass-arch-mma.md) — mcTlass arch MMA and MACA builtins

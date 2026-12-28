@@ -1,0 +1,123 @@
+Evidence ID: c500-sglang-sampling-20261218
+Observed at: 2026-12-18 (UTC)
+Target: installed SGLang in an existing container, one idle MetaX C500 GPU (GPU 0); no server started, no downloads/installs, no persistent files written.
+Sanitization: host/IP/SSH user/container name, PCI bus-id, wall-clock timestamps, and SSH transport warnings omitted.
+
+[CPU vs device boundary]
+- repro_sampling_params_cpu.py: CPU/Python-only SamplingParams (msgspec struct); creates no torch tensor and runs no device kernel. One GPU is visible only because importing the installed `sglang` package calls torch.cuda.get_device_name(0) at package import (torch.cuda.is_initialized() becomes true; no tensor is allocated by the test).
+- repro_sampling_op_device.py: device kernels on cuda:0 (MetaX C500) with a CPU FP32 PyTorch reference computed from CPU copies; device output is copied back to CPU for comparison (atol=1e-5, rtol=1e-5).
+
+[run commands]
+CUDA_VISIBLE_DEVICES=0 MACA_VISIBLE_DEVICES=0 python3 - < repro_sampling_params_cpu.py   # exit 0, 37/37 cases passed
+CUDA_VISIBLE_DEVICES=0 MACA_VISIBLE_DEVICES=0 python3 - < repro_sampling_op_device.py   # exit 0, 5/5 cases passed
+
+[device / driver (mx-smi pre-run excerpt; timestamp and bus-id omitted)]
+Attached GPUs: 8
+MX-SMI version: 3.100.0
+Kernel Mode Driver Version: 2.15.9
+MACA Version: 3.10.1.11
+BIOS Version: 1.25.1.0
+GPU 0: MetaX C500, GPU-Util 0%, Memory-Usage 858/65536 MiB, GPU-State Available, 57W/350W, 33C, P0 (selected idle GPU)
+GPU 1-6: MetaX C500, GPU-Util 0%, Memory-Usage 858/65536 MiB, GPU-State Available (idle; not used)
+GPU 7: MetaX C500, GPU-Util 1%, Memory-Usage 858/65536 MiB, GPU-State Not Available (excluded)
+
+[compiler]
+$ mxcc --version
+mxcc version 1.0.0 (a4e493749b)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /opt/maca-3.10.1/mxgpu_llvm/bin
+
+[framework / package versions]
+python 3.12.11
+torch 2.10.0+metax3.10.1.3
+sglang 0.5.19+512ddff883.maca3.10.1.13
+sglang_kernel 0.4.6.post1+maca3.10.1.13.torch2.10.0
+flashinfer 0.2.6+metax3.10.1.3torch2.10
+mcoplib 0.4.13+g7419a0a.maca3.9.0.31.torch2.10 (import banner; runtime MACA 3.10.1.11 vs build 3.9.0.31 warning)
+
+[files / binary SHA256]
+/opt/conda/lib/python3.12/site-packages/sglang/__init__.py  1b3ba3aa2424e4833f26e5f0799cb2a293753d070d43397affad8323bfe8e196
+/opt/conda/lib/python3.12/site-packages/sglang/srt/sampling/sampling_params.py  64f70d91b4a50a71c5de0b49ba0379e027d92da318e1807b03a2c4fb65e6994f
+/opt/conda/lib/python3.12/site-packages/sglang/srt/sampling/sampling_batch_info.py  e2eae72a069bd7e0e6da93b1ad7e050120f4ac7f9050ff861e60602c89ef9004
+/opt/conda/lib/python3.12/site-packages/sglang/kernels/ops/sampling/__init__.py  1c7676b6b0247bdce410ef682e7efcaf3409558d53ddf5383b3bf11fed55ef75
+/opt/conda/lib/python3.12/site-packages/sgl_kernel/__init__.py  631923433bff65ee79f246f0b91e5ac2ba8cb39603e493abae89f46e922f87d6
+/opt/conda/lib/python3.12/site-packages/sgl_kernel/sampling.py  63a36689e26c3c623fbced55c2f29230c58bf0fa2e8f0cd4836a8d0612684e7c
+/opt/conda/lib/python3.12/site-packages/flashinfer/__init__.py  6591d78b27bc6252d68ab0a6e636fa64dbb2d6a4925efb7e2e1312eb59db1704
+/opt/conda/lib/python3.12/site-packages/flashinfer/data/aot/sampling/sampling.so  361dab2124e73cd0ea3a331dcbe2118989764000e2153244866e34142f125dfe
+
+[tolerance]
+- SamplingParams CPU/Python checks: actual constructor/verify()/normalize(tokenizer=None) behavior; each case records expected vs actual ValueError message or normalized fields; 37/37 matched (see exact stdout).
+- Device sampling ops: max|device_out - cpu_fp32_ref| <= 1e-5 (atol=1e-5, rtol=1e-5), zero mask exact equality, max|row_sum - 1| <= 1e-5; 5/5 passed (see exact stdout).
+No timing or benchmark is performed.
+
+[exact repro_sampling_params_cpu.py stdout]
+ENV {"CUDA_VISIBLE_DEVICES": "0", "MACA_VISIBLE_DEVICES": "0", "constants": {"MAX_STOP_COUNT": 32, "MAX_STOP_REGEX_COUNT": 32, "MAX_STOP_REGEX_LEN": 256, "TOP_K_ALL": 1073741824}, "cuda_is_initialized_after_import": true, "device_count_visible_for_import": 1, "device_name_visible_for_import": "MetaX C500", "python": "3.12.11", "sampling_params_file": "/opt/conda/lib/python3.12/site-packages/sglang/srt/sampling/sampling_params.py", "sglang": "0.5.19+512ddff883.maca3.10.1.13", "test_scope": "CPU/Python-only SamplingParams; no torch tensor or device kernel", "torch": "2.10.0+metax3.10.1.3"}
+PARAM_CASE {"call": "verify(32000)", "case": "greedy_temperature_0", "expected": "ok", "greedy_by_top_k_le_1": true, "message": null, "min_p": 0.0, "passed": true, "raised": null, "result": "ok", "temperature": 1.0, "top_k": 1, "top_p": 1.0}
+PARAM_CASE {"call": "verify(32000)", "case": "greedy_temperature_0_overrides_top_k_5", "expected": "ok", "greedy_by_top_k_le_1": true, "message": null, "min_p": 0.0, "passed": true, "raised": null, "result": "ok", "temperature": 1.0, "top_k": 1, "top_p": 1.0}
+PARAM_CASE {"call": "verify(32000)", "case": "greedy_epsilon_below_5e-7", "expected": "ok", "greedy_by_top_k_le_1": true, "message": null, "min_p": 0.0, "passed": true, "raised": null, "result": "ok", "temperature": 1.0, "top_k": 1, "top_p": 1.0}
+PARAM_CASE {"call": "verify(32000)", "case": "temperature_exact_epsilon_1e-6", "expected": "ok", "greedy_by_top_k_le_1": false, "message": null, "min_p": 0.0, "passed": true, "raised": null, "result": "ok", "temperature": 1e-06, "top_k": 1073741824, "top_p": 1.0}
+PARAM_CASE {"call": "verify(32000)", "case": "default_params", "expected": "ok", "greedy_by_top_k_le_1": false, "message": null, "min_p": 0.0, "passed": true, "raised": null, "result": "ok", "temperature": 1.0, "top_k": 1073741824, "top_p": 1.0}
+PARAM_CASE {"call": "verify(32000)", "case": "top_k_minus_one_normalized_to_all", "expected": "ok", "message": null, "passed": true, "raised": null, "result": "ok", "top_k": 1073741824}
+PARAM_CASE {"call": "verify(32000)", "case": "top_p_0_5", "expected": "ok", "message": null, "passed": true, "raised": null, "result": "ok"}
+PARAM_CASE {"call": "verify(32000)", "case": "top_p_1_0", "expected": "ok", "message": null, "passed": true, "raised": null, "result": "ok"}
+PARAM_CASE {"call": "verify(32000)", "case": "max_new_tokens_0_min_0", "expected": "ok", "message": null, "passed": true, "raised": null, "result": "ok"}
+PARAM_CASE {"call": "verify(32000)", "case": "max_new_tokens_None_min_5", "expected": "ok", "message": null, "passed": true, "raised": null, "result": "ok"}
+PARAM_CASE {"call": "verify(32000)", "case": "top_p_0_0", "expected": "ValueError", "message": "top_p must be in (0, 1], got 0.0.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "top_p_negative", "expected": "ValueError", "message": "top_p must be in (0, 1], got -0.1.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "top_p_gt_1", "expected": "ValueError", "message": "top_p must be in (0, 1], got 1.0001.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "temperature_negative", "expected": "ValueError", "message": "temperature must be a non-negative finite number, got -0.1.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "temperature_nan", "expected": "ValueError", "message": "temperature must be a non-negative finite number, got nan.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "temperature_inf", "expected": "ValueError", "message": "temperature must be a non-negative finite number, got inf.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "top_p_nan", "expected": "ValueError", "message": "top_p must be in (0, 1], got nan.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "min_p_negative", "expected": "ValueError", "message": "min_p must be in [0, 1], got -0.1.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "min_p_gt_1", "expected": "ValueError", "message": "min_p must be in [0, 1], got 1.1.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "top_k_0", "expected": "ValueError", "message": "top_k must be -1 (disable) or at least 1, got 0.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "frequency_penalty_gt_2", "expected": "ValueError", "message": "frequency_penalty must be in [-2, 2], got 2.5.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "presence_penalty_lt_minus_2", "expected": "ValueError", "message": "presence_penalty must be in [-2, 2], got -2.5.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "repetition_penalty_0", "expected": "ValueError", "message": "repetition_penalty must be in (0, 2] (1.0 = no penalty), got 0.0.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "min_new_tokens_negative", "expected": "ValueError", "message": "min_new_tokens must be in [0, max_new_tokens], got -1.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "max_new_tokens_negative", "expected": "ValueError", "message": "max_new_tokens must be at least 0, got -1.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "min_new_tokens_gt_max_new_tokens", "expected": "ValueError", "message": "min_new_tokens must be in [0, max_new_tokens(5)], got 10.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "beam_width_0", "expected": "ValueError", "message": "beam_width must be at least 1, got 0.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "logit_bias_key_negative", "expected": "ValueError", "message": "logit_bias must has keys in [0, 31999], got -1.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "logit_bias_key_oob", "expected": "ValueError", "message": "logit_bias must has keys in [0, 31999], got 32000.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "verify(32000)", "case": "grammar_conflict_json_schema_regex", "expected": "ValueError", "message": "Only one of json_schema, regex, ebnf, or structural_tag can be set.", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "normalize(tokenizer=None)", "case": "stop_count_33", "expected": "ValueError", "is_normalized": false, "message": "at most 32 stop strings are allowed, got 33", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "normalize(tokenizer=None)", "case": "stop_count_32_without_tokenizer", "expected": "ValueError", "is_normalized": false, "message": "stop=['a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a'] is unavailable when skip_tokenizer_init=True (requires tokenizer to decode tokens to text for matching).", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "normalize(tokenizer=None)", "case": "stop_regex_count_33", "expected": "ValueError", "is_normalized": false, "message": "at most 32 stop_regex patterns are allowed, got 33", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "normalize(tokenizer=None)", "case": "stop_regex_len_257", "expected": "ValueError", "is_normalized": false, "message": "stop_regex is 257 bytes, over the 256-byte limit", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "normalize(tokenizer=None)", "case": "stop_regex_len_256_without_tokenizer", "expected": "ValueError", "is_normalized": false, "message": "stop_regex=['aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'] is unavailable when skip_tokenizer_init=True (requires tokenizer to decode tokens to text for matching).", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "normalize(tokenizer=None)", "case": "min_new_tokens_1_without_tokenizer", "expected": "ValueError", "is_normalized": false, "message": "min_new_tokens=1 is unavailable when skip_tokenizer_init=True (requires tokenizer for eos_token_id).", "passed": true, "raised": "ValueError", "result": "error"}
+PARAM_CASE {"call": "normalize(tokenizer=None)", "case": "min_new_tokens_0_without_tokenizer", "expected": "ok", "is_normalized": true, "message": null, "passed": true, "raised": null, "result": "ok"}
+SUMMARY {"all_passed": true, "cases": 37, "passed": 37}
+
+[exact repro_sampling_op_device.py stdout]
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.9.0.31'
+Build_Torch_Version = '2.10.0+metax3.9.0.8'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = '7419a0a'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.9.0.8, runtime=2.10.0+metax3.10.1.3.
+
+WARNING: Release maca version incompatibility,  building env maca=3.9, building env maca=3.10. 
+
+INFO: MACA minimum compatibility check passed: 3.10.1 >= 3.7.0.
+
+ENV {"CUDA_VISIBLE_DEVICES": "0", "MACA_VISIBLE_DEVICES": "0", "atol": 1e-05, "batch": 3, "device_count": 1, "device_name": "MetaX C500", "kernel_info": {"sampling.top_k_renorm_probs": {"callable_module": "sgl_kernel.sampling", "callable_name": "top_k_renorm_probs"}, "sampling.top_p_renorm_probs": {"callable_module": "sgl_kernel.sampling", "callable_name": "top_p_renorm_probs"}}, "python": "3.12.11", "rtol": 1e-05, "seed": 20261218, "sglang": "0.5.19+512ddff883.maca3.10.1.13", "sglang_sampling_ops_file": "/opt/conda/lib/python3.12/site-packages/sglang/kernels/ops/sampling/__init__.py", "test_scope": "device sampling renorm ops on single MetaX C500 GPU 0; CPU FP32 PyTorch reference", "torch": "2.10.0+metax3.10.1.3", "vocab": 16}
+DEVICE_CASE {"allclose_atol1e-5_rtol1e-5": true, "case": "top_p_0.8_scalar", "input_device": "cuda:0", "max_abs_vs_cpu_ref": 5.960464477539063e-08, "max_row_sum_abs_err": 1.1920928955078125e-07, "op": "sglang.kernels.ops.sampling.top_p_renorm_probs", "output_device": "cuda:0", "output_dtype": "torch.float32", "output_shape": [3, 16], "passed": true, "reference_device": "cpu", "row_sums": [1.0, 1.0000001, 0.9999999], "zero_mask_equal": true}
+DEVICE_CASE {"allclose_atol1e-5_rtol1e-5": true, "case": "top_p_0.5_0.8_0.95_tensor", "input_device": "cuda:0", "max_abs_vs_cpu_ref": 5.960464477539063e-08, "max_row_sum_abs_err": 1.1920928955078125e-07, "op": "sglang.kernels.ops.sampling.top_p_renorm_probs", "output_device": "cuda:0", "output_dtype": "torch.float32", "output_shape": [3, 16], "passed": true, "reference_device": "cpu", "row_sums": [0.9999999, 1.0000001, 1.0], "zero_mask_equal": true}
+DEVICE_CASE {"allclose_atol1e-5_rtol1e-5": true, "case": "top_p_1.0_scalar", "input_device": "cuda:0", "max_abs_vs_cpu_ref": 2.9802322387695312e-08, "max_row_sum_abs_err": 5.960464477539063e-08, "op": "sglang.kernels.ops.sampling.top_p_renorm_probs", "output_device": "cuda:0", "output_dtype": "torch.float32", "output_shape": [3, 16], "passed": true, "reference_device": "cpu", "row_sums": [0.9999999, 0.9999999, 1.0], "zero_mask_equal": true}
+DEVICE_CASE {"allclose_atol1e-5_rtol1e-5": true, "case": "top_k_3_scalar", "input_device": "cuda:0", "max_abs_vs_cpu_ref": 0.0, "max_row_sum_abs_err": 5.960464477539063e-08, "op": "sglang.kernels.ops.sampling.top_k_renorm_probs", "output_device": "cuda:0", "output_dtype": "torch.float32", "output_shape": [3, 16], "passed": true, "reference_device": "cpu", "row_sums": [0.9999999, 1.0, 1.0], "zero_mask_equal": true}
+DEVICE_CASE {"allclose_atol1e-5_rtol1e-5": true, "case": "top_k_1_3_5_tensor", "greedy_argmax_match": true, "greedy_row0_argmax_cpu_ref": 4, "greedy_row0_argmax_device_top_k1": 4, "input_device": "cuda:0", "max_abs_vs_cpu_ref": 2.9802322387695312e-08, "max_row_sum_abs_err": 0.0, "op": "sglang.kernels.ops.sampling.top_k_renorm_probs", "output_device": "cuda:0", "output_dtype": "torch.float32", "output_shape": [3, 16], "passed": true, "reference_device": "cpu", "row_sums": [1.0, 1.0, 1.0], "zero_mask_equal": true}
+SUMMARY {"all_passed": true, "atol": 1e-05, "cases": 5, "passed": 5, "rtol": 1e-05, "seed": 20261218}
+
+[stderr excerpt]
+repro_sampling_params_cpu.py stderr: TorchCodec is unavailable (not installed or native dependencies could not be loaded). Text-only inference can continue; video decoding will use decord if available.
+repro_sampling_op_device.py stderr: (empty)

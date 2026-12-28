@@ -32,6 +32,7 @@ sources:
   - commit-mcoplib-39511c53f37e
   - commit-tileops-metax-53fd52a1bf1f
   - exp-c500-mcoplib-rms-norm
+  - exp-c500-mcoplib-rmsnorm-rope-20261218
 version_sensitive: vs-mcoplib-0.4.10-runtime
 contracts:
   - contract_id: rmsnorm-backward
@@ -501,6 +502,21 @@ branch. Treat C550 as source-reported, not verified.
 shared-memory probe; the C600-U optimization guide has measured case studies.
 The manual's `fused_add_rms_norm` page (049) still says C500/C550 only, which
 contradicts the code. Do not transfer C600-U bandwidth numbers to C500/C550.
+
+## Installed-wheel observation (2026-12-18)
+
+A one-card C500 GPU 0 run (seed `20261218`) of installed
+`mcoplib 0.4.13+g7419a0a` (op binary SHA256 `e645d538...1e23`, runtime MACA
+3.10.1.11) called `mcoplib.op.rms_norm` with BF16 input/weight/out at
+`eps=1e-6`, `after_res=None`, `residual=None`, `rms_div=False`. Shapes
+`[1,4096]`, `[4,4096]`, and `[3,3584]` passed 3/3 against the FP32 PyTorch
+reference at `atol=rtol=1e-2`, `cos>=0.9999`, and
+`max|out - bf16(ref)| = 0.0`.
+
+This is an installed-wheel observation only: the wheel reports short build
+commit `7419a0a` (full source SHA unknown), so it does not bind to the pinned
+`39511c53` variants, fused-add/residual, other dtypes/shapes, C550/C600U, or
+performance. Evidence: `exp-c500-mcoplib-rmsnorm-rope-20261218`.
 
 ## Correctness
 

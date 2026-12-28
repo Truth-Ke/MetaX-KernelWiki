@@ -774,8 +774,8 @@ Layout assumptions are concrete:
 
 - **Inherited CUTLASS 2.10 structure.** All class names, the
   Fprop/Dgrad/Wgrad implicit-GEMM formulation, `DefaultConv2d*` builders,
-  iterator algorithm split, `ThreadblockSwizzle` hierarchy, and all NVIDIA
-  copyright headers are inherited. The public tree is not a newer algorithm;
+  iterator algorithm split, `ThreadblockSwizzle` hierarchy are inherited.
+  The public tree is not a newer algorithm;
   it is the same 2.10.0 Base lineage with `MCTLASS`/`mctlass` renames.
 - **MACA edits already in the public tree.** `kThreadCount = 64 * WarpCount`
   and `threadIdx.x / 64` in the base and strided-dgrad kernels; `Semaphore`

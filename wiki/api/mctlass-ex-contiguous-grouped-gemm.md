@@ -16,7 +16,8 @@ reproducibility: snippet
 aliases: [ContinuousGroupedGEMM, mctlass_contiguous_group_gemm, mctlassContiguousGroupedGemm]
 constraints:
   - "Problem is segmented by seg_indptr: the I8 kernel uses batchsize+1 cumulative ends with seg_indptr[0]==0; the bf16 x int8 W8A16 specialization instead uses batchsize entries (cumulative ends, no leading zero)."
-  - "weight_indices[e] selects the B expert of segment e in both kernels, but the W8A16 specialization ignores it and uses batch_id."
+  - "Only the I8 kernel uses weight_indices[e] to select the B expert of segment e; the W8A16 specialization ignores weight_indices and uses batch_id."
+  - "Index-level consequence differs by branch: I8 reads weight_indices[batch_id], so pointer aliasing seg_indptr would expose seg_indptr[batch_id] (0 only for batch 0 by the leading-zero convention; cumulative row offsets for later batches, potentially out of [0,E_B)); W8A16 ignores weight_indices and uses batch_id. The old Wiki note \"expert 0 for every segment\" is not supported by this index derivation; field type still needs SDK header check."
   - "m_num_tiles_indptr must be [0]=0 then the prefix sum of ceil((seg_indptr[i+1]-seg_indptr[i])/block_size_m), computed with the same block_size_m as the selected kernel (m_num_tiles_indptr helper)."
   - "get_blocksize_m returns -1 for unsupported dtype/layout; it computes gemm_m = M/batchsize, so batchsize==0 divides by zero."
   - "Only five threadblock shapes have a real mainloop: i8 TN 16/32/64/128 x128x256 and w8a16 TT 128x128x64. Any other instantiation compiles to the empty primary Mma and empty epilogue, so C is untouched."
@@ -338,9 +339,13 @@ read the kernel selection.
   `gemm_kernel_mnk` status into `TORCH_CHECK` (commit `ef4153a`, 2026-07-10;
   diff re-read; the root `04c43a8` had the printf guard).
 - **Constructor defect**: the 18-argument `contiguousGroupedArguments` ctor
-  sets `weight_indices(seg_indptr)` (`:153`), silently selecting expert 0 for
-  every segment. The mcoplib consumer uses the 15-argument ctor (`:160-171`),
-  which is correct.
+  sets `weight_indices(seg_indptr)` (`:153`). For the I8 branch,
+  `weight_indices` is read at `batch_id`, so pointer aliasing would expose
+  `seg_indptr[batch_id]` — 0 only for batch 0 by the leading-zero convention,
+  cumulative row offsets for later batches and potentially out of
+  `[0, E_B)`; the W8A16 branch ignores `weight_indices` and uses `batch_id`.
+  The mcoplib consumer uses the 15-argument ctor (`:160-171`), which is
+  correct. Field type still needs SDK header verification.
 - **Stride ignoring**: `lda/ldb/ldc/ldd` and `batch_stride_A..D` are dead.
 - **Null/wild scales**: the i8 epilogue always dereferences `scale_a`/`scale_b`
   under `!no_fuse`; the w8a16 epilogue always dereferences `bias_`.

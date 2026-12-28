@@ -27,7 +27,7 @@ constraints:
   - "The 16x8x16 half atoms declare Array<half_t,8> for A but pass only to_macahalf4() (four halves) to the builtin. Half of the declared A fragment never reaches the instruction."
   - "16x8x32 int8 OpMultiplyAddSaturate writes D[4..7] and reads temp[4..7] past an Array<int,4> FragmentC and past the builtin's four-int return. The shape is out of bounds in both trees."
 related: [api-mctlass-warp-mma, api-mctlass-layout, hw-matrix-compute, lang-mctlass, technique-fine-grained-quantization]
-sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-kernel-traits, repo-flashattn-kernel-traits, doc-metax-mxmaca-language-compiler]
+sources: [sdk-maca-3-8-2-6, repo-mctlass-readme-mx, repo-flashmla-kernel-traits, repo-flashattn-kernel-traits, doc-metax-mxmaca-language-compiler, doc-gemm-builtin-handwritten-templates]
 version_sensitive: vs-mctlass-2.20.2-xcore1
 ---
 
@@ -431,6 +431,13 @@ wrappers plus SDK `MacaMma` call A first. The builtin interface cannot explain
 the split. Treat the correct order as unresolved until a numerical test; do not
 "fix" one side in isolation.
 
+Operand-order evidence from handwritten MACA GEMM templates (`64_64_64`,
+vLLM warp/CuTe) calls `__builtin_mxc_mma_16x16x16bf16(a, b, accum)` with A
+first, while legacy `kernel_utils.h` macros not called by those templates use
+B first (see `technique-maca-builtin-bf16-gemm-templates`). This does not
+change the conclusion above: the operand order still needs a numerical test,
+and neither side should be changed unilaterally.
+
 ### Metadata drift
 
 - Public 16x16x16 half->half (struct `:2566`) and bf16->bf16 (struct `:2688`)
@@ -706,7 +713,7 @@ translation unit.
 
 ## MACA vs public/CUTLASS boundary
 
-Lineage is NVIDIA CUTLASS headers (the copyright and PTX bodies remain), with
+Lineage is NVIDIA CUTLASS headers (the PTX bodies remain), with
 MACA edits layered in. Public vs SDK deltas that change behavior:
 
 | File | Public | SDK | Effect |

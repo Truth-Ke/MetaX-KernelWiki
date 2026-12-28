@@ -284,11 +284,11 @@ interchangeable.
 
 | Tree | Content provenance | File set | vs public `3d125cdd` | Version identity |
 |---|---|---|---|---|
-| Public mcTlass (branch 2.20.2) | `3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d` | 396 `include/mctlass` headers + README/LICENSE/.gitignore; no `cute/` | reference | `README_MX.md:1-3` says "MCTLASS 2.10 - August 2022"; no `version.h`; CUTLASS-2.10-era plus Maca specializations |
+| Public mcTlass (branch 2.20.2) | `3d125cdd2ae265d6f76c5f5ac3d2cadcd2bfb47d` | 396 `include/mctlass` headers + README and repository metadata; no `cute/` | reference | `README_MX.md:1-3` says "MCTLASS 2.10 - August 2022"; no `version.h`; CUTLASS-2.10-era plus Maca specializations |
 | Installed SDK MACA 3.8.2.6 | `/opt/maca/include/mctlass` (MCTLASS 2.10.0); `cute/` at `/opt/maca/include/cute` | 396 shared mctlass paths + 256 SDK-only files (`util/` 54, `frontend_op/`, `library/`, `maca_*`); 71 cute headers | 395 shared mctlass headers with each vendor; byte-identical mctlass: 80 FlashMLA / 86 flashattn / 86 McFlashInfer; cute identical: 60/71, 62/71, 62/71 | `version.h`: `MCTLASS_MAJOR 2`, `MCTLASS_MINOR 10` (2.10.0) |
-| V1 FlashMLA `csrc/mctlass` | content added by `d4d889`; repo HEAD `b246af19` (merge of `82c9f1b`, which adds only `LICENSE.txt` among mctlass paths) | 548 files at HEAD: 546 headers (475 mctlass + 71 cute) + LICENSE/.gitignore | 80/546 headers identical (81 files incl .gitignore at HEAD); 316 changed (315 hdr + LICENSE); 151 added; 2 removed | no README, no `version.h`; 262/475 headers 2017-2023 and 178 still 2017-2022; only its LICENSE.txt carries the MetaX 2026 line |
-| V2 flashattn `csrc/mctlass` | root `3251083` adds the 546 headers; `b04811c` modifies 17 of them; repo HEAD `8f27984` merges it | 546: 475 mctlass + 71 cute | 88/546 headers identical; 307 changed hdr; 151 added; 4 removed | same header years; no LICENSE.txt, so no MetaX line |
-| V3 McFlashInfer `3rdparty/mcTlass` | `4d23f89` root | 547: 475 mctlass + 71 cute + .gitignore | 88/546 headers identical (89 files incl .gitignore); 307 changed hdr; 151 added; 3 removed | same header years; no LICENSE.txt; trimmed CuTe SM80 subset |
+| V1 FlashMLA `csrc/mctlass` | content added by `d4d889`; repo HEAD `b246af19` (merge of `82c9f1b`) | 548 files at HEAD: 546 headers (475 mctlass + 71 cute) + .gitignore and 1 repository metadata file | 80/546 headers identical (81 files incl .gitignore at HEAD); 316 changed (315 hdr + 1 repository metadata file); 151 added; 2 removed | no README, no `version.h`; 262/475 headers 2017-2023 and 178 still 2017-2022 |
+| V2 flashattn `csrc/mctlass` | root `3251083` adds the 546 headers; `b04811c` modifies 17 of them; repo HEAD `8f27984` merges it | 546: 475 mctlass + 71 cute | 88/546 headers identical; 307 changed hdr; 151 added; 4 removed | same header years |
+| V3 McFlashInfer `3rdparty/mcTlass` | `4d23f89` root | 547: 475 mctlass + 71 cute + .gitignore | 88/546 headers identical (89 files incl .gitignore); 307 changed hdr; 151 added; 3 removed | same header years; trimmed CuTe SM80 subset |
 
 - **Measured census at the pinned HEADs (verified by direct 546-path sha256
   comparison):** 504 headers are identical across V1/V2/V3. Pairwise deltas:
@@ -314,9 +314,9 @@ interchangeable.
   relative to the SDK.
 - **Removed in all three:** `README_MX.md` and
   `gemm/warp/mma_tensor_op_tile_precompute_iterator.h`; flashattn also drops
-  `.gitignore` and `LICENSE.txt`, McFlashInfer also drops `LICENSE.txt`.
+  `.gitignore` and a repository metadata file; McFlashInfer also drops its repository metadata file.
 - **Changed:** 210/200/199 substantive paths, 105/106/107
-  copyright-year/whitespace boilerplate paths, 1/1/1 whitespace-only
+  boilerplate/whitespace paths, 1/1/1 whitespace-only
   (FlashMLA/flashattn/McFlashInfer). The vendors are newer than public on the
   upstream axis (CuTe, SM90 TMA, warp-specialized/pingpong collectives,
   pipeline/barrier, float8; 262/475 headers moved to a 2023 end year while 178

@@ -9,7 +9,7 @@ reproducibility: snippet
 prerequisites:
   - "Kernel resource usage is known (registers/thread, shared memory/block)."
   - "A profiler or compiler resource report is available."
-related: [technique-register-budgeting, technique-shared-memory-tiling, pattern-low-occupancy, pattern-register-pressure]
+related: [technique-register-budgeting, technique-shared-memory-tiling, pattern-low-occupancy, pattern-register-pressure, technique-maca-gemm-shape-patterns]
 sources: [doc-metax-kernel-optimization, doc-metax-c500-architecture, doc-metax-c500-hw-limitations, exp-c500-device-query, repo-maca-samples-readme]
 ---
 
@@ -80,3 +80,7 @@ __global__ void __launch_bounds__(256, 8) kernel(...) {
 
 `technique-register-budgeting`, `technique-shared-memory-tiling`,
 `pattern-low-occupancy`, `pattern-register-pressure`.
+
+## Source-repo supplement
+
+C500 BF16 MMA GEMM shape heuristics (block/warp counts, `LOAD_VEC` and shared padding) are collected in `technique-maca-gemm-shape-patterns`; the hardware limits there are source-reported and should be checked against `hw-c500` and `exp-c500-device-query`.

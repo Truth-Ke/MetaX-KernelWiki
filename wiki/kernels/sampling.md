@@ -27,6 +27,7 @@ sources:
   - repo-tileops-readme
   - exp-c500-device-query
   - sdk-maca-3-8-2-6
+  - exp-c500-sglang-sampling-20261218
 variants:
   - variant_id: sampling-mcoplib-gumbel
     repository: mcoplib
@@ -341,6 +342,20 @@ source-reported only.
 **C600-U.** No sampling variant has a C600-U-specific kernel or test. The
 manual's chip strings for `persistent_topk` and `top_k_per_row_decode` include
 C600/C600U, but there is no code or benchmark evidence.
+
+## Installed-package observation (2026-12-18)
+
+A one-card C500 GPU 0 run of SGLang `0.5.19+512ddff883.maca3.10.1.13`
+(seed `20261218`) recorded 37/37 CPU/Python-only `SamplingParams` behavior
+cases and 5/5 device renorm cases (`top_p_renorm_probs`/`top_k_renorm_probs`,
+float32 `[3,16]`, `atol=rtol=1e-5`, zero-mask exact, row-sum error
+`<=1.19e-7`). Greedy `temperature=0` normalizes to `temperature=1.0, top_k=1`;
+invalid limits raise `ValueError`.
+
+The package version embeds short commit `512ddff883` (full source SHA
+unknown); results bind only to the recorded file/binary hashes. No server,
+model forward, KV-cache, min-p/`sampling_from_probs`, other shapes/platforms,
+or performance was tested. Evidence: `exp-c500-sglang-sampling-20261218`.
 
 ## Correctness
 

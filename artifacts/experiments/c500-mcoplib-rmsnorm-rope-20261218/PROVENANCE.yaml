@@ -1,0 +1,24 @@
+origin_url: local:MetaX-Knowledge/sources/evidence/c500-mcoplib-rmsnorm-rope-20261218
+upstream_repo: MetaX-Knowledge
+license: cleared
+retrieved_at: '2026-12-22'
+asset_mode: verbatim
+source_commit: ''
+derived_from: Copied verbatim from MetaX-Knowledge evidence bundle c500-mcoplib-rmsnorm-rope-20261218;
+  see the source observation for verification status and gaps.
+files:
+- local_path: README.md
+  upstream_path: sources/evidence/c500-mcoplib-rmsnorm-rope-20261218/README.md
+  role: documentation
+  mode: verbatim
+  sha256: 604ed189bde42ffb499c7612e0698073d5c2cfe03a5b5fa88671534b70252033
+- local_path: raw-output.txt
+  upstream_path: sources/evidence/c500-mcoplib-rmsnorm-rope-20261218/raw-output.txt
+  role: experiment-output
+  mode: verbatim
+  sha256: 3c2880fc1617924b1e3d17c819494cc4cc42f85c46f91f55a09a14abec08c049
+- local_path: repro.py
+  upstream_path: sources/evidence/c500-mcoplib-rmsnorm-rope-20261218/repro.py
+  role: derived-source
+  mode: verbatim
+  sha256: fb180c76f9cfe95a0debeeb7a1c2b575eb3674a4ecd4015769c7ea289702b99e
